@@ -1,36 +1,36 @@
-"use client"
+"use client";
 
-import { Stack } from "expo-router"
-import { useEffect, useState } from "react"
-import { View, ActivityIndicator, StyleSheet } from "react-native"
-import { NotificationService } from "@/services/notifications"
-import { colors } from "@/theme/colors"
+import { Stack } from "expo-router";
+import { useEffect, useState } from "react";
+import { View, ActivityIndicator, StyleSheet } from "react-native";
+import { NotificationService } from "@/services/notifications";
+import { colors } from "@/theme/colors";
 
 export default function RootLayout() {
-  const [isReady, setIsReady] = useState(false)
+  const [isReady, setIsReady] = useState(false);
 
   useEffect(() => {
     async function prepare() {
       try {
-        // Request notification permissions
-        await NotificationService.requestPermissions()
-        await NotificationService.scheduleDailyReminders()
+        // Temporariamente desabilitado para debug
+        // await NotificationService.requestPermissions()
+        // await NotificationService.scheduleDailyReminders()
       } catch (error) {
-        console.error("[v0] Error during app initialization:", error)
+        console.error("[v0] Error during app initialization:", error);
       } finally {
-        setIsReady(true)
+        setIsReady(true);
       }
     }
 
-    prepare()
-  }, [])
+    prepare();
+  }, []);
 
   if (!isReady) {
     return (
       <View style={styles.loading}>
         <ActivityIndicator size="large" color={colors.primary} />
       </View>
-    )
+    );
   }
 
   return (
@@ -51,7 +51,7 @@ export default function RootLayout() {
       <Stack.Screen name="check-in" options={{ headerShown: false }} />
       <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
     </Stack>
-  )
+  );
 }
 
 const styles = StyleSheet.create({
@@ -61,4 +61,4 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-})
+});

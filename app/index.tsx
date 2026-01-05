@@ -1,64 +1,49 @@
-"use client"
+"use client";
 
-import { useEffect } from "react"
-import { Text, StyleSheet, Animated } from "react-native"
-import { useRouter } from "expo-router"
-import { LinearGradient } from "expo-linear-gradient"
-import { StorageService } from "@/services/storage"
-import { colors } from "@/theme/colors"
+import { useEffect } from "react";
+import { useRouter } from "expo-router";
+import { View, Text, StyleSheet } from "react-native";
+import { StorageService } from "@/services/storage";
+import { colors } from "@/theme/colors";
 
 export default function SplashScreen() {
-  const router = useRouter()
-  const fadeAnim = new Animated.Value(0)
+  const router = useRouter();
 
   useEffect(() => {
-    Animated.timing(fadeAnim, {
-      toValue: 1,
-      duration: 1000,
-      useNativeDriver: true,
-    }).start()
-
     const timer = setTimeout(async () => {
-      const userData = await StorageService.getUserData()
+      try {
+        const userData = await StorageService.getUserData();
 
-      if (userData?.hasCompletedOnboarding) {
-        router.replace("/(tabs)")
-      } else {
-        router.replace("/onboarding")
+        if (userData?.hasCompletedOnboarding) {
+          router.replace("/(tabs)");
+        } else {
+          router.replace("/onboarding");
+        }
+      } catch (error) {
+        console.error("[v0] Error checking onboarding:", error);
+        router.replace("/(tabs)");
       }
-    }, 2000)
+    }, 1000);
 
-    return () => clearTimeout(timer)
-  }, [])
+    return () => clearTimeout(timer);
+  }, []);
 
   return (
-    <LinearGradient colors={[colors.background, "#1A3A33"]} style={styles.container}>
-      <Animated.View style={[styles.content, { opacity: fadeAnim }]}>
-        <Text style={styles.logo}>Dispo</Text>
-        <Text style={styles.slogan}>Sua disposição, no seu tempo.</Text>
-      </Animated.View>
-    </LinearGradient>
-  )
+    <View style={styles.container}>
+      <Text style={styles.text}>Carregando...</Text>
+    </View>
+  );
 }
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
+    backgroundColor: colors.background,
     alignItems: "center",
     justifyContent: "center",
   },
-  content: {
-    alignItems: "center",
-  },
-  logo: {
-    fontSize: 48,
-    fontWeight: "700",
-    color: colors.primary,
-    marginBottom: 8,
-  },
-  slogan: {
+  text: {
+    color: colors.text,
     fontSize: 16,
-    color: colors.textSecondary,
-    textAlign: "center",
   },
-})
+});
