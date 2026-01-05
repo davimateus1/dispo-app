@@ -3,6 +3,7 @@
     "name": "Dispo",
     "slug": "dispo",
     "version": "1.0.0",
+    "scheme": "dispo",
     "orientation": "portrait",
     "userInterfaceStyle": "dark",
     "splash": {

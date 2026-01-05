@@ -24,7 +24,6 @@
     "expo-linking": "latest",
     "expo-notifications": "~0.32.15",
     "expo-router": "~6.0.21",
-    "expo-splash-screen": "^31.0.13",
     "expo-status-bar": "~3.0.9",
     "expo-updates": "~29.0.15",
     "lucide-react": "0.562.0",
