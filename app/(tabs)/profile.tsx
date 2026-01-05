@@ -1,0 +1,181 @@
+"use client"
+
+import { View, Text, StyleSheet, TouchableOpacity, Alert } from "react-native"
+import { useRouter } from "expo-router"
+import { Ionicons } from "@expo/vector-icons"
+import { useState, useEffect } from "react"
+import { StorageService } from "@/services/storage"
+import { colors } from "@/theme/colors"
+
+export default function ProfileScreen() {
+  const router = useRouter()
+  const [userName, setUserName] = useState("")
+
+  useEffect(() => {
+    loadUserData()
+  }, [])
+
+  const loadUserData = async () => {
+    const userData = await StorageService.getUserData()
+    if (userData) {
+      setUserName(userData.name)
+    }
+  }
+
+  const handleClearData = () => {
+    Alert.alert("Limpar Dados", "Tem certeza que deseja limpar todos os seus dados? Esta ação não pode ser desfeita.", [
+      { text: "Cancelar", style: "cancel" },
+      {
+        text: "Limpar",
+        style: "destructive",
+        onPress: async () => {
+          await StorageService.clearAllData()
+          router.replace("/onboarding")
+        },
+      },
+    ])
+  }
+
+  return (
+    <View style={styles.container}>
+      <View style={styles.header}>
+        <View style={styles.avatar}>
+          <Text style={styles.avatarText}>{userName.charAt(0).toUpperCase()}</Text>
+        </View>
+        <Text style={styles.name}>{userName}</Text>
+      </View>
+
+      <View style={styles.section}>
+        <Text style={styles.sectionTitle}>Configurações</Text>
+
+        <TouchableOpacity style={styles.option} activeOpacity={0.7}>
+          <Ionicons name="notifications-outline" size={24} color={colors.primary} />
+          <View style={styles.optionText}>
+            <Text style={styles.optionTitle}>Notificações</Text>
+            <Text style={styles.optionSubtitle}>Gerenciar lembretes diários</Text>
+          </View>
+          <Ionicons name="chevron-forward" size={24} color={colors.textSecondary} />
+        </TouchableOpacity>
+
+        <TouchableOpacity style={styles.option} activeOpacity={0.7}>
+          <Ionicons name="moon-outline" size={24} color={colors.primary} />
+          <View style={styles.optionText}>
+            <Text style={styles.optionTitle}>Tema</Text>
+            <Text style={styles.optionSubtitle}>Modo escuro ativado</Text>
+          </View>
+          <Ionicons name="chevron-forward" size={24} color={colors.textSecondary} />
+        </TouchableOpacity>
+      </View>
+
+      <View style={styles.section}>
+        <Text style={styles.sectionTitle}>Sobre</Text>
+
+        <TouchableOpacity style={styles.option} activeOpacity={0.7}>
+          <Ionicons name="information-circle-outline" size={24} color={colors.primary} />
+          <View style={styles.optionText}>
+            <Text style={styles.optionTitle}>Sobre o Dispo</Text>
+            <Text style={styles.optionSubtitle}>Versão 1.0.0</Text>
+          </View>
+          <Ionicons name="chevron-forward" size={24} color={colors.textSecondary} />
+        </TouchableOpacity>
+
+        <TouchableOpacity style={styles.option} activeOpacity={0.7}>
+          <Ionicons name="help-circle-outline" size={24} color={colors.primary} />
+          <View style={styles.optionText}>
+            <Text style={styles.optionTitle}>Ajuda</Text>
+            <Text style={styles.optionSubtitle}>Dúvidas e suporte</Text>
+          </View>
+          <Ionicons name="chevron-forward" size={24} color={colors.textSecondary} />
+        </TouchableOpacity>
+      </View>
+
+      <TouchableOpacity style={styles.dangerButton} onPress={handleClearData} activeOpacity={0.7}>
+        <Ionicons name="trash-outline" size={24} color={colors.error} />
+        <Text style={styles.dangerButtonText}>Limpar Todos os Dados</Text>
+      </TouchableOpacity>
+    </View>
+  )
+}
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: colors.background,
+  },
+  header: {
+    alignItems: "center",
+    paddingVertical: 32,
+  },
+  avatar: {
+    width: 80,
+    height: 80,
+    borderRadius: 40,
+    backgroundColor: colors.primary,
+    alignItems: "center",
+    justifyContent: "center",
+    marginBottom: 16,
+  },
+  avatarText: {
+    fontSize: 32,
+    fontWeight: "700",
+    color: colors.background,
+  },
+  name: {
+    fontSize: 24,
+    fontWeight: "700",
+    color: colors.text,
+  },
+  section: {
+    paddingHorizontal: 24,
+    marginBottom: 32,
+  },
+  sectionTitle: {
+    fontSize: 14,
+    fontWeight: "600",
+    color: colors.textSecondary,
+    marginBottom: 12,
+    textTransform: "uppercase",
+    letterSpacing: 0.5,
+  },
+  option: {
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: colors.cardBackground,
+    padding: 16,
+    borderRadius: 12,
+    marginBottom: 8,
+    borderWidth: 1,
+    borderColor: colors.border,
+  },
+  optionText: {
+    flex: 1,
+    marginLeft: 12,
+  },
+  optionTitle: {
+    fontSize: 16,
+    fontWeight: "600",
+    color: colors.text,
+    marginBottom: 2,
+  },
+  optionSubtitle: {
+    fontSize: 14,
+    color: colors.textSecondary,
+  },
+  dangerButton: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: colors.cardBackground,
+    marginHorizontal: 24,
+    padding: 16,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: colors.error,
+    gap: 8,
+  },
+  dangerButtonText: {
+    fontSize: 16,
+    fontWeight: "600",
+    color: colors.error,
+  },
+})

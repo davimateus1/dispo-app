@@ -1,0 +1,29 @@
+{
+  "expo": {
+    "name": "Dispo",
+    "slug": "dispo",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "dark",
+    "splash": {
+      "resizeMode": "contain",
+      "backgroundColor": "#0F2922"
+    },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.dispo.app"
+    },
+    "android": {
+      "package": "com.dispo.app"
+    },
+    "plugins": [
+      "expo-router",
+      [
+        "expo-notifications",
+        {
+          "color": "#4ADE80"
+        }
+      ]
+    ]
+  }
+}
