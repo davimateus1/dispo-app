@@ -5,6 +5,8 @@ Notifications.setNotificationHandler({
     shouldShowAlert: true,
     shouldPlaySound: true,
     shouldSetBadge: false,
+    shouldShowBanner: true,
+    shouldShowList: true,
   }),
 });
 
@@ -23,50 +25,45 @@ export const NotificationService = {
   },
 
   async scheduleDailyReminders(): Promise<void> {
-    try {
-      await Notifications.cancelAllScheduledNotificationsAsync();
+    await Notifications.cancelAllScheduledNotificationsAsync();
 
-      const reminders = [
-        {
-          hour: 8,
-          minute: 0,
-          identifier: "morning",
-          title: "Como você está?",
-          body: "Registre sua disposição da manhã",
-        },
-        {
-          hour: 14,
-          minute: 0,
-          identifier: "afternoon",
-          title: "Como você está?",
-          body: "Registre sua disposição da tarde",
-        },
-        {
-          hour: 20,
-          minute: 0,
-          identifier: "night",
-          title: "Como você está?",
-          body: "Registre sua disposição da noite",
-        },
-      ];
+    const reminders = [
+      {
+        hour: 8,
+        minute: 0,
+        identifier: "morning",
+        title: "Como você está?",
+        body: "Registre sua disposição da manhã",
+      },
+      {
+        hour: 14,
+        minute: 0,
+        identifier: "afternoon",
+        title: "Como você está?",
+        body: "Registre sua disposição da tarde",
+      },
+      {
+        hour: 20,
+        minute: 0,
+        identifier: "night",
+        title: "Como você está?",
+        body: "Registre sua disposição da noite",
+      },
+    ];
 
-      for (const reminder of reminders) {
-        await Notifications.scheduleNotificationAsync({
-          content: {
-            title: reminder.title,
-            body: reminder.body,
-            sound: true,
-          },
-          trigger: {
-            type: Notifications.SchedulableTriggerInputTypes.DAILY,
-            hour: reminder.hour,
-            minute: reminder.minute,
-            repeats: true,
-          },
-        });
-      }
-    } catch (error) {
-      console.error("[v0] Error scheduling notifications:", error);
+    for (const reminder of reminders) {
+      await Notifications.scheduleNotificationAsync({
+        content: {
+          title: reminder.title,
+          body: reminder.body,
+          sound: true,
+        },
+        trigger: {
+          type: Notifications.SchedulableTriggerInputTypes.DAILY,
+          hour: reminder.hour,
+          minute: reminder.minute,
+        },
+      });
     }
   },
 };
