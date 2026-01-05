@@ -12,9 +12,9 @@ export default function RootLayout() {
   useEffect(() => {
     async function prepare() {
       try {
-        // Temporariamente desabilitado para debug
-        // await NotificationService.requestPermissions()
-        // await NotificationService.scheduleDailyReminders()
+        // Request notification permissions
+        await NotificationService.requestPermissions();
+        await NotificationService.scheduleDailyReminders();
       } catch (error) {
         console.error("[v0] Error during app initialization:", error);
       } finally {
