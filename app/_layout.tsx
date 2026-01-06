@@ -1,8 +1,6 @@
-"use client";
-
 import { Stack } from "expo-router";
 import { useEffect, useState } from "react";
-import { View, ActivityIndicator, StyleSheet } from "react-native";
+import { View, ActivityIndicator, StyleSheet, Alert } from "react-native";
 import { NotificationService } from "@/services/notifications";
 import { colors } from "@/theme/colors";
 
@@ -12,11 +10,13 @@ export default function RootLayout() {
   useEffect(() => {
     async function prepare() {
       try {
-        // Request notification permissions
         await NotificationService.requestPermissions();
         await NotificationService.scheduleDailyReminders();
       } catch (error) {
-        console.error("[v0] Error during app initialization:", error);
+        Alert.alert(
+          "Erro",
+          "Não foi possível configurar as notificações. Tente novamente."
+        );
       } finally {
         setIsReady(true);
       }

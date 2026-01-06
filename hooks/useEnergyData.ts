@@ -1,5 +1,3 @@
-"use client";
-
 import { useState, useEffect, useCallback } from "react";
 import type { EnergyEntry } from "@/types";
 import { StorageService } from "@/services/storage";

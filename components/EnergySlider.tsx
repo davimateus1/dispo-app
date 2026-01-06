@@ -1,11 +1,10 @@
-"use client"
-import { View, Text, StyleSheet } from "react-native"
-import { colors } from "@/theme/colors"
-import Slider from "@react-native-community/slider"
+import { View, Text, StyleSheet } from "react-native";
+import { colors } from "@/theme/colors";
+import Slider from "@react-native-community/slider";
 
 interface EnergySliderProps {
-  value: number
-  onValueChange: (value: number) => void
+  value: number;
+  onValueChange: (value: number) => void;
 }
 
 export function EnergySlider({ value, onValueChange }: EnergySliderProps) {
@@ -31,7 +30,7 @@ export function EnergySlider({ value, onValueChange }: EnergySliderProps) {
         <Text style={styles.label}>Alto</Text>
       </View>
     </View>
-  )
+  );
 }
 
 const styles = StyleSheet.create({
@@ -60,4 +59,4 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: colors.textSecondary,
   },
-})
+});

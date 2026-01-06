@@ -1,46 +1,50 @@
-"use client"
-
-import { View, Text, StyleSheet, TouchableOpacity, Alert } from "react-native"
-import { useRouter } from "expo-router"
-import { Ionicons } from "@expo/vector-icons"
-import { useState, useEffect } from "react"
-import { StorageService } from "@/services/storage"
-import { colors } from "@/theme/colors"
+import { View, Text, StyleSheet, TouchableOpacity, Alert } from "react-native";
+import { useRouter } from "expo-router";
+import { Ionicons } from "@expo/vector-icons";
+import { useState, useEffect } from "react";
+import { StorageService } from "@/services/storage";
+import { colors } from "@/theme/colors";
 
 export default function ProfileScreen() {
-  const router = useRouter()
-  const [userName, setUserName] = useState("")
+  const router = useRouter();
+  const [userName, setUserName] = useState("");
 
   useEffect(() => {
-    loadUserData()
-  }, [])
+    loadUserData();
+  }, []);
 
   const loadUserData = async () => {
-    const userData = await StorageService.getUserData()
+    const userData = await StorageService.getUserData();
     if (userData) {
-      setUserName(userData.name)
+      setUserName(userData.name);
     }
-  }
+  };
 
   const handleClearData = () => {
-    Alert.alert("Limpar Dados", "Tem certeza que deseja limpar todos os seus dados? Esta ação não pode ser desfeita.", [
-      { text: "Cancelar", style: "cancel" },
-      {
-        text: "Limpar",
-        style: "destructive",
-        onPress: async () => {
-          await StorageService.clearAllData()
-          router.replace("/onboarding")
+    Alert.alert(
+      "Limpar Dados",
+      "Tem certeza que deseja limpar todos os seus dados? Esta ação não pode ser desfeita.",
+      [
+        { text: "Cancelar", style: "cancel" },
+        {
+          text: "Limpar",
+          style: "destructive",
+          onPress: async () => {
+            await StorageService.clearAllData();
+            router.replace("/onboarding");
+          },
         },
-      },
-    ])
-  }
+      ]
+    );
+  };
 
   return (
     <View style={styles.container}>
       <View style={styles.header}>
         <View style={styles.avatar}>
-          <Text style={styles.avatarText}>{userName.charAt(0).toUpperCase()}</Text>
+          <Text style={styles.avatarText}>
+            {userName.charAt(0).toUpperCase()}
+          </Text>
         </View>
         <Text style={styles.name}>{userName}</Text>
       </View>
@@ -49,12 +53,22 @@ export default function ProfileScreen() {
         <Text style={styles.sectionTitle}>Configurações</Text>
 
         <TouchableOpacity style={styles.option} activeOpacity={0.7}>
-          <Ionicons name="notifications-outline" size={24} color={colors.primary} />
+          <Ionicons
+            name="notifications-outline"
+            size={24}
+            color={colors.primary}
+          />
           <View style={styles.optionText}>
             <Text style={styles.optionTitle}>Notificações</Text>
-            <Text style={styles.optionSubtitle}>Gerenciar lembretes diários</Text>
+            <Text style={styles.optionSubtitle}>
+              Gerenciar lembretes diários
+            </Text>
           </View>
-          <Ionicons name="chevron-forward" size={24} color={colors.textSecondary} />
+          <Ionicons
+            name="chevron-forward"
+            size={24}
+            color={colors.textSecondary}
+          />
         </TouchableOpacity>
 
         <TouchableOpacity style={styles.option} activeOpacity={0.7}>
@@ -63,7 +77,11 @@ export default function ProfileScreen() {
             <Text style={styles.optionTitle}>Tema</Text>
             <Text style={styles.optionSubtitle}>Modo escuro ativado</Text>
           </View>
-          <Ionicons name="chevron-forward" size={24} color={colors.textSecondary} />
+          <Ionicons
+            name="chevron-forward"
+            size={24}
+            color={colors.textSecondary}
+          />
         </TouchableOpacity>
       </View>
 
@@ -71,30 +89,50 @@ export default function ProfileScreen() {
         <Text style={styles.sectionTitle}>Sobre</Text>
 
         <TouchableOpacity style={styles.option} activeOpacity={0.7}>
-          <Ionicons name="information-circle-outline" size={24} color={colors.primary} />
+          <Ionicons
+            name="information-circle-outline"
+            size={24}
+            color={colors.primary}
+          />
           <View style={styles.optionText}>
             <Text style={styles.optionTitle}>Sobre o Dispo</Text>
             <Text style={styles.optionSubtitle}>Versão 1.0.0</Text>
           </View>
-          <Ionicons name="chevron-forward" size={24} color={colors.textSecondary} />
+          <Ionicons
+            name="chevron-forward"
+            size={24}
+            color={colors.textSecondary}
+          />
         </TouchableOpacity>
 
         <TouchableOpacity style={styles.option} activeOpacity={0.7}>
-          <Ionicons name="help-circle-outline" size={24} color={colors.primary} />
+          <Ionicons
+            name="help-circle-outline"
+            size={24}
+            color={colors.primary}
+          />
           <View style={styles.optionText}>
             <Text style={styles.optionTitle}>Ajuda</Text>
             <Text style={styles.optionSubtitle}>Dúvidas e suporte</Text>
           </View>
-          <Ionicons name="chevron-forward" size={24} color={colors.textSecondary} />
+          <Ionicons
+            name="chevron-forward"
+            size={24}
+            color={colors.textSecondary}
+          />
         </TouchableOpacity>
       </View>
 
-      <TouchableOpacity style={styles.dangerButton} onPress={handleClearData} activeOpacity={0.7}>
+      <TouchableOpacity
+        style={styles.dangerButton}
+        onPress={handleClearData}
+        activeOpacity={0.7}
+      >
         <Ionicons name="trash-outline" size={24} color={colors.error} />
         <Text style={styles.dangerButtonText}>Limpar Todos os Dados</Text>
       </TouchableOpacity>
     </View>
-  )
+  );
 }
 
 const styles = StyleSheet.create({
@@ -178,4 +216,4 @@ const styles = StyleSheet.create({
     fontWeight: "600",
     color: colors.error,
   },
-})
+});

@@ -24,7 +24,6 @@ export const StorageService = {
     }
   },
 
-  // Energy Entries
   async saveEnergyEntry(entry: EnergyEntry): Promise<void> {
     try {
       const entries = await this.getEnergyEntries();

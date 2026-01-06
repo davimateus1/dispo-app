@@ -1,5 +1,3 @@
-"use client";
-
 import { useEffect, useState } from "react";
 import {
   View,
@@ -115,8 +113,7 @@ export default function CheckInScreen() {
         `Disposição registrada! Próximo check-in disponível em ${nextTime}.`,
         [{ text: "OK", onPress: () => router.back() }]
       );
-    } catch (error) {
-      console.error("[v0] Error saving check-in:", error);
+    } catch {
       Alert.alert(
         "Erro",
         "Não foi possível salvar o registro. Tente novamente."

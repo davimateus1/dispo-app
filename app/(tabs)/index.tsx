@@ -1,5 +1,3 @@
-"use client";
-
 import {
   View,
   Text,
@@ -23,13 +21,8 @@ const screenWidth = Dimensions.get("window").width;
 
 export default function HomeScreen() {
   const router = useRouter();
-  const {
-    entries,
-    getTodayAverage,
-    getPeriodComparison,
-    getWeeklyData,
-    refresh,
-  } = useEnergyData();
+  const { entries, getTodayAverage, getPeriodComparison, refresh } =
+    useEnergyData();
   const [refreshing, setRefreshing] = useState(false);
 
   useFocusEffect(
@@ -40,7 +33,6 @@ export default function HomeScreen() {
 
   const todayAverage = getTodayAverage();
   const periodData = getPeriodComparison();
-  const weeklyData = getWeeklyData();
   const insights = InsightsGenerator.generateInsights(entries);
   const tips = InsightsGenerator.generateTips(entries);
 
@@ -50,14 +42,31 @@ export default function HomeScreen() {
     setRefreshing(false);
   };
 
+  const last7Days = Array.from({ length: 7 }, (_, idx) => {
+    const date = new Date();
+    date.setDate(date.getDate() - (6 - idx));
+    return date;
+  });
+
+  const chartLabels = last7Days.map((_, idx) =>
+    idx === last7Days.length - 1 ? "Hoje" : `${last7Days.length - 1 - idx}d`
+  );
+
+  const weeklySeries = last7Days.map((date) => {
+    const dateKey = date.toISOString().split("T")[0];
+    const dayEntries = entries.filter((e) => e.date === dateKey);
+    if (dayEntries.length === 0) return null;
+    const total = dayEntries.reduce((sum, e) => sum + e.score, 0);
+    return Number((total / dayEntries.length).toFixed(1));
+  });
+
+  const hasWeeklyPoints = weeklySeries.some((value) => value !== null);
+
   const chartData = {
-    labels: ["7d", "6d", "5d", "4d", "3d", "2d", "Hoje"],
+    labels: chartLabels,
     datasets: [
       {
-        data:
-          weeklyData.length > 0
-            ? weeklyData.slice(-7).map((e) => e.score)
-            : [0, 0, 0, 0, 0, 0, 0],
+        data: weeklySeries.map((value) => value ?? 0),
       },
     ],
   };
@@ -94,7 +103,7 @@ export default function HomeScreen() {
         <Text style={styles.addButtonText}>Adicionar Entrada</Text>
       </TouchableOpacity>
 
-      {weeklyData.length > 0 && (
+      {hasWeeklyPoints && (
         <View style={styles.chartCard}>
           <Text style={styles.sectionTitle}>
             Evolução da disposição ao longo dos dias
