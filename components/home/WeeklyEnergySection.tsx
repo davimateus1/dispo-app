@@ -138,7 +138,11 @@ const createStyles = (colors: ReturnType<typeof useTheme>["colors"]) =>
       borderWidth: 1,
       borderColor: colors.border,
     },
-    chart: { marginVertical: 8, borderRadius: 16 },
+    chart: {
+      borderRadius: 16,
+      marginVertical: 12,
+      alignSelf: "flex-end",
+    },
     sectionTitle: {
       fontSize: 18,
       fontWeight: "700",

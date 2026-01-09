@@ -8,11 +8,13 @@ import {
   KeyboardAvoidingView,
   Platform,
   Alert,
+  Pressable,
 } from "react-native";
 import { useRouter } from "expo-router";
+import { Ionicons } from "@expo/vector-icons";
 import { EnergySlider } from "@/components/EnergySlider";
 import { PrimaryButton } from "@/components/PrimaryButton";
-import { useEnergyData } from "@/hooks/useEnergyData";
+import { useEnergyDataContext } from "@/hooks/EnergyDataContext";
 import type { Period } from "@/types";
 import { useTheme } from "@/theme/ThemeProvider";
 
@@ -20,12 +22,14 @@ export default function CheckInScreen() {
   const [score, setScore] = useState(5);
   const [comment, setComment] = useState("");
   const [loading, setLoading] = useState(false);
-  const [canCheckIn, setCanCheckIn] = useState(true);
-  const [nextCheckInTime, setNextCheckInTime] = useState<string | null>(null);
-  const { addEntry, entries } = useEnergyData();
+  const [selectedPeriod, setSelectedPeriod] = useState<Period | null>(null);
+  const { addEntry, entries } = useEnergyDataContext();
   const { colors } = useTheme();
   const styles = useMemo(() => createStyles(colors), [colors]);
   const router = useRouter();
+
+  const today = new Date().toISOString().split("T")[0];
+  const todayEntries = entries.filter((e) => e.date === today);
 
   const getCurrentPeriod = (): Period => {
     const hour = new Date().getHours();
@@ -34,68 +38,49 @@ export default function CheckInScreen() {
     return "night";
   };
 
-  const getNextPeriodTime = (currentPeriod: Period): string => {
-    const now = new Date();
-
-    if (currentPeriod === "morning") {
-      const afternoon = new Date(now);
-      afternoon.setHours(12, 0, 0, 0);
-      const diff = afternoon.getTime() - now.getTime();
-      const hours = Math.max(0, Math.floor(diff / (1000 * 60 * 60)));
-      const minutes = Math.max(
-        0,
-        Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60))
-      );
-      return `${hours}h ${minutes}m`;
-    }
-
-    if (currentPeriod === "afternoon") {
-      const night = new Date(now);
-      night.setHours(18, 0, 0, 0);
-      const diff = night.getTime() - now.getTime();
-      const hours = Math.max(0, Math.floor(diff / (1000 * 60 * 60)));
-      const minutes = Math.max(
-        0,
-        Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60))
-      );
-      return `${hours}h ${minutes}m`;
-    }
-
-    const tomorrow = new Date(now);
-    tomorrow.setDate(tomorrow.getDate() + 1);
-    tomorrow.setHours(6, 0, 0, 0);
-    const diff = tomorrow.getTime() - now.getTime();
-    const hours = Math.max(0, Math.floor(diff / (1000 * 60 * 60)));
-    return `${hours}h`;
-  };
-
   const getPeriodLabel = (period: Period) => {
     const labels = { morning: "Manhã", afternoon: "Tarde", night: "Noite" };
     return labels[period];
   };
 
-  useEffect(() => {
-    const today = new Date().toISOString().split("T")[0];
-    const currentPeriod = getCurrentPeriod();
-    const todayEntries = entries.filter((e) => e.date === today);
-    const periodEntry = todayEntries.find((e) => e.period === currentPeriod);
+  const getPeriodIcon = (period: Period) => {
+    const icons = {
+      morning: "alarm-outline",
+      afternoon: "sunny",
+      night: "moon",
+    };
+    return icons[period];
+  };
 
-    if (periodEntry) {
-      setCanCheckIn(false);
-      setNextCheckInTime(getNextPeriodTime(currentPeriod));
-    } else {
-      setCanCheckIn(true);
-      setNextCheckInTime(null);
+  const isPeriodRegistered = (period: Period) => {
+    return todayEntries.some((e) => e.period === period);
+  };
+
+  useEffect(() => {
+    if (!selectedPeriod) {
+      const allPeriodsRegistered =
+        isPeriodRegistered("morning") &&
+        isPeriodRegistered("afternoon") &&
+        isPeriodRegistered("night");
+
+      if (!allPeriodsRegistered) {
+        setSelectedPeriod(getCurrentPeriod());
+      }
     }
-  }, [entries]);
+  }, [selectedPeriod]);
 
   const handleSave = async () => {
-    if (!canCheckIn) {
+    if (!selectedPeriod) {
+      Alert.alert("Erro", "Selecione um período para registrar.");
+      return;
+    }
+
+    if (isPeriodRegistered(selectedPeriod)) {
       Alert.alert(
         "Check-in já realizado",
-        nextCheckInTime
-          ? `Você já registrou sua disposição para este período. O próximo check-in estará disponível em ${nextCheckInTime}.`
-          : "Você já registrou sua disposição para este período."
+        `Você já registrou sua disposição para ${getPeriodLabel(
+          selectedPeriod
+        ).toLowerCase()}.`
       );
       return;
     }
@@ -103,16 +88,17 @@ export default function CheckInScreen() {
     setLoading(true);
     try {
       await addEntry({
-        date: new Date().toISOString().split("T")[0],
-        period: getCurrentPeriod(),
+        date: today,
+        period: selectedPeriod,
         score,
         comment: comment.trim() || undefined,
       });
 
-      const nextTime = getNextPeriodTime(getCurrentPeriod());
       Alert.alert(
         "Sucesso!",
-        `Disposição registrada! Próximo check-in disponível em ${nextTime}.`,
+        `Disposição de ${getPeriodLabel(
+          selectedPeriod
+        ).toLowerCase()} registrada!`,
         [{ text: "OK", onPress: () => router.back() }]
       );
     } catch {
@@ -135,20 +121,56 @@ export default function CheckInScreen() {
         contentContainerStyle={styles.content}
       >
         <Text style={styles.title}>Como você está se sentindo?</Text>
-        <Text style={styles.subtitle}>
-          Período: {getPeriodLabel(getCurrentPeriod())}
-        </Text>
+        <Text style={styles.subtitle}>Selecione o período do dia</Text>
 
-        {!canCheckIn && nextCheckInTime && (
-          <View style={styles.warningBox}>
-            <Text style={styles.warningText}>
-              Você já registrou este período.
-            </Text>
-            <Text style={styles.warningSubtext}>
-              Próximo check-in disponível em: {nextCheckInTime}
-            </Text>
-          </View>
-        )}
+        <View style={styles.periodSelector}>
+          {(["morning", "afternoon", "night"] as const).map((period) => {
+            const isRegistered = isPeriodRegistered(period);
+            const isSelected = selectedPeriod === period;
+            return (
+              <Pressable
+                key={period}
+                onPress={() => !isRegistered && setSelectedPeriod(period)}
+                disabled={isRegistered}
+                style={[
+                  styles.periodButton,
+                  isSelected && styles.periodButtonActive,
+                  isRegistered && styles.periodButtonDisabled,
+                ]}
+              >
+                <Ionicons
+                  name={getPeriodIcon(period) as any}
+                  size={28}
+                  color={
+                    isSelected
+                      ? "white"
+                      : isRegistered
+                      ? colors.textSecondary
+                      : colors.primary
+                  }
+                  style={styles.periodIcon}
+                />
+                <Text
+                  style={[
+                    styles.periodLabel,
+                    isSelected && styles.periodLabelActive,
+                    isRegistered && styles.periodLabelDisabled,
+                  ]}
+                >
+                  {getPeriodLabel(period)}
+                </Text>
+                {isRegistered && (
+                  <Ionicons
+                    name="checkmark-circle"
+                    size={18}
+                    color={colors.success || "#10b981"}
+                    style={styles.periodCheck}
+                  />
+                )}
+              </Pressable>
+            );
+          })}
+        </View>
 
         <EnergySlider value={score} onValueChange={setScore} />
 
@@ -201,7 +223,54 @@ const createStyles = (colors: ReturnType<typeof useTheme>["colors"]) =>
     subtitle: {
       fontSize: 14,
       color: colors.textSecondary,
-      marginBottom: 16,
+      marginBottom: 20,
+    },
+    periodSelector: {
+      flexDirection: "row",
+      justifyContent: "space-between",
+      marginBottom: 32,
+      gap: 12,
+    },
+    periodButton: {
+      flex: 1,
+      paddingVertical: 16,
+      paddingHorizontal: 12,
+      borderRadius: 12,
+      backgroundColor: colors.cardBackground,
+      borderWidth: 2,
+      borderColor: colors.border,
+      alignItems: "center",
+      justifyContent: "center",
+    },
+    periodButtonActive: {
+      backgroundColor: colors.primary,
+      borderColor: colors.primary,
+    },
+    periodButtonDisabled: {
+      opacity: 0.5,
+    },
+    periodEmoji: {
+      fontSize: 24,
+      marginBottom: 6,
+    },
+    periodIcon: {
+      marginBottom: 8,
+    },
+    periodLabel: {
+      fontSize: 13,
+      fontWeight: "600",
+      color: colors.text,
+    },
+    periodLabelActive: {
+      color: "white",
+    },
+    periodLabelDisabled: {
+      opacity: 0.6,
+    },
+    periodCheck: {
+      position: "absolute",
+      top: 8,
+      right: 8,
     },
     commentSection: {
       marginTop: 24,
@@ -227,23 +296,5 @@ const createStyles = (colors: ReturnType<typeof useTheme>["colors"]) =>
       paddingHorizontal: 24,
       paddingBottom: 40,
       backgroundColor: colors.background,
-    },
-    warningBox: {
-      backgroundColor: "rgba(251, 191, 36, 0.1)",
-      borderWidth: 1,
-      borderColor: "rgba(251, 191, 36, 0.3)",
-      borderRadius: 12,
-      padding: 16,
-      marginBottom: 16,
-    },
-    warningText: {
-      fontSize: 14,
-      fontWeight: "700",
-      color: "#f59e0b",
-      marginBottom: 4,
-    },
-    warningSubtext: {
-      fontSize: 13,
-      color: colors.textSecondary,
     },
   });

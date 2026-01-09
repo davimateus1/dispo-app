@@ -11,7 +11,7 @@ import {
 } from "react-native";
 import { useRouter, useFocusEffect } from "expo-router";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { useEnergyData } from "@/hooks/useEnergyData";
+import { useEnergyDataContext } from "@/hooks/EnergyDataContext";
 import { InsightsGenerator } from "@/utils/insights";
 import { PrimaryButton } from "@/components/PrimaryButton";
 import { StorageService } from "@/services/storage";
@@ -36,7 +36,7 @@ const screenWidth = Dimensions.get("window").width;
 export default function HomeScreen() {
   const router = useRouter();
   const { entries, getTodayAverage, getPeriodComparison, refresh } =
-    useEnergyData();
+    useEnergyDataContext();
   const [refreshing, setRefreshing] = useState(false);
   const [habits, setHabits] = useState<HabitChecklist | null>(null);
   const [reminders, setReminders] = useState<ReminderItem[]>([]);
@@ -52,7 +52,7 @@ export default function HomeScreen() {
   useFocusEffect(
     useCallback(() => {
       refresh();
-    }, [])
+    }, [refresh])
   );
 
   useEffect(() => {

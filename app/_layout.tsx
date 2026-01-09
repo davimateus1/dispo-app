@@ -3,11 +3,14 @@ import { useEffect, useMemo, useState } from "react";
 import { View, ActivityIndicator, StyleSheet, Alert } from "react-native";
 import { NotificationService } from "@/services/notifications";
 import { ThemeProvider, useTheme } from "@/theme/ThemeProvider";
+import { EnergyDataProvider } from "@/hooks/EnergyDataProvider";
 
 export default function RootLayout() {
   return (
     <ThemeProvider>
-      <RootLayoutContent />
+      <EnergyDataProvider>
+        <RootLayoutContent />
+      </EnergyDataProvider>
     </ThemeProvider>
   );
 }

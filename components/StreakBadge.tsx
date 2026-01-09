@@ -9,7 +9,7 @@ import {
   Dimensions,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
-import { useEnergyData } from "@/hooks/useEnergyData";
+import { useEnergyDataContext } from "@/hooks/EnergyDataContext";
 import type { EnergyEntry } from "@/types";
 import { useTheme } from "@/theme/ThemeProvider";
 
@@ -43,7 +43,7 @@ function computeStreak(entries: EnergyEntry[]) {
 }
 
 export function StreakBadge() {
-  const { entries } = useEnergyData();
+  const { entries } = useEnergyDataContext();
   const { colors } = useTheme();
   const { streak, todayCount, missingToday } = useMemo(
     () => computeStreak(entries),

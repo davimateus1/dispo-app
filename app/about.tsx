@@ -22,7 +22,7 @@ export default function AboutScreen() {
       <ScrollView style={styles.content}>
         <View style={styles.logoSection}>
           <Ionicons name="flame" size={64} color={colors.primary} />
-          <Text style={styles.appName}>Dispo 🔥</Text>
+          <Text style={styles.appName}>Dispo</Text>
           <Text style={styles.version}>v1.0.0</Text>
         </View>
 
