@@ -1,4 +1,4 @@
-import type { EnergyEntry, DailyStats } from "@/types";
+import type { EnergyEntry, DailyStats, Period } from "@/types";
 
 export const InsightsGenerator = {
   generateInsights(entries: EnergyEntry[]): string[] {
@@ -101,6 +101,87 @@ export const InsightsGenerator = {
     }
 
     return tips.slice(0, 3);
+  },
+
+  generateHabits(entries: EnergyEntry[]): string[] {
+    if (entries.length === 0) {
+      return [
+        "Separe 5 minutos para planejar o dia e registrar sua disposição após cada bloco (manhã, tarde, noite).",
+      ];
+    }
+
+    const habits: string[] = [];
+    const averageScore =
+      entries.reduce((sum, e) => sum + e.score, 0) / entries.length;
+
+    const lowPeriod = this.findLowestPeriod(entries);
+    if (lowPeriod) {
+      const periodMap = {
+        morning: "manhã",
+        afternoon: "tarde",
+        night: "noite",
+      } as const;
+      habits.push(
+        `Reserve 10 minutos na ${periodMap[lowPeriod]} para respiração ou alongamento para recuperar energia.`
+      );
+    }
+
+    if (averageScore < 6) {
+      habits.push(
+        "Inclua uma caminhada curta entre tarefas para não deixar a energia cair de uma vez.",
+        "Crie um lembrete de água a cada 2 horas até bater 2 litros diários."
+      );
+    } else {
+      habits.push(
+        "Proteja um bloco de foco de 25 minutos sem interrupções logo após seu pico de energia.",
+        "Feche o dia anotando 1 coisa que funcionou bem para repetir amanhã."
+      );
+    }
+
+    return habits.slice(0, 3);
+  },
+
+  generateActionPlan(entries: EnergyEntry[]): string[] {
+    if (entries.length < 3) {
+      return [
+        "Faça 3 registros em dias diferentes para liberar um plano de ação personalizado.",
+      ];
+    }
+
+    const actions: string[] = [];
+    const lowPeriod = this.findLowestPeriod(entries);
+    if (lowPeriod) {
+      const periodMap = {
+        morning: "manhã",
+        afternoon: "tarde",
+        night: "noite",
+      } as const;
+      actions.push(
+        `Identificamos que sua energia costuma cair na ${periodMap[lowPeriod]}. Programe um lembrete de pausa leve 1 hora antes desse horário.`
+      );
+    }
+
+    const lastThree = entries.slice(-3);
+    const hasComments = lastThree.some((e) => Boolean(e.comment?.trim()));
+    if (!hasComments) {
+      actions.push(
+        "Adicione um detalhe rápido nas notas (sono, estresse, alimentação) para que os insights fiquem mais assertivos."
+      );
+    }
+
+    actions.push(
+      "Use o checklist diário para marcar hidratação, refeição equilibrada, movimento e bloco de foco. Isso ajuda a equilibrar os períodos mais baixos."
+    );
+
+    return actions.slice(0, 3);
+  },
+
+  findLowestPeriod(entries: EnergyEntry[]): Period | null {
+    const periodAverages = this.calculatePeriodAverages(entries);
+    const ordered = Object.entries(periodAverages).sort((a, b) => a[1] - b[1]);
+    const [lowestKey, lowestValue] = ordered[0];
+    if (lowestValue === 0) return null;
+    return lowestKey as Period;
   },
 
   calculatePeriodAverages(entries: EnergyEntry[]): Record<string, number> {

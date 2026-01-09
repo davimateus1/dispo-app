@@ -1,13 +1,15 @@
 import { View, Text, StyleSheet, TouchableOpacity, Alert } from "react-native";
 import { useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { StorageService } from "@/services/storage";
-import { colors } from "@/theme/colors";
+import { useTheme } from "@/theme/ThemeProvider";
 
 export default function ProfileScreen() {
   const router = useRouter();
+  const { colors, mode, toggleTheme } = useTheme();
   const [userName, setUserName] = useState("");
+  const styles = useMemo(() => createStyles(colors), [colors]);
 
   useEffect(() => {
     loadUserData();
@@ -37,6 +39,8 @@ export default function ProfileScreen() {
       ]
     );
   };
+
+  const themeLabel = mode === "dark" ? "Modo escuro" : "Modo claro";
 
   return (
     <View style={styles.container}>
@@ -71,11 +75,19 @@ export default function ProfileScreen() {
           />
         </TouchableOpacity>
 
-        <TouchableOpacity style={styles.option} activeOpacity={0.7}>
-          <Ionicons name="moon-outline" size={24} color={colors.primary} />
+        <TouchableOpacity
+          style={styles.option}
+          activeOpacity={0.7}
+          onPress={toggleTheme}
+        >
+          <Ionicons
+            name={mode === "dark" ? "moon" : "sunny-outline"}
+            size={24}
+            color={colors.primary}
+          />
           <View style={styles.optionText}>
             <Text style={styles.optionTitle}>Tema</Text>
-            <Text style={styles.optionSubtitle}>Modo escuro ativado</Text>
+            <Text style={styles.optionSubtitle}>{themeLabel}</Text>
           </View>
           <Ionicons
             name="chevron-forward"
@@ -135,85 +147,86 @@ export default function ProfileScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: colors.background,
-  },
-  header: {
-    alignItems: "center",
-    paddingVertical: 32,
-  },
-  avatar: {
-    width: 80,
-    height: 80,
-    borderRadius: 40,
-    backgroundColor: colors.primary,
-    alignItems: "center",
-    justifyContent: "center",
-    marginBottom: 16,
-  },
-  avatarText: {
-    fontSize: 32,
-    fontWeight: "700",
-    color: colors.background,
-  },
-  name: {
-    fontSize: 24,
-    fontWeight: "700",
-    color: colors.text,
-  },
-  section: {
-    paddingHorizontal: 24,
-    marginBottom: 32,
-  },
-  sectionTitle: {
-    fontSize: 14,
-    fontWeight: "600",
-    color: colors.textSecondary,
-    marginBottom: 12,
-    textTransform: "uppercase",
-    letterSpacing: 0.5,
-  },
-  option: {
-    flexDirection: "row",
-    alignItems: "center",
-    backgroundColor: colors.cardBackground,
-    padding: 16,
-    borderRadius: 12,
-    marginBottom: 8,
-    borderWidth: 1,
-    borderColor: colors.border,
-  },
-  optionText: {
-    flex: 1,
-    marginLeft: 12,
-  },
-  optionTitle: {
-    fontSize: 16,
-    fontWeight: "600",
-    color: colors.text,
-    marginBottom: 2,
-  },
-  optionSubtitle: {
-    fontSize: 14,
-    color: colors.textSecondary,
-  },
-  dangerButton: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: colors.cardBackground,
-    marginHorizontal: 24,
-    padding: 16,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: colors.error,
-    gap: 8,
-  },
-  dangerButtonText: {
-    fontSize: 16,
-    fontWeight: "600",
-    color: colors.error,
-  },
-});
+const createStyles = (colors: ReturnType<typeof useTheme>["colors"]) =>
+  StyleSheet.create({
+    container: {
+      flex: 1,
+      backgroundColor: colors.background,
+    },
+    header: {
+      alignItems: "center",
+      paddingVertical: 32,
+    },
+    avatar: {
+      width: 80,
+      height: 80,
+      borderRadius: 40,
+      backgroundColor: colors.primary,
+      alignItems: "center",
+      justifyContent: "center",
+      marginBottom: 16,
+    },
+    avatarText: {
+      fontSize: 32,
+      fontWeight: "700",
+      color: colors.onPrimary,
+    },
+    name: {
+      fontSize: 24,
+      fontWeight: "700",
+      color: colors.text,
+    },
+    section: {
+      paddingHorizontal: 24,
+      marginBottom: 32,
+    },
+    sectionTitle: {
+      fontSize: 14,
+      fontWeight: "600",
+      color: colors.textSecondary,
+      marginBottom: 12,
+      textTransform: "uppercase",
+      letterSpacing: 0.5,
+    },
+    option: {
+      flexDirection: "row",
+      alignItems: "center",
+      backgroundColor: colors.cardBackground,
+      padding: 16,
+      borderRadius: 12,
+      marginBottom: 8,
+      borderWidth: 1,
+      borderColor: colors.border,
+    },
+    optionText: {
+      flex: 1,
+      marginLeft: 12,
+    },
+    optionTitle: {
+      fontSize: 16,
+      fontWeight: "600",
+      color: colors.text,
+      marginBottom: 2,
+    },
+    optionSubtitle: {
+      fontSize: 14,
+      color: colors.textSecondary,
+    },
+    dangerButton: {
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "center",
+      backgroundColor: colors.cardBackground,
+      marginHorizontal: 24,
+      padding: 16,
+      borderRadius: 12,
+      borderWidth: 1,
+      borderColor: colors.error,
+      gap: 8,
+    },
+    dangerButtonText: {
+      fontSize: 16,
+      fontWeight: "600",
+      color: colors.error,
+    },
+  });

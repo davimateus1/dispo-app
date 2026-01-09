@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   View,
   Text,
@@ -13,8 +13,8 @@ import { useRouter } from "expo-router";
 import { EnergySlider } from "@/components/EnergySlider";
 import { PrimaryButton } from "@/components/PrimaryButton";
 import { useEnergyData } from "@/hooks/useEnergyData";
-import { colors } from "@/theme/colors";
 import type { Period } from "@/types";
+import { useTheme } from "@/theme/ThemeProvider";
 
 export default function CheckInScreen() {
   const [score, setScore] = useState(5);
@@ -23,6 +23,8 @@ export default function CheckInScreen() {
   const [canCheckIn, setCanCheckIn] = useState(true);
   const [nextCheckInTime, setNextCheckInTime] = useState<string | null>(null);
   const { addEntry, entries } = useEnergyData();
+  const { colors } = useTheme();
+  const styles = useMemo(() => createStyles(colors), [colors]);
   const router = useRouter();
 
   const getCurrentPeriod = (): Period => {
@@ -176,71 +178,72 @@ export default function CheckInScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: colors.background,
-  },
-  scrollView: {
-    flex: 1,
-  },
-  content: {
-    paddingHorizontal: 24,
-    paddingTop: 60,
-    paddingBottom: 24,
-  },
-  title: {
-    fontSize: 24,
-    fontWeight: "700",
-    color: colors.text,
-    marginBottom: 8,
-  },
-  subtitle: {
-    fontSize: 14,
-    color: colors.textSecondary,
-    marginBottom: 16,
-  },
-  commentSection: {
-    marginTop: 24,
-  },
-  label: {
-    fontSize: 14,
-    fontWeight: "600",
-    color: colors.text,
-    marginBottom: 12,
-  },
-  input: {
-    backgroundColor: colors.cardBackground,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: 12,
-    paddingHorizontal: 16,
-    paddingVertical: 16,
-    fontSize: 16,
-    color: colors.text,
-    minHeight: 100,
-  },
-  footer: {
-    paddingHorizontal: 24,
-    paddingBottom: 40,
-    backgroundColor: colors.background,
-  },
-  warningBox: {
-    backgroundColor: "rgba(251, 191, 36, 0.1)",
-    borderWidth: 1,
-    borderColor: "rgba(251, 191, 36, 0.3)",
-    borderRadius: 12,
-    padding: 16,
-    marginBottom: 16,
-  },
-  warningText: {
-    fontSize: 14,
-    fontWeight: "700",
-    color: "#f59e0b",
-    marginBottom: 4,
-  },
-  warningSubtext: {
-    fontSize: 13,
-    color: colors.textSecondary,
-  },
-});
+const createStyles = (colors: ReturnType<typeof useTheme>["colors"]) =>
+  StyleSheet.create({
+    container: {
+      flex: 1,
+      backgroundColor: colors.background,
+    },
+    scrollView: {
+      flex: 1,
+    },
+    content: {
+      paddingHorizontal: 24,
+      paddingTop: 60,
+      paddingBottom: 24,
+    },
+    title: {
+      fontSize: 24,
+      fontWeight: "700",
+      color: colors.text,
+      marginBottom: 8,
+    },
+    subtitle: {
+      fontSize: 14,
+      color: colors.textSecondary,
+      marginBottom: 16,
+    },
+    commentSection: {
+      marginTop: 24,
+    },
+    label: {
+      fontSize: 14,
+      fontWeight: "600",
+      color: colors.text,
+      marginBottom: 12,
+    },
+    input: {
+      backgroundColor: colors.cardBackground,
+      borderWidth: 1,
+      borderColor: colors.border,
+      borderRadius: 12,
+      paddingHorizontal: 16,
+      paddingVertical: 16,
+      fontSize: 16,
+      color: colors.text,
+      minHeight: 100,
+    },
+    footer: {
+      paddingHorizontal: 24,
+      paddingBottom: 40,
+      backgroundColor: colors.background,
+    },
+    warningBox: {
+      backgroundColor: "rgba(251, 191, 36, 0.1)",
+      borderWidth: 1,
+      borderColor: "rgba(251, 191, 36, 0.3)",
+      borderRadius: 12,
+      padding: 16,
+      marginBottom: 16,
+    },
+    warningText: {
+      fontSize: 14,
+      fontWeight: "700",
+      color: "#f59e0b",
+      marginBottom: 4,
+    },
+    warningSubtext: {
+      fontSize: 13,
+      color: colors.textSecondary,
+    },
+  });

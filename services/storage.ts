@@ -1,9 +1,18 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import type { EnergyEntry, UserData } from "@/types";
+import type {
+  EnergyEntry,
+  HabitChecklist,
+  ReminderItem,
+  ThemeMode,
+  UserData,
+} from "@/types";
 
 const KEYS = {
   USER_DATA: "@dispo_user_data",
   ENERGY_ENTRIES: "@dispo_energy_entries",
+  DAILY_HABITS: "@dispo_daily_habits",
+  REMINDERS: "@dispo_reminders",
+  THEME_MODE: "@dispo_theme_mode",
 };
 
 export const StorageService = {
@@ -45,9 +54,92 @@ export const StorageService = {
 
   async clearAllData(): Promise<void> {
     try {
-      await AsyncStorage.multiRemove([KEYS.USER_DATA, KEYS.ENERGY_ENTRIES]);
+      await AsyncStorage.multiRemove([
+        KEYS.USER_DATA,
+        KEYS.ENERGY_ENTRIES,
+        KEYS.DAILY_HABITS,
+        KEYS.REMINDERS,
+        KEYS.THEME_MODE,
+      ]);
     } catch (error) {
       throw error;
+    }
+  },
+
+  async getHabitChecklist(date: string): Promise<HabitChecklist> {
+    try {
+      const data = await AsyncStorage.getItem(KEYS.DAILY_HABITS);
+      const parsed: Record<string, HabitChecklist> = data
+        ? JSON.parse(data)
+        : {};
+
+      if (parsed[date]) {
+        return parsed[date];
+      }
+
+      return {
+        date,
+        hydration: false,
+        mealQuality: false,
+        movement: false,
+        focusBlock: false,
+      };
+    } catch (error) {
+      return {
+        date,
+        hydration: false,
+        mealQuality: false,
+        movement: false,
+        focusBlock: false,
+      };
+    }
+  },
+
+  async saveHabitChecklist(checklist: HabitChecklist): Promise<void> {
+    try {
+      const data = await AsyncStorage.getItem(KEYS.DAILY_HABITS);
+      const parsed: Record<string, HabitChecklist> = data
+        ? JSON.parse(data)
+        : {};
+
+      parsed[checklist.date] = checklist;
+      await AsyncStorage.setItem(KEYS.DAILY_HABITS, JSON.stringify(parsed));
+    } catch (error) {
+      throw error;
+    }
+  },
+
+  async getReminders(): Promise<ReminderItem[]> {
+    try {
+      const data = await AsyncStorage.getItem(KEYS.REMINDERS);
+      return data ? JSON.parse(data) : [];
+    } catch (error) {
+      return [];
+    }
+  },
+
+  async saveReminders(reminders: ReminderItem[]): Promise<void> {
+    try {
+      await AsyncStorage.setItem(KEYS.REMINDERS, JSON.stringify(reminders));
+    } catch (error) {
+      throw error;
+    }
+  },
+
+  async saveThemeMode(mode: ThemeMode): Promise<void> {
+    try {
+      await AsyncStorage.setItem(KEYS.THEME_MODE, mode);
+    } catch (error) {
+      throw error;
+    }
+  },
+
+  async getThemeMode(): Promise<ThemeMode | null> {
+    try {
+      const mode = await AsyncStorage.getItem(KEYS.THEME_MODE);
+      return (mode as ThemeMode | null) ?? null;
+    } catch (error) {
+      return null;
     }
   },
 };

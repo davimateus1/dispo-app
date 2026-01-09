@@ -1,13 +1,16 @@
-import { useEffect } from "react";
+import { useEffect, useMemo } from "react";
 import { Text, StyleSheet, Animated } from "react-native";
 import { useRouter } from "expo-router";
 import { LinearGradient } from "expo-linear-gradient";
 import { StorageService } from "@/services/storage";
-import { colors } from "@/theme/colors";
+import { useTheme } from "@/theme/ThemeProvider";
+import { Logo } from "@/components/Logo";
 
 export default function SplashScreen() {
   const router = useRouter();
+  const { colors } = useTheme();
   const fadeAnim = new Animated.Value(0);
+  const styles = useMemo(() => createStyles(colors), [colors]);
 
   useEffect(() => {
     Animated.timing(fadeAnim, {
@@ -31,35 +34,31 @@ export default function SplashScreen() {
 
   return (
     <LinearGradient
-      colors={[colors.background, "#1A3A33"]}
+      colors={[colors.background, colors.surface]}
       style={styles.container}
     >
       <Animated.View style={[styles.content, { opacity: fadeAnim }]}>
-        <Text style={styles.logo}>Dispo</Text>
+        <Logo />
         <Text style={styles.slogan}>Sua disposição, no seu tempo.</Text>
       </Animated.View>
     </LinearGradient>
   );
 }
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  content: {
-    alignItems: "center",
-  },
-  logo: {
-    fontSize: 48,
-    fontWeight: "700",
-    color: colors.primary,
-    marginBottom: 8,
-  },
-  slogan: {
-    fontSize: 16,
-    color: colors.textSecondary,
-    textAlign: "center",
-  },
-});
+const createStyles = (colors: ReturnType<typeof useTheme>["colors"]) =>
+  StyleSheet.create({
+    container: {
+      flex: 1,
+      alignItems: "center",
+      justifyContent: "center",
+    },
+    content: {
+      alignItems: "center",
+      gap: 8,
+    },
+    slogan: {
+      fontSize: 16,
+      color: colors.textSecondary,
+      textAlign: "center",
+    },
+  });

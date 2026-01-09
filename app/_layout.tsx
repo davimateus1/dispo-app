@@ -1,11 +1,21 @@
 import { Stack } from "expo-router";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { View, ActivityIndicator, StyleSheet, Alert } from "react-native";
 import { NotificationService } from "@/services/notifications";
-import { colors } from "@/theme/colors";
+import { ThemeProvider, useTheme } from "@/theme/ThemeProvider";
 
 export default function RootLayout() {
+  return (
+    <ThemeProvider>
+      <RootLayoutContent />
+    </ThemeProvider>
+  );
+}
+
+function RootLayoutContent() {
+  const { colors } = useTheme();
   const [isReady, setIsReady] = useState(false);
+  const styles = useMemo(() => createStyles(colors), [colors]);
 
   useEffect(() => {
     async function prepare() {
@@ -54,11 +64,12 @@ export default function RootLayout() {
   );
 }
 
-const styles = StyleSheet.create({
-  loading: {
-    flex: 1,
-    backgroundColor: colors.background,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-});
+const createStyles = (colors: ReturnType<typeof useTheme>["colors"]) =>
+  StyleSheet.create({
+    loading: {
+      flex: 1,
+      backgroundColor: colors.background,
+      alignItems: "center",
+      justifyContent: "center",
+    },
+  });

@@ -1,12 +1,14 @@
 import { View, Text, StyleSheet, FlatList } from "react-native";
-import { useCallback } from "react";
+import { useCallback, useMemo } from "react";
 import { useFocusEffect } from "expo-router";
 import { useEnergyData } from "@/hooks/useEnergyData";
-import { colors } from "@/theme/colors";
 import type { EnergyEntry } from "@/types";
+import { useTheme } from "@/theme/ThemeProvider";
 
 export default function HistoryScreen() {
   const { entries, refresh } = useEnergyData();
+  const { colors } = useTheme();
+  const styles = useMemo(() => createStyles(colors), [colors]);
 
   useFocusEffect(
     useCallback(() => {
@@ -87,61 +89,62 @@ export default function HistoryScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: colors.background },
-  header: { paddingHorizontal: 24, paddingTop: 24, paddingBottom: 16 },
-  title: {
-    fontSize: 24,
-    fontWeight: "700",
-    color: colors.text,
-    marginBottom: 4,
-  },
-  subtitle: { fontSize: 14, color: colors.textSecondary },
-  list: { paddingHorizontal: 24, paddingBottom: 24 },
-  entryCard: {
-    backgroundColor: colors.cardBackground,
-    borderRadius: 12,
-    padding: 16,
-    marginBottom: 12,
-    borderWidth: 1,
-    borderColor: colors.border,
-  },
-  entryHeader: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-  },
-  entryDate: {
-    fontSize: 16,
-    fontWeight: "600",
-    color: colors.text,
-    marginBottom: 2,
-  },
-  entryPeriod: { fontSize: 14, color: colors.textSecondary },
-  scoreContainer: { alignItems: "flex-end" },
-  scoreValue: { fontSize: 32, fontWeight: "700", color: colors.primary },
-  scoreLabel: { fontSize: 12, fontWeight: "600" },
-  comment: {
-    fontSize: 14,
-    color: colors.textSecondary,
-    marginTop: 12,
-    lineHeight: 20,
-  },
-  emptyState: {
-    flex: 1,
-    alignItems: "center",
-    justifyContent: "center",
-    paddingHorizontal: 48,
-  },
-  emptyText: {
-    fontSize: 18,
-    fontWeight: "600",
-    color: colors.text,
-    marginBottom: 8,
-  },
-  emptySubtext: {
-    fontSize: 14,
-    color: colors.textSecondary,
-    textAlign: "center",
-  },
-});
+const createStyles = (colors: ReturnType<typeof useTheme>["colors"]) =>
+  StyleSheet.create({
+    container: { flex: 1, backgroundColor: colors.background },
+    header: { paddingHorizontal: 24, paddingTop: 24, paddingBottom: 16 },
+    title: {
+      fontSize: 24,
+      fontWeight: "700",
+      color: colors.text,
+      marginBottom: 4,
+    },
+    subtitle: { fontSize: 14, color: colors.textSecondary },
+    list: { paddingHorizontal: 24, paddingBottom: 24 },
+    entryCard: {
+      backgroundColor: colors.cardBackground,
+      borderRadius: 12,
+      padding: 16,
+      marginBottom: 12,
+      borderWidth: 1,
+      borderColor: colors.border,
+    },
+    entryHeader: {
+      flexDirection: "row",
+      justifyContent: "space-between",
+      alignItems: "center",
+    },
+    entryDate: {
+      fontSize: 16,
+      fontWeight: "600",
+      color: colors.text,
+      marginBottom: 2,
+    },
+    entryPeriod: { fontSize: 14, color: colors.textSecondary },
+    scoreContainer: { alignItems: "flex-end" },
+    scoreValue: { fontSize: 32, fontWeight: "700", color: colors.primary },
+    scoreLabel: { fontSize: 12, fontWeight: "600" },
+    comment: {
+      fontSize: 14,
+      color: colors.textSecondary,
+      marginTop: 12,
+      lineHeight: 20,
+    },
+    emptyState: {
+      flex: 1,
+      alignItems: "center",
+      justifyContent: "center",
+      paddingHorizontal: 48,
+    },
+    emptyText: {
+      fontSize: 18,
+      fontWeight: "600",
+      color: colors.text,
+      marginBottom: 8,
+    },
+    emptySubtext: {
+      fontSize: 14,
+      color: colors.textSecondary,
+      textAlign: "center",
+    },
+  });

@@ -1,5 +1,6 @@
 import { View, Text, StyleSheet } from "react-native";
-import { colors } from "@/theme/colors";
+import { useMemo } from "react";
+import { useTheme } from "@/theme/ThemeProvider";
 import Slider from "@react-native-community/slider";
 
 interface EnergySliderProps {
@@ -8,6 +9,9 @@ interface EnergySliderProps {
 }
 
 export function EnergySlider({ value, onValueChange }: EnergySliderProps) {
+  const { colors } = useTheme();
+  const styles = useMemo(() => createStyles(colors), [colors]);
+
   return (
     <View style={styles.container}>
       <View style={styles.valueContainer}>
@@ -33,30 +37,31 @@ export function EnergySlider({ value, onValueChange }: EnergySliderProps) {
   );
 }
 
-const styles = StyleSheet.create({
-  container: {
-    paddingVertical: 24,
-  },
-  valueContainer: {
-    alignItems: "center",
-    marginBottom: 24,
-  },
-  valueText: {
-    fontSize: 64,
-    fontWeight: "700",
-    color: colors.primary,
-  },
-  sliderContainer: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 16,
-  },
-  slider: {
-    flex: 1,
-    height: 40,
-  },
-  label: {
-    fontSize: 14,
-    color: colors.textSecondary,
-  },
-});
+const createStyles = (colors: ReturnType<typeof useTheme>["colors"]) =>
+  StyleSheet.create({
+    container: {
+      paddingVertical: 24,
+    },
+    valueContainer: {
+      alignItems: "center",
+      marginBottom: 24,
+    },
+    valueText: {
+      fontSize: 64,
+      fontWeight: "700",
+      color: colors.primary,
+    },
+    sliderContainer: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 16,
+    },
+    slider: {
+      flex: 1,
+      height: 40,
+    },
+    label: {
+      fontSize: 14,
+      color: colors.textSecondary,
+    },
+  });
