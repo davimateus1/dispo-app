@@ -82,9 +82,6 @@ export const AiService = {
       if (!response.ok) {
         if (response.status === 429) {
           lastFailedAt = now;
-          console.warn(
-            "OpenAI rate limit - aguardando 5 min antes de nova tentativa"
-          );
         }
         throw new Error(`IA request failed: ${response.status}`);
       }
@@ -103,7 +100,6 @@ export const AiService = {
 
       return tips;
     } catch (error) {
-      console.warn("AI tips fallback:", error);
       return cachedTips || InsightsGenerator.generateTips(entries);
     }
   },

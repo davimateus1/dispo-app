@@ -71,33 +71,106 @@ export const InsightsGenerator = {
     const averageScore =
       entries.reduce((sum, e) => sum + e.score, 0) / entries.length;
 
-    if (averageScore < 5) {
+    const recentEntries = entries.slice(-7);
+    const lastEntry = entries[entries.length - 1];
+
+    if (recentEntries.length > 0) {
+      const recentAvg =
+        recentEntries.reduce((sum, e) => sum + e.score, 0) /
+        recentEntries.length;
+      if (recentAvg < 5 && lastEntry.score < 4) {
+        tips.push(
+          "🌙 Sua energia está baixa. Considere uma pausa: respire fundo por 2 minutos."
+        );
+        tips.push(
+          "💧 Você pode estar desidratado. Beba um copo de água agora."
+        );
+      }
+    }
+
+    const periodScores = {
+      morning: entries.filter((e) => e.period === "morning"),
+      afternoon: entries.filter((e) => e.period === "afternoon"),
+      night: entries.filter((e) => e.period === "night"),
+    };
+
+    const morningAvg =
+      periodScores.morning.length > 0
+        ? periodScores.morning.reduce((sum, e) => sum + e.score, 0) /
+          periodScores.morning.length
+        : 0;
+    const afternoonAvg =
+      periodScores.afternoon.length > 0
+        ? periodScores.afternoon.reduce((sum, e) => sum + e.score, 0) /
+          periodScores.afternoon.length
+        : 0;
+    const nightAvg =
+      periodScores.night.length > 0
+        ? periodScores.night.reduce((sum, e) => sum + e.score, 0) /
+          periodScores.night.length
+        : 0;
+
+    if (nightAvg < morningAvg - 1) {
       tips.push(
-        "Tente dormir pelo menos 7-8 horas por noite para melhorar sua energia."
-      );
-      tips.push(
-        "Exercícios leves podem aumentar significativamente sua disposição."
-      );
-      tips.push("Mantenha-se hidratado ao longo do dia.");
-    } else if (averageScore < 7) {
-      tips.push(
-        "Você está indo bem! Considere adicionar uma caminhada diária."
-      );
-      tips.push(
-        "Momentos de pausa durante o dia podem ajudar a manter sua energia."
-      );
-    } else {
-      tips.push("Excelente energia! Continue mantendo seus hábitos saudáveis.");
-      tips.push(
-        "Compartilhe suas rotinas com amigos que possam se beneficiar."
+        "🌙 À noite sua energia cai. Tente reduzir cafeína após 15h e dormir 15min mais cedo."
       );
     }
 
-    const lowNightScores = entries.filter(
-      (e) => e.period === "night" && e.score < 5
-    );
-    if (lowNightScores.length > entries.length * 0.5) {
-      tips.push("Sua energia costuma cair à noite. Evite cafeína após as 15h.");
+    if (morningAvg < 5) {
+      tips.push(
+        "☀️ Sua manhã é fraca. Tente beber água morna ao acordar e se expor ao sol."
+      );
+    }
+
+    if (afternoonAvg < 4 && afternoonAvg > 0) {
+      tips.push(
+        "⚡ Seu fim de tarde é difícil. Um lanche com proteína às 15h pode ajudar."
+      );
+    }
+
+    if (averageScore < 5) {
+      tips.push(
+        "🏃 Movimento ajuda: 10 minutos de caminhada leve podem aumentar sua disposição em 2-3 pontos."
+      );
+      tips.push(
+        "😴 Você pode estar precisando de mais sono. Tente 8 horas por noite."
+      );
+    } else if (averageScore < 7) {
+      tips.push(
+        "✨ Você está equilibrado! Mantenha sua rotina e adicione movimentação leve."
+      );
+      tips.push(
+        "🎯 Seu pico de energia é o melhor momento para tarefas importantes."
+      );
+    } else {
+      tips.push(
+        "🔥 Excelente energia! Use seu pico para colaborar e motivar outras pessoas."
+      );
+      tips.push("📈 Identifique o que funcionou hoje e repita amanhã.");
+    }
+
+    const comments = entries.filter((e) => e.comment && e.comment.trim());
+    if (comments.length > 0) {
+      const hasWaterMention = comments.some((c) =>
+        c.comment?.toLowerCase().includes("água")
+      );
+      const hasExerciseMention = comments.some((c) =>
+        c.comment?.toLowerCase().includes("exercício|caminhada|movimento")
+      );
+      const hasSleepMention = comments.some((c) =>
+        c.comment?.toLowerCase().includes("sono|dormi")
+      );
+
+      if (!hasWaterMention && averageScore < 6) {
+        tips.push(
+          "💧 Teste beber 2-3L de água por dia e veja o impacto na sua energia."
+        );
+      }
+      if (!hasExerciseMention && averageScore < 6) {
+        tips.push(
+          "🚶 Adicione 15-20 min de movimento (caminha, yoga, dança) em seu dia."
+        );
+      }
     }
 
     return tips.slice(0, 3);
@@ -226,5 +299,164 @@ export const InsightsGenerator = {
       date,
       average: scores.reduce((a, b) => a + b, 0) / scores.length,
     }));
+  },
+
+  getPersonalRecords(entries: EnergyEntry[]) {
+    if (entries.length === 0) {
+      return { bestDay: null, bestWeek: null, bestMonth: null };
+    }
+
+    const dailyStats = this.calculateDayAverages(entries);
+    const bestDay = dailyStats.reduce((best, curr) =>
+      curr.average > best.average ? curr : best
+    );
+
+    const weekMap: Record<string, number[]> = {};
+    entries.forEach((e) => {
+      const d = new Date(e.date);
+      const weekStart = new Date(d);
+      weekStart.setDate(d.getDate() - d.getDay());
+      const weekKey = weekStart.toISOString().split("T")[0];
+      if (!weekMap[weekKey]) weekMap[weekKey] = [];
+      weekMap[weekKey].push(e.score);
+    });
+
+    const bestWeek = Object.entries(weekMap)
+      .map(([date, scores]) => ({
+        date,
+        avg: scores.reduce((a, b) => a + b, 0) / scores.length,
+      }))
+      .reduce((best, curr) => (curr.avg > best.avg ? curr : best));
+
+    const monthMap: Record<string, number[]> = {};
+    entries.forEach((e) => {
+      const monthKey = e.date.slice(0, 7);
+      if (!monthMap[monthKey]) monthMap[monthKey] = [];
+      monthMap[monthKey].push(e.score);
+    });
+
+    const bestMonth = Object.entries(monthMap)
+      .map(([month, scores]) => ({
+        month,
+        avg: scores.reduce((a, b) => a + b, 0) / scores.length,
+      }))
+      .reduce((best, curr) => (curr.avg > best.avg ? curr : best));
+
+    return {
+      bestDay: {
+        date: bestDay.date,
+        score: Number(bestDay.average.toFixed(1)),
+      },
+      bestWeek: { date: bestWeek.date, avg: Number(bestWeek.avg.toFixed(1)) },
+      bestMonth: {
+        month: bestMonth.month,
+        avg: Number(bestMonth.avg.toFixed(1)),
+      },
+    };
+  },
+
+  getHabitCorrelations(entries: EnergyEntry[], habits: any[]) {
+    if (entries.length < 5) return [];
+
+    const correlations: string[] = [];
+
+    const hydrationDays = habits.filter((h) => h.hydration).map((h) => h.date);
+    const hydrationScores = entries
+      .filter((e) => hydrationDays.includes(e.date))
+      .map((e) => e.score);
+    const nonHydrationScores = entries
+      .filter((e) => !hydrationDays.includes(e.date))
+      .map((e) => e.score);
+
+    if (hydrationScores.length > 0 && nonHydrationScores.length > 0) {
+      const hydAvg =
+        hydrationScores.reduce((a, b) => a + b, 0) / hydrationScores.length;
+      const nonHydAvg =
+        nonHydrationScores.reduce((a, b) => a + b, 0) /
+        nonHydrationScores.length;
+      if (hydAvg > nonHydAvg + 0.3) {
+        const diff = (hydAvg - nonHydAvg).toFixed(1);
+        correlations.push(
+          `Quando você hidrata, sua energia sobe em média ${diff} pontos.`
+        );
+      }
+    }
+
+    const movementDays = habits.filter((h) => h.movement).map((h) => h.date);
+    const movementScores = entries
+      .filter((e) => movementDays.includes(e.date))
+      .map((e) => e.score);
+    const noMovementScores = entries
+      .filter((e) => !movementDays.includes(e.date))
+      .map((e) => e.score);
+
+    if (movementScores.length > 0 && noMovementScores.length > 0) {
+      const movAvg =
+        movementScores.reduce((a, b) => a + b, 0) / movementScores.length;
+      const noMovAvg =
+        noMovementScores.reduce((a, b) => a + b, 0) / noMovementScores.length;
+      if (movAvg > noMovAvg + 0.5) {
+        const diff = (((movAvg - noMovAvg) / noMovAvg) * 100).toFixed(0);
+        correlations.push(
+          `Dias com movimento têm ${diff}% mais energia em média.`
+        );
+      }
+    }
+
+    const ptWeekdays = [
+      "domingo",
+      "segunda",
+      "terça",
+      "quarta",
+      "quinta",
+      "sexta",
+      "sábado",
+    ];
+
+    const weekdayMap: Record<number, number[]> = {
+      0: [],
+      1: [],
+      2: [],
+      3: [],
+      4: [],
+      5: [],
+      6: [],
+    };
+
+    entries.forEach((e) => {
+      const wd = new Date(e.date).getDay();
+      weekdayMap[wd].push(e.score);
+    });
+
+    const avgScores = Object.entries(weekdayMap)
+      .map(([wd, scores]) => ({
+        wd: Number(wd),
+        avg: scores.length
+          ? scores.reduce((a, b) => a + b, 0) / scores.length
+          : 0,
+      }))
+      .filter((x) => x.avg > 0);
+
+    if (avgScores.length > 1) {
+      const overallAvg =
+        entries.reduce((sum, e) => sum + e.score, 0) / entries.length;
+      const bestWeekday = avgScores.reduce((best, curr) =>
+        curr.avg > best.avg ? curr : best
+      );
+
+      if (bestWeekday.avg > overallAvg + 0.5) {
+        const diff = (
+          ((bestWeekday.avg - overallAvg) / overallAvg) *
+          100
+        ).toFixed(0);
+        correlations.push(
+          `Suas ${
+            ptWeekdays[bestWeekday.wd]
+          }s são ${diff}% melhores que a média.`
+        );
+      }
+    }
+
+    return correlations;
   },
 };

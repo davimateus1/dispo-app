@@ -5,6 +5,7 @@ import type {
   ReminderItem,
   ThemeMode,
   UserData,
+  UserSettings,
 } from "@/types";
 
 const KEYS = {
@@ -13,9 +14,34 @@ const KEYS = {
   DAILY_HABITS: "@dispo_daily_habits",
   REMINDERS: "@dispo_reminders",
   THEME_MODE: "@dispo_theme_mode",
+  USER_SETTINGS: "@dispo_user_settings",
+};
+
+const DEFAULT_SETTINGS: UserSettings = {
+  energyGoal: 7,
+  notificationsEnabled: true,
+  morningTime: "08:00",
+  afternoonTime: "14:00",
+  nightTime: "20:00",
 };
 
 export const StorageService = {
+  async saveValue(key: string, value: string): Promise<void> {
+    try {
+      await AsyncStorage.setItem(key, value);
+    } catch (error) {
+      throw error;
+    }
+  },
+
+  async getValue(key: string): Promise<string | null> {
+    try {
+      return await AsyncStorage.getItem(key);
+    } catch (error) {
+      return null;
+    }
+  },
+
   async saveUserData(userData: UserData): Promise<void> {
     try {
       await AsyncStorage.setItem(KEYS.USER_DATA, JSON.stringify(userData));
@@ -30,6 +56,23 @@ export const StorageService = {
       return data ? JSON.parse(data) : null;
     } catch (error) {
       return null;
+    }
+  },
+
+  async saveUserSettings(settings: UserSettings): Promise<void> {
+    try {
+      await AsyncStorage.setItem(KEYS.USER_SETTINGS, JSON.stringify(settings));
+    } catch (error) {
+      throw error;
+    }
+  },
+
+  async getUserSettings(): Promise<UserSettings> {
+    try {
+      const data = await AsyncStorage.getItem(KEYS.USER_SETTINGS);
+      return data ? JSON.parse(data) : DEFAULT_SETTINGS;
+    } catch (error) {
+      return DEFAULT_SETTINGS;
     }
   },
 
@@ -60,6 +103,7 @@ export const StorageService = {
         KEYS.DAILY_HABITS,
         KEYS.REMINDERS,
         KEYS.THEME_MODE,
+        KEYS.USER_SETTINGS,
       ]);
     } catch (error) {
       throw error;

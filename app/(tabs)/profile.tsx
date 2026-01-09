@@ -56,7 +56,11 @@ export default function ProfileScreen() {
       <View style={styles.section}>
         <Text style={styles.sectionTitle}>Configurações</Text>
 
-        <TouchableOpacity style={styles.option} activeOpacity={0.7}>
+        <TouchableOpacity
+          style={styles.option}
+          activeOpacity={0.7}
+          onPress={() => router.push("/notifications-settings")}
+        >
           <Ionicons
             name="notifications-outline"
             size={24}
@@ -100,7 +104,11 @@ export default function ProfileScreen() {
       <View style={styles.section}>
         <Text style={styles.sectionTitle}>Sobre</Text>
 
-        <TouchableOpacity style={styles.option} activeOpacity={0.7}>
+        <TouchableOpacity
+          style={styles.option}
+          activeOpacity={0.7}
+          onPress={() => router.push("/about")}
+        >
           <Ionicons
             name="information-circle-outline"
             size={24}
@@ -117,7 +125,11 @@ export default function ProfileScreen() {
           />
         </TouchableOpacity>
 
-        <TouchableOpacity style={styles.option} activeOpacity={0.7}>
+        <TouchableOpacity
+          style={styles.option}
+          activeOpacity={0.7}
+          onPress={() => router.push("/help")}
+        >
           <Ionicons
             name="help-circle-outline"
             size={24}

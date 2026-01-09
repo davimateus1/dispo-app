@@ -23,10 +23,7 @@ function RootLayoutContent() {
         await NotificationService.requestPermissions();
         await NotificationService.scheduleDailyReminders();
       } catch (error) {
-        Alert.alert(
-          "Erro",
-          "Não foi possível configurar as notificações. Tente novamente."
-        );
+        console.log("Notificações não totalmente suportadas neste ambiente");
       } finally {
         setIsReady(true);
       }
@@ -60,6 +57,30 @@ function RootLayoutContent() {
       <Stack.Screen name="onboarding" options={{ headerShown: false }} />
       <Stack.Screen name="check-in" options={{ headerShown: false }} />
       <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+      <Stack.Screen
+        name="notifications-settings"
+        options={{
+          title: "Notificações",
+          headerTitleStyle: { fontSize: 18, fontWeight: "600" },
+          headerBackVisible: false,
+        }}
+      />
+      <Stack.Screen
+        name="about"
+        options={{
+          title: "Sobre Dispo",
+          headerTitleStyle: { fontSize: 18, fontWeight: "600" },
+          headerBackVisible: false,
+        }}
+      />
+      <Stack.Screen
+        name="help"
+        options={{
+          title: "Ajuda & FAQ",
+          headerTitleStyle: { fontSize: 18, fontWeight: "600" },
+          headerBackVisible: false,
+        }}
+      />
     </Stack>
   );
 }

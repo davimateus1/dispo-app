@@ -1,0 +1,111 @@
+import { View, Text, StyleSheet, Pressable } from "react-native";
+import { Ionicons } from "@expo/vector-icons";
+import { useMemo } from "react";
+import { useTheme } from "@/theme/ThemeProvider";
+import type { EnergyEntry, UserSettings } from "@/types";
+
+interface EnergyGoalProps {
+  entries: EnergyEntry[];
+  settings: UserSettings;
+  onPress: () => void;
+}
+
+export function EnergyGoal({ entries, settings, onPress }: EnergyGoalProps) {
+  const { colors } = useTheme();
+  const styles = useMemo(() => createStyles(colors), [colors]);
+
+  const currentAverage = useMemo(() => {
+    if (entries.length === 0) return 0;
+    return entries.reduce((sum, e) => sum + e.score, 0) / entries.length;
+  }, [entries]);
+
+  const progress = Math.min((currentAverage / settings.energyGoal) * 100, 100);
+  const achieved = currentAverage >= settings.energyGoal;
+
+  return (
+    <Pressable onPress={onPress} style={styles.card}>
+      <View style={styles.header}>
+        <Ionicons
+          name="flag"
+          size={20}
+          color={achieved ? colors.success : colors.primary}
+        />
+        <Text style={styles.title}>Meta de Energia</Text>
+      </View>
+
+      <View style={styles.goalInfo}>
+        <Text style={styles.currentScore}>
+          {currentAverage.toFixed(1)} / {settings.energyGoal}
+        </Text>
+        <Text style={styles.status}>
+          {achieved
+            ? "🎉 Meta atingida!"
+            : `Faltam ${(settings.energyGoal - currentAverage).toFixed(1)} pts`}
+        </Text>
+      </View>
+
+      <View style={styles.progressContainer}>
+        <View
+          style={[
+            styles.progressBar,
+            {
+              width: `${progress}%`,
+              backgroundColor: achieved ? colors.success : colors.primary,
+            },
+          ]}
+        />
+      </View>
+
+      <Text style={styles.hint}>Toque para ajustar sua meta</Text>
+    </Pressable>
+  );
+}
+
+const createStyles = (colors: ReturnType<typeof useTheme>["colors"]) =>
+  StyleSheet.create({
+    card: {
+      backgroundColor: colors.cardBackground,
+      borderRadius: 16,
+      padding: 16,
+      borderWidth: 1,
+      borderColor: colors.border,
+      gap: 12,
+    },
+    header: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 8,
+    },
+    title: {
+      color: colors.text,
+      fontSize: 16,
+      fontWeight: "700",
+    },
+    goalInfo: {
+      gap: 4,
+    },
+    currentScore: {
+      color: colors.text,
+      fontSize: 20,
+      fontWeight: "700",
+    },
+    status: {
+      color: colors.textSecondary,
+      fontSize: 14,
+    },
+    progressContainer: {
+      height: 10,
+      backgroundColor: colors.surface,
+      borderRadius: 5,
+      overflow: "hidden",
+    },
+    progressBar: {
+      height: "100%",
+      borderRadius: 5,
+    },
+    hint: {
+      color: colors.textSecondary,
+      fontSize: 12,
+      fontStyle: "italic",
+    },
+  });

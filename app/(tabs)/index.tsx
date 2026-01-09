@@ -1,13 +1,23 @@
-import { ScrollView, RefreshControl, StyleSheet } from "react-native";
+import {
+  ScrollView,
+  RefreshControl,
+  StyleSheet,
+  Modal,
+  View,
+  Text,
+  TextInput,
+  Pressable,
+  Dimensions,
+} from "react-native";
 import { useRouter, useFocusEffect } from "expo-router";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Dimensions } from "react-native";
 import { useEnergyData } from "@/hooks/useEnergyData";
 import { InsightsGenerator } from "@/utils/insights";
 import { PrimaryButton } from "@/components/PrimaryButton";
 import { StorageService } from "@/services/storage";
 import { AiService } from "@/services/ai";
-import type { HabitChecklist, ReminderItem } from "@/types";
+import { AchievementService } from "@/services/achievements";
+import type { HabitChecklist, ReminderItem, UserSettings } from "@/types";
 import { useTheme } from "@/theme/ThemeProvider";
 import { HomeHero } from "@/components/home/HomeHero";
 import { ValuePropsCard } from "@/components/home/ValuePropsCard";
@@ -18,6 +28,8 @@ import { RemindersSection } from "@/components/home/RemindersSection";
 import { InsightsSection } from "@/components/home/InsightsSection";
 import { MotivationLinks } from "@/components/home/MotivationLinks";
 import { WeekMonthSummary } from "@/components/home/WeekMonthSummary";
+import { PersonalRecords } from "@/components/home/PersonalRecords";
+import { EnergyGoal } from "@/components/home/EnergyGoal";
 
 const screenWidth = Dimensions.get("window").width;
 
@@ -31,6 +43,9 @@ export default function HomeScreen() {
   const [reminderText, setReminderText] = useState("");
   const [aiTips, setAiTips] = useState<string[]>([]);
   const [aiLoading, setAiLoading] = useState(false);
+  const [settings, setSettings] = useState<UserSettings | null>(null);
+  const [showGoalModal, setShowGoalModal] = useState(false);
+  const [goalInput, setGoalInput] = useState("");
   const { colors } = useTheme();
   const styles = useMemo(() => createStyles(colors), [colors]);
 
@@ -43,11 +58,13 @@ export default function HomeScreen() {
   useEffect(() => {
     loadHabits();
     loadReminders();
+    loadSettings();
     fetchAiTips();
   }, []);
 
   useEffect(() => {
     fetchAiTips();
+    checkNewAchievements();
   }, [entries]);
 
   const todayAverage = getTodayAverage();
@@ -111,6 +128,40 @@ export default function HomeScreen() {
     await StorageService.saveReminders(updated);
   };
 
+  const loadSettings = async () => {
+    const userSettings = await StorageService.getUserSettings();
+    setSettings(userSettings);
+  };
+
+  const checkNewAchievements = async () => {
+    if (entries.length === 0) return;
+
+    const counts: Record<string, number> = {};
+    entries.forEach((e) => {
+      counts[e.date] = (counts[e.date] || 0) + 1;
+    });
+
+    const today = new Date();
+    const toKey = (d: Date) => d.toISOString().split("T")[0];
+    let streak = 0;
+    for (let i = 0; i < 365; i++) {
+      const d = new Date(today);
+      d.setDate(today.getDate() - i);
+      const key = toKey(d);
+      const c = counts[key] || 0;
+      if (c >= 3) streak++;
+      else break;
+    }
+
+    const newAchievements = AchievementService.checkAchievements(
+      entries,
+      streak
+    );
+    for (const achId of newAchievements) {
+      await AchievementService.unlockAchievement(achId);
+    }
+  };
+
   const fetchAiTips = async () => {
     setAiLoading(true);
     try {
@@ -119,6 +170,34 @@ export default function HomeScreen() {
     } finally {
       setAiLoading(false);
     }
+  };
+
+  const handleOpenGoalModal = () => {
+    if (settings) {
+      setGoalInput(settings.energyGoal.toString());
+      setShowGoalModal(true);
+    }
+  };
+
+  const handleSaveGoal = async () => {
+    if (!settings || !goalInput.trim()) return;
+
+    const normalized = goalInput.replace(",", ".");
+    const newGoal = parseFloat(normalized);
+    if (isNaN(newGoal) || newGoal < 0 || newGoal > 10) {
+      alert("Por favor, insira um valor entre 0 e 10");
+      return;
+    }
+
+    const updated = { ...settings, energyGoal: newGoal };
+    setSettings(updated);
+    await StorageService.saveUserSettings(updated);
+    setShowGoalModal(false);
+  };
+
+  const handleCancelGoal = () => {
+    setShowGoalModal(false);
+    setGoalInput("");
   };
 
   const last7Days = Array.from({ length: 7 }, (_, idx) => {
@@ -270,76 +349,159 @@ export default function HomeScreen() {
     .map((x) => ptWeekdays[x.wd]);
 
   return (
-    <ScrollView
-      style={styles.container}
-      contentContainerStyle={styles.content}
-      refreshControl={
-        <RefreshControl
-          refreshing={refreshing}
-          onRefresh={onRefresh}
-          tintColor={colors.primary}
+    <View style={{ flex: 1 }}>
+      <ScrollView
+        style={styles.container}
+        contentContainerStyle={styles.content}
+        refreshControl={
+          <RefreshControl
+            refreshing={refreshing}
+            onRefresh={onRefresh}
+            tintColor={colors.primary}
+          />
+        }
+      >
+        <HomeHero todayAverage={todayAverage} />
+
+        <PrimaryButton
+          title="Registrar disposição agora"
+          onPress={() => router.push("/check-in")}
         />
-      }
-    >
-      <HomeHero todayAverage={todayAverage} />
 
-      <PrimaryButton
-        title="Registrar disposição agora"
-        onPress={() => router.push("/check-in")}
-      />
+        <ValuePropsCard />
 
-      <ValuePropsCard />
+        <ActionPlanSection items={actionPlan} />
 
-      <ActionPlanSection items={actionPlan} />
+        <WeeklyEnergySection
+          hasWeeklyPoints={hasWeeklyPoints}
+          chartDataDays={chartDataDays}
+          hasMonthlyPoints={hasMonthlyPoints}
+          chartDataMonths={chartDataMonths}
+          periodData={periodData}
+          chartWidth={screenWidth - 72}
+        />
 
-      <WeeklyEnergySection
-        hasWeeklyPoints={hasWeeklyPoints}
-        chartDataDays={chartDataDays}
-        hasMonthlyPoints={hasMonthlyPoints}
-        chartDataMonths={chartDataMonths}
-        periodData={periodData}
-        chartWidth={screenWidth - 72}
-      />
+        <WeekMonthSummary
+          weeklyBestDays={weeklyBestDays}
+          weeklyLowDays={weeklyLowDays}
+          monthlyBestDays={monthlyBestDays}
+        />
 
-      <WeekMonthSummary
-        weeklyBestDays={weeklyBestDays}
-        weeklyLowDays={weeklyLowDays}
-        monthlyBestDays={monthlyBestDays}
-      />
+        {settings && (
+          <EnergyGoal
+            entries={entries}
+            settings={settings}
+            onPress={handleOpenGoalModal}
+          />
+        )}
 
-      <HabitsSection habits={habits} onToggleHabit={toggleHabit} />
+        <PersonalRecords entries={entries} />
 
-      <RemindersSection
-        reminders={reminders}
-        reminderText={reminderText}
-        onChangeText={setReminderText}
-        onAdd={addReminder}
-        onToggle={toggleReminder}
-        onRemove={removeReminder}
-      />
+        <HabitsSection habits={habits} onToggleHabit={toggleHabit} />
 
-      <InsightsSection
-        title="Insights automáticos"
-        icon="bulb"
-        items={insights}
-      />
+        <RemindersSection
+          reminders={reminders}
+          reminderText={reminderText}
+          onChangeText={setReminderText}
+          onAdd={addReminder}
+          onToggle={toggleReminder}
+          onRemove={removeReminder}
+        />
 
-      <InsightsSection
-        title="Sugestões de hábitos"
-        icon="leaf"
-        items={habitIdeas}
-      />
+        <InsightsSection
+          title="Insights automáticos"
+          icon="bulb"
+          items={insights}
+        />
 
-      <MotivationLinks />
+        <InsightsSection
+          title="Sugestões de hábitos"
+          icon="leaf"
+          items={habitIdeas}
+        />
 
-      <InsightsSection
-        title="Dicas por IA"
-        icon="chatbox-ellipses-outline"
-        items={aiTips}
-        loading={aiLoading}
-        emptyMessage="Registre alguns dias de energia para liberar dicas personalizadas."
-      />
-    </ScrollView>
+        <MotivationLinks />
+
+        <InsightsSection
+          title="Dicas por IA"
+          icon="chatbox-ellipses-outline"
+          items={aiTips}
+          loading={aiLoading}
+          emptyMessage="Registre alguns dias de energia para liberar dicas personalizadas."
+        />
+      </ScrollView>
+
+      <Modal
+        visible={showGoalModal}
+        transparent
+        animationType="fade"
+        onRequestClose={handleCancelGoal}
+      >
+        <Pressable style={styles.modalOverlay} onPress={handleCancelGoal}>
+          <Pressable
+            style={[
+              styles.modalContent,
+              { backgroundColor: colors.cardBackground },
+            ]}
+            onPress={(e) => e.stopPropagation()}
+          >
+            <Text style={[styles.modalTitle, { color: colors.text }]}>
+              Ajustar Meta
+            </Text>
+
+            <Text style={{ color: colors.textSecondary, fontSize: 14 }}>
+              Digite a sua meta de energia média (0-10)
+            </Text>
+
+            <TextInput
+              style={[
+                styles.goalInput,
+                {
+                  color: colors.text,
+                  borderColor: colors.border,
+                  backgroundColor: colors.surface,
+                },
+              ]}
+              placeholder="Ex: 7.5"
+              placeholderTextColor={colors.textSecondary}
+              value={goalInput}
+              onChangeText={setGoalInput}
+              keyboardType="decimal-pad"
+              maxLength={4}
+            />
+
+            <View style={styles.modalButtons}>
+              <Pressable
+                style={[
+                  styles.modalButton,
+                  {
+                    backgroundColor: colors.surface,
+                    borderWidth: 1,
+                    borderColor: colors.border,
+                  },
+                ]}
+                onPress={handleCancelGoal}
+              >
+                <Text style={{ color: colors.text, fontWeight: "600" }}>
+                  Cancelar
+                </Text>
+              </Pressable>
+              <Pressable
+                style={[
+                  styles.modalButton,
+                  { backgroundColor: colors.primary },
+                ]}
+                onPress={handleSaveGoal}
+              >
+                <Text style={{ color: "white", fontWeight: "600" }}>
+                  Salvar
+                </Text>
+              </Pressable>
+            </View>
+          </Pressable>
+        </Pressable>
+      </Modal>
+    </View>
   );
 }
 
@@ -347,4 +509,35 @@ const createStyles = (colors: ReturnType<typeof useTheme>["colors"]) =>
   StyleSheet.create({
     container: { flex: 1, backgroundColor: colors.background },
     content: { padding: 24, paddingBottom: 48, gap: 20 },
+    modalOverlay: {
+      flex: 1,
+      justifyContent: "center",
+      alignItems: "center",
+    },
+    modalContent: {
+      width: "80%",
+      padding: 20,
+      borderRadius: 12,
+      gap: 16,
+    },
+    modalTitle: {
+      fontSize: 18,
+      fontWeight: "600",
+    },
+    goalInput: {
+      borderWidth: 1,
+      borderRadius: 8,
+      padding: 12,
+      fontSize: 16,
+    },
+    modalButtons: {
+      flexDirection: "row",
+      gap: 12,
+    },
+    modalButton: {
+      flex: 1,
+      paddingVertical: 12,
+      borderRadius: 8,
+      alignItems: "center",
+    },
   });

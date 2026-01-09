@@ -92,7 +92,6 @@ export function StreakBadge() {
       }),
     ]).start();
 
-    // Loop flame pulse
     const pulsing = Animated.loop(
       Animated.sequence([
         Animated.timing(flameScale, {

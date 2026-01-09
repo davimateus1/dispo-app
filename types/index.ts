@@ -36,3 +36,26 @@ export interface DailyStats {
   night?: number;
   average: number;
 }
+
+export interface UserSettings {
+  energyGoal: number;
+  notificationsEnabled: boolean;
+  morningTime: string; 
+  afternoonTime: string; 
+  nightTime: string;
+}
+
+export interface Achievement {
+  id: string;
+  name: string;
+  description: string;
+  icon: string;
+  unlockedAt?: number;
+  progress?: number; 
+}
+
+export interface PersonalRecord {
+  bestDay: { date: string; score: number };
+  bestWeek: { startDate: string; average: number };
+  bestMonth: { month: string; average: number };
+}
