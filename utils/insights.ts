@@ -1,4 +1,4 @@
-import type { EnergyEntry, DailyStats, Period } from "@/types";
+import type { DailyStats, EnergyEntry, Period } from "@/types";
 import { getLocalDateKey } from "./dateUtils";
 
 export const InsightsGenerator = {
@@ -9,9 +9,18 @@ export const InsightsGenerator = {
       ];
     }
 
+    const sixMonthsAgo = Date.now() - 6 * 30 * 24 * 60 * 60 * 1000;
+    const recentEntries = entries.filter((e) => e.timestamp >= sixMonthsAgo);
+
+    if (recentEntries.length < 7) {
+      return [
+        "Continue registrando sua disposição para receber insights personalizados.",
+      ];
+    }
+
     const insights: string[] = [];
 
-    const periodAverages = this.calculatePeriodAverages(entries);
+    const periodAverages = this.calculatePeriodAverages(recentEntries);
     const bestPeriod = Object.entries(periodAverages).sort(
       (a, b) => b[1] - a[1]
     )[0];
@@ -29,24 +38,34 @@ export const InsightsGenerator = {
       );
     }
 
-    const dayAverages = this.calculateDayAverages(entries);
+    const dayAverages = this.calculateDayAverages(recentEntries);
     if (dayAverages.length > 0) {
       const bestDay = dayAverages.sort((a, b) => b.average - a.average)[0];
-      const dayName = new Date(bestDay.date).toLocaleDateString("pt-BR", {
+      const bestDate = new Date(bestDay.date + "T00:00:00");
+      const formattedDate = bestDate.toLocaleDateString("pt-BR", {
+        day: "2-digit",
+        month: "2-digit",
+      });
+      const dayName = bestDate.toLocaleDateString("pt-BR", {
         weekday: "long",
       });
-      insights.push(`Seu dia mais disposto costuma ser na ${dayName}.`);
+      insights.push(
+        `Seu melhor dia foi ${formattedDate} (${dayName}) com disposição ${bestDay.average.toFixed(
+          1
+        )}.`
+      );
     }
 
-    const recentEntries = entries.slice(-7);
-    const olderEntries = entries.slice(-14, -7);
+    const lastSevenDays = recentEntries.slice(-7);
+    const sevenToFourteenDaysAgo = recentEntries.slice(-14, -7);
 
-    if (olderEntries.length >= 5) {
+    if (sevenToFourteenDaysAgo.length >= 5) {
       const recentAvg =
-        recentEntries.reduce((sum, e) => sum + e.score, 0) /
-        recentEntries.length;
+        lastSevenDays.reduce((sum, e) => sum + e.score, 0) /
+        lastSevenDays.length;
       const olderAvg =
-        olderEntries.reduce((sum, e) => sum + e.score, 0) / olderEntries.length;
+        sevenToFourteenDaysAgo.reduce((sum, e) => sum + e.score, 0) /
+        sevenToFourteenDaysAgo.length;
 
       if (recentAvg > olderAvg + 0.5) {
         insights.push(
@@ -157,9 +176,6 @@ export const InsightsGenerator = {
       );
       const hasExerciseMention = comments.some((c) =>
         c.comment?.toLowerCase().includes("exercício|caminhada|movimento")
-      );
-      const hasSleepMention = comments.some((c) =>
-        c.comment?.toLowerCase().includes("sono|dormi")
       );
 
       if (!hasWaterMention && averageScore < 6) {
@@ -297,7 +313,7 @@ export const InsightsGenerator = {
     });
 
     return Object.entries(dayMap)
-      .filter(([_, scores]) => scores.length === 3)
+      .filter(([_, scores]) => scores.length > 0)
       .map(([date, scores]) => ({
         date,
         average: scores.reduce((a, b) => a + b, 0) / scores.length,
@@ -309,7 +325,10 @@ export const InsightsGenerator = {
       return { bestDay: null, bestWeek: null, bestMonth: null };
     }
 
-    const dailyStats = this.calculateDayAverages(entries);
+    const sixMonthsAgo = Date.now() - 6 * 30 * 24 * 60 * 60 * 1000;
+    const recentEntries = entries.filter((e) => e.timestamp >= sixMonthsAgo);
+
+    const dailyStats = this.calculateDayAverages(recentEntries);
     if (dailyStats.length === 0) {
       return { bestDay: null, bestWeek: null, bestMonth: null };
     }

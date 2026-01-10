@@ -277,9 +277,7 @@ export default function HomeScreen() {
 
   const weekStart = (() => {
     const d = new Date();
-    const day = d.getDay();
-    const diffToMonday = (day + 6) % 7;
-    d.setDate(d.getDate() - diffToMonday);
+    d.setDate(d.getDate() - 7);
     d.setHours(0, 0, 0, 0);
     return d;
   })();

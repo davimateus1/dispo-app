@@ -10,6 +10,7 @@ import {
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useEnergyDataContext } from "@/hooks/EnergyDataContext";
+import { getStreakColor, getStreakVisuals } from "@/utils/streakUtils";
 import type { EnergyEntry } from "@/types";
 import { useTheme } from "@/theme/ThemeProvider";
 import { getLocalDateKey } from "@/utils/dateUtils";
@@ -42,13 +43,17 @@ function computeStreak(entries: EnergyEntry[]) {
   return { streak, todayCount, missingToday };
 }
 
-export function StreakBadge() {
+export function StreakBadge({
+  overrideStreak,
+}: { overrideStreak?: number } = {}) {
   const { entries } = useEnergyDataContext();
   const { colors } = useTheme();
-  const { streak, todayCount, missingToday } = useMemo(
-    () => computeStreak(entries),
-    [entries]
-  );
+  const {
+    streak: computedStreak,
+    todayCount,
+    missingToday,
+  } = useMemo(() => computeStreak(entries), [entries]);
+  const streak = overrideStreak !== undefined ? overrideStreak : computedStreak;
   const scale = useRef(new Animated.Value(1)).current;
   const flameScale = useRef(new Animated.Value(0.5)).current;
   const flameOpacity = useRef(new Animated.Value(0)).current;
@@ -62,8 +67,31 @@ export function StreakBadge() {
     return idx;
   }, [streak]);
 
-  const flameColor = tierIndex >= 0 ? colors.warning : colors.primary;
+  const flameColor = getStreakColor(streak, colors);
+  const streakVisuals = getStreakVisuals(streak, colors);
   const isMilestone = tierIndex >= 0;
+
+  const pulseAnim = useRef(new Animated.Value(1)).current;
+
+  useMemo(() => {
+    if (streakVisuals.shouldPulse && !showModal) {
+      const pulse = Animated.loop(
+        Animated.sequence([
+          Animated.timing(pulseAnim, {
+            toValue: 1.2,
+            duration: 1000,
+            useNativeDriver: true,
+          }),
+          Animated.timing(pulseAnim, {
+            toValue: 1,
+            duration: 1000,
+            useNativeDriver: true,
+          }),
+        ])
+      );
+      return () => pulse.stop();
+    }
+  }, [streakVisuals.shouldPulse, showModal]);
 
   const onPress = () => {
     setShowModal(true);
@@ -120,22 +148,36 @@ export function StreakBadge() {
   const styles = useMemo(() => createStyles(colors), [colors]);
 
   const messages = {
-    excellent: "Parabéns! 🎉\nVocê já garantiu o 🔥 hoje.",
+    excellent: "Parabéns!\nVocê já garantiu o 🔥 hoje.",
     keep: `Faltam ${missingToday} ${
       missingToday === 1 ? "registro" : "registros"
     } hoje\npara manter a ofensiva!`,
     milestone: isMilestone
-      ? `Você atingiu ${streak} dias!\nMilestone desbloqueado! 🏆`
+      ? `Você atingiu ${streak} dias!\nMilestone desbloqueado!`
       : null,
   };
 
   return (
     <View style={styles.container}>
       <Pressable onPress={onPress} android_ripple={{ color: colors.surface }}>
-        <Animated.View style={[styles.badge, { transform: [{ scale }] }]}>
+        <Animated.View
+          style={[
+            styles.badge,
+            {
+              transform: [
+                { scale },
+                streakVisuals.shouldPulse ? { scale: pulseAnim } : { scale: 1 },
+              ],
+              shadowColor: streakVisuals.shadowColor,
+              shadowOpacity: streakVisuals.shadowOpacity,
+              shadowRadius: streakVisuals.shadowRadius,
+              elevation: streakVisuals.shadowRadius,
+            },
+          ]}
+        >
           <Ionicons
             name={streak > 0 ? "flame" : "flame-outline"}
-            size={24}
+            size={streakVisuals.size}
             color={flameColor}
           />
           <Text style={[styles.count, { color: colors.text }]}>{streak}</Text>
@@ -149,28 +191,152 @@ export function StreakBadge() {
         onRequestClose={onCloseModal}
       >
         <Pressable style={styles.overlay} onPress={onCloseModal}>
-          <View style={styles.modalContent}>
-            {/* Large flame with pulse */}
-            <Animated.View
-              style={[
-                styles.flameContainer,
-                {
-                  transform: [{ scale: flameScale }],
-                  opacity: flameOpacity,
-                },
-              ]}
-            >
-              <Ionicons
-                name={streak > 0 ? "flame" : "flame-outline"}
-                size={80}
-                color={flameColor}
-              />
-            </Animated.View>
+          <View
+            style={[
+              styles.modalContent,
+              {
+                backgroundColor: colors.cardBackground,
+                borderColor: flameColor,
+              },
+            ]}
+          >
+            {/* Flame + Decorations wrapper */}
+            <View style={styles.flameWrapper}>
+              {/* Decorative elements for higher streaks - with absolute positioning */}
+              {streak >= 50 && (
+                <View style={styles.decorativeContainer}>
+                  {/* Top Left */}
+                  <View
+                    style={[
+                      styles.decorativeIconWrapper,
+                      styles.decorativeTopLeft,
+                    ]}
+                  >
+                    <Ionicons name="star" size={20} color={flameColor} />
+                  </View>
+
+                  {/* Top Center */}
+                  <View
+                    style={[styles.decorativeIconWrapper, styles.decorativeTop]}
+                  >
+                    <Ionicons name="sparkles" size={28} color={flameColor} />
+                  </View>
+
+                  {/* Top Right */}
+                  <View
+                    style={[
+                      styles.decorativeIconWrapper,
+                      styles.decorativeTopRight,
+                    ]}
+                  >
+                    <Ionicons name="star" size={20} color={flameColor} />
+                  </View>
+
+                  {/* Left */}
+                  <View
+                    style={[
+                      styles.decorativeIconWrapper,
+                      styles.decorativeLeft,
+                    ]}
+                  >
+                    <Ionicons name="sparkles" size={18} color={flameColor} />
+                  </View>
+
+                  {/* Right */}
+                  <View
+                    style={[
+                      styles.decorativeIconWrapper,
+                      styles.decorativeRight,
+                    ]}
+                  >
+                    <Ionicons name="sparkles" size={18} color={flameColor} />
+                  </View>
+                </View>
+              )}
+
+              {/* Large flame with pulse */}
+              <Animated.View
+                style={[
+                  styles.flameContainer,
+                  {
+                    transform: [{ scale: flameScale }],
+                    opacity: flameOpacity,
+                  },
+                ]}
+              >
+                <Ionicons
+                  name={streak > 0 ? "flame" : "flame-outline"}
+                  size={100}
+                  color={flameColor}
+                />
+              </Animated.View>
+            </View>
+
+            {/* Tier Badge */}
+            {streak > 0 && (
+              <View
+                style={[
+                  styles.tierBadge,
+                  {
+                    backgroundColor: flameColor,
+                  },
+                ]}
+              >
+                <View style={styles.tierBadgeContent}>
+                  <Ionicons
+                    name={
+                      streak >= 100
+                        ? "trophy"
+                        : streak >= 50
+                        ? "flash"
+                        : streak >= 25
+                        ? "diamond"
+                        : "sparkles"
+                    }
+                    size={14}
+                    color="white"
+                  />
+                  <Text style={styles.tierBadgeText}>
+                    {streak >= 100
+                      ? "LENDÁRIO"
+                      : streak >= 50
+                      ? "ÉPICO"
+                      : streak >= 25
+                      ? "RARO"
+                      : streak >= 10
+                      ? "INCOMUM"
+                      : "COMUM"}
+                  </Text>
+                </View>
+              </View>
+            )}
 
             {/* Main message */}
             <Text style={[styles.modalTitle, { color: flameColor }]}>
               Ofensiva: {streak} dia{streak !== 1 ? "s" : ""}
             </Text>
+
+            {/* Milestone celebration */}
+            {isMilestone && (
+              <View style={styles.milestoneBox}>
+                <Ionicons
+                  name={
+                    streak >= 100
+                      ? "trophy"
+                      : streak >= 50
+                      ? "flash"
+                      : streak >= 25
+                      ? "diamond"
+                      : "sparkles"
+                  }
+                  size={40}
+                  color={flameColor}
+                />
+                <Text style={[styles.milestoneText, { color: flameColor }]}>
+                  Milestone desbloqueado!
+                </Text>
+              </View>
+            )}
 
             {/* Status message */}
             <Text style={[styles.modalMessage, { color: colors.text }]}>
@@ -178,31 +344,95 @@ export function StreakBadge() {
                 (missingToday > 0 ? messages.keep : messages.excellent)}
             </Text>
 
-            {/* Progress bar */}
+            {/* Progress bar with enhanced styling */}
             {missingToday > 0 && (
-              <View style={styles.progressContainer}>
+              <View style={styles.progressSection}>
+                <Text style={{ color: colors.textSecondary, fontSize: 12 }}>
+                  Progresso de hoje: {todayCount}/{REQUIRED_PER_DAY}
+                </Text>
                 <View
                   style={[
-                    styles.progressBar,
-                    {
-                      width: `${(todayCount / REQUIRED_PER_DAY) * 100}%`,
-                      backgroundColor: flameColor,
-                    },
+                    styles.progressContainer,
+                    { backgroundColor: colors.surface },
                   ]}
-                />
+                >
+                  <View
+                    style={[
+                      styles.progressBar,
+                      {
+                        width: `${(todayCount / REQUIRED_PER_DAY) * 100}%`,
+                        backgroundColor: flameColor,
+                      },
+                    ]}
+                  />
+                </View>
               </View>
             )}
 
-            {/* CTA */}
+            {/* Stats for high streaks */}
+            {streak >= 10 && (
+              <View style={styles.statsContainer}>
+                <View style={styles.statItem}>
+                  <Text
+                    style={{
+                      color: flameColor,
+                      fontSize: 20,
+                      fontWeight: "700",
+                    }}
+                  >
+                    {streak}
+                  </Text>
+                  <Text style={{ color: colors.textSecondary, fontSize: 11 }}>
+                    Dias
+                  </Text>
+                </View>
+                <View style={styles.statItem}>
+                  <Text
+                    style={{
+                      color: flameColor,
+                      fontSize: 20,
+                      fontWeight: "700",
+                    }}
+                  >
+                    {streak * 3}
+                  </Text>
+                  <Text style={{ color: colors.textSecondary, fontSize: 11 }}>
+                    Registros
+                  </Text>
+                </View>
+                <View style={styles.statItem}>
+                  <Text
+                    style={{
+                      color: flameColor,
+                      fontSize: 20,
+                      fontWeight: "700",
+                    }}
+                  >
+                    {Math.floor(streak / 7)}
+                  </Text>
+                  <Text style={{ color: colors.textSecondary, fontSize: 11 }}>
+                    Semanas
+                  </Text>
+                </View>
+              </View>
+            )}
+
             <Pressable
               style={[styles.ctaButton, { backgroundColor: flameColor }]}
               onPress={onCloseModal}
             >
-              <Text style={styles.ctaText}>
-                {missingToday > 0
-                  ? "Vou registrar agora! 💪"
-                  : "Continuar assim! 🚀"}
-              </Text>
+              <View style={styles.ctaButtonContent}>
+                <Ionicons
+                  name={missingToday > 0 ? "add-circle" : "checkmark-circle"}
+                  size={20}
+                  color={colors.background}
+                />
+                <Text style={styles.ctaText}>
+                  {missingToday > 0
+                    ? "Vou registrar agora!"
+                    : "Continuar assim!"}
+                </Text>
+              </View>
             </Pressable>
           </View>
         </Pressable>
@@ -229,30 +459,117 @@ const createStyles = (colors: ReturnType<typeof useTheme>["colors"]) => {
     count: { fontWeight: "700", fontSize: 16 },
     overlay: {
       flex: 1,
-      backgroundColor: "rgba(0, 0, 0, 0.6)",
+      backgroundColor: "rgba(0, 0, 0, 0.7)",
       justifyContent: "center",
       alignItems: "center",
     },
     modalContent: {
-      backgroundColor: colors.cardBackground,
-      borderRadius: 24,
-      paddingVertical: 40,
+      borderRadius: 28,
+      paddingVertical: 32,
       paddingHorizontal: 24,
-      width: "85%",
-      maxHeight: height * 0.7,
+      width: "88%",
+      maxHeight: height * 0.75,
       alignItems: "center",
-      gap: 20,
+      gap: 16,
       shadowColor: "#000",
-      shadowOpacity: 0.3,
-      shadowRadius: 10,
-      elevation: 10,
+      shadowOpacity: 0.4,
+      shadowRadius: 12,
+      elevation: 15,
+      borderWidth: 2,
+    },
+    flameWrapper: {
+      position: "relative",
+      width: 140,
+      height: 140,
+      alignItems: "center",
+      justifyContent: "center",
+      marginBottom: 6,
+    },
+    decorativeContainer: {
+      position: "absolute",
+      width: "100%",
+      height: "100%",
+      alignItems: "center",
+      justifyContent: "center",
+    },
+    decorativeIconWrapper: {
+      position: "absolute",
+      alignItems: "center",
+      justifyContent: "center",
+    },
+    decorativeTop: {
+      top: 0,
+      left: "50%",
+      marginLeft: -14,
+    },
+    decorativeTopLeft: {
+      top: 12,
+      left: 8,
+      opacity: 0.8,
+    },
+    decorativeTopRight: {
+      top: 12,
+      right: 8,
+      opacity: 0.8,
+    },
+    decorativeLeft: {
+      top: "50%",
+      left: 0,
+      marginTop: -9,
+      opacity: 0.7,
+    },
+    decorativeRight: {
+      top: "50%",
+      right: 0,
+      marginTop: -9,
+      opacity: 0.7,
     },
     flameContainer: {
+      alignItems: "center",
+      justifyContent: "center",
+      marginTop: 42,
+    },
+    tierBadge: {
+      paddingVertical: 10,
+      paddingHorizontal: 16,
+      borderRadius: 20,
       marginBottom: 8,
     },
-    modalTitle: {
-      fontSize: 28,
+    tierBadgeContent: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 8,
+      justifyContent: "center",
+    },
+    tierBadgeText: {
+      color: "white",
       fontWeight: "800",
+      fontSize: 13,
+      letterSpacing: 0.5,
+    },
+    modalTitle: {
+      fontSize: 32,
+      fontWeight: "800",
+      textAlign: "center",
+      letterSpacing: 0.3,
+    },
+    milestoneBox: {
+      width: "100%",
+      paddingVertical: 12,
+      paddingHorizontal: 16,
+      borderRadius: 12,
+      backgroundColor: colors.surface,
+      alignItems: "center",
+      gap: 8,
+      borderWidth: 1,
+      borderColor: colors.border,
+    },
+    milestoneEmoji: {
+      fontSize: 32,
+    },
+    milestoneText: {
+      fontWeight: "700",
+      fontSize: 14,
       textAlign: "center",
     },
     modalMessage: {
@@ -260,28 +577,59 @@ const createStyles = (colors: ReturnType<typeof useTheme>["colors"]) => {
       textAlign: "center",
       lineHeight: 24,
     },
+    progressSection: {
+      width: "100%",
+      gap: 8,
+    },
     progressContainer: {
       width: "100%",
-      height: 8,
-      backgroundColor: colors.surface,
-      borderRadius: 4,
+      height: 10,
+      borderRadius: 5,
       overflow: "hidden",
     },
     progressBar: {
       height: "100%",
-      borderRadius: 4,
+      borderRadius: 5,
+    },
+    statsContainer: {
+      flexDirection: "row",
+      justifyContent: "space-around",
+      width: "100%",
+      paddingVertical: 12,
+      paddingHorizontal: 16,
+      backgroundColor: colors.surface,
+      borderRadius: 12,
+      borderWidth: 1,
+      borderColor: colors.border,
+    },
+    statItem: {
+      alignItems: "center",
+      gap: 4,
     },
     ctaButton: {
-      paddingVertical: 12,
-      paddingHorizontal: 24,
-      borderRadius: 12,
+      paddingVertical: 14,
+      paddingHorizontal: 28,
+      borderRadius: 14,
       marginTop: 8,
+      width: "100%",
+    },
+    ctaButtonContent: {
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "center",
+      gap: 8,
     },
     ctaText: {
       color: colors.background,
       fontWeight: "700",
       fontSize: 16,
       textAlign: "center",
+    },
+    motivationalContainer: {
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "center",
+      gap: 8,
     },
   });
 };

@@ -1,6 +1,6 @@
 import { Stack } from "expo-router";
 import { useEffect, useMemo, useState } from "react";
-import { View, ActivityIndicator, StyleSheet, Alert } from "react-native";
+import { View, ActivityIndicator, StyleSheet } from "react-native";
 import { NotificationService } from "@/services/notifications";
 import { ThemeProvider, useTheme } from "@/theme/ThemeProvider";
 import { EnergyDataProvider } from "@/hooks/EnergyDataProvider";

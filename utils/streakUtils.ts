@@ -1,0 +1,109 @@
+import type { EnergyEntry } from "@/types";
+import { getLocalDateKey } from "./dateUtils";
+
+/**
+ * Calcula o streak de dias consecutivos com registros
+ * Um dia conta como completo quando há 3 ou mais registros de disposição
+ */
+export function calculateStreak(entries: EnergyEntry[]): number {
+  if (entries.length === 0) return 0;
+
+  const counts: Record<string, number> = {};
+  entries.forEach((e) => {
+    counts[e.date] = (counts[e.date] || 0) + 1;
+  });
+
+  const today = new Date();
+  let streak = 0;
+  for (let i = 0; i < 365; i++) {
+    const d = new Date(today);
+    d.setDate(today.getDate() - i);
+    const key = getLocalDateKey(d);
+    const c = counts[key] || 0;
+    if (c >= 3) streak++;
+    else break;
+  }
+
+  return streak;
+}
+
+/**
+ * Determina o ícone baseado no nível de streak
+ */
+export function getStreakIcon(streak: number): string {
+  if (streak >= 100) return "flame";
+  if (streak >= 50) return "flame";
+  if (streak >= 25) return "flame";
+  if (streak >= 10) return "flame";
+  return "flame-outline";
+}
+
+/**
+ * Determina a cor baseada no nível de streak
+ * Muda conforme alcança metas (10, 25, 50, 100+)
+ */
+export function getStreakColor(streak: number, colors: any): string {
+  if (streak >= 100) return colors.error; 
+  if (streak >= 50) return colors.warning; 
+  if (streak >= 25) return colors.success; 
+  if (streak >= 10) return colors.success;
+  return colors.primary;
+}
+
+/**
+ * Retorna configurações visuais progressivas baseadas no streak
+ * Inclui tamanho, brilho e animação
+ */
+export interface StreakVisuals {
+  size: number;
+  shadowColor: string;
+  shadowRadius: number;
+  shouldPulse: boolean;
+  shadowOpacity: number;
+}
+
+export function getStreakVisuals(streak: number, colors: any): StreakVisuals {
+  if (streak >= 100) {
+    return {
+      size: 28,
+      shadowColor: colors.error,
+      shadowRadius: 12,
+      shouldPulse: true,
+      shadowOpacity: 0.8,
+    };
+  }
+  if (streak >= 50) {
+    return {
+      size: 28,
+      shadowColor: colors.warning,
+      shadowRadius: 10,
+      shouldPulse: true,
+      shadowOpacity: 0.6,
+    };
+  }
+  if (streak >= 25) {
+    return {
+      size: 26,
+      shadowColor: colors.success,
+      shadowRadius: 8,
+      shouldPulse: false,
+      shadowOpacity: 0.4,
+    };
+  }
+  if (streak >= 10) {
+    return {
+      size: 24,
+      shadowColor: colors.success,
+      shadowRadius: 6,
+      shouldPulse: false,
+      shadowOpacity: 0.3,
+    };
+  }
+  return {
+    size: 20,
+    shadowColor: colors.primary,
+    shadowRadius: 0,
+    shouldPulse: false,
+    shadowOpacity: 0,
+  };
+}
