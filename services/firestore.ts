@@ -9,6 +9,7 @@ import {
   deleteDoc,
   addDoc,
   serverTimestamp,
+  writeBatch,
 } from "firebase/firestore";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { firestore } from "@/firebase/config";
@@ -50,12 +51,23 @@ export const FirestoreService = {
    * Salva um valor genérico (usado por outros serviços como notificações)
    */
   async saveValue(key: string, value: string): Promise<void> {
-    const userId = this.getUserId();
-    const docRef = doc(firestore, "users", userId, "data", key);
-    await setDoc(docRef, {
-      value,
-      updatedAt: serverTimestamp(),
-    });
+    try {
+      const user = AuthService.getCurrentUser();
+      if (!user) {
+        // Usuário não autenticado, apenas loga
+        console.log(`Usuário não autenticado. Não foi possível salvar ${key}`);
+        return;
+      }
+
+      const docRef = doc(firestore, "users", user.uid, "data", key);
+      await setDoc(docRef, {
+        value,
+        updatedAt: serverTimestamp(),
+      });
+    } catch (error) {
+      console.error(`Erro ao salvar ${key}:`, error);
+      // Não lança erro, apenas loga
+    }
   },
 
   /**
@@ -63,8 +75,12 @@ export const FirestoreService = {
    */
   async getValue(key: string): Promise<string | null> {
     try {
-      const userId = this.getUserId();
-      const docRef = doc(firestore, "users", userId, "data", key);
+      const user = AuthService.getCurrentUser();
+      if (!user) {
+        return null;
+      }
+
+      const docRef = doc(firestore, "users", user.uid, "data", key);
       const docSnap = await getDoc(docRef);
 
       if (docSnap.exists()) {
@@ -72,6 +88,7 @@ export const FirestoreService = {
       }
       return null;
     } catch (error) {
+      console.error(`Erro ao obter ${key}:`, error);
       return null;
     }
   },
@@ -379,14 +396,17 @@ export const FirestoreService = {
 
     // Tentar salvar em Firestore se usuário estiver autenticado
     try {
-      const userId = this.getUserId();
-      if (userId) {
-        const themeRef = doc(firestore, "users", userId, "settings", "theme");
-        await setDoc(themeRef, {
-          mode,
-          updatedAt: serverTimestamp(),
-        });
+      const user = AuthService.getCurrentUser();
+      if (!user) {
+        console.log("Usuário não autenticado. Tema salvo apenas localmente.");
+        return;
       }
+
+      const themeRef = doc(firestore, "users", user.uid, "settings", "theme");
+      await setDoc(themeRef, {
+        mode,
+        updatedAt: serverTimestamp(),
+      });
     } catch (error) {
       console.log("Tema salvo localmente (Firestore indisponível)");
     }
@@ -428,11 +448,112 @@ export const FirestoreService = {
   /**
    * Limpa todos os dados do usuário (use com cuidado!)
    */
-  async clearAllData(): Promise<void> {
-    const userId = this.getUserId();
+  async clearAllData(clearUser?: boolean): Promise<void> {
+    try {
+      const user = AuthService.getCurrentUser();
+      if (!user) {
+        // Se não tem usuário, apenas limpa AsyncStorage
+        await AsyncStorage.removeItem("@dispo_energy_entries");
+        await AsyncStorage.removeItem("@dispo_theme_mode");
+        clearUser && (await AsyncStorage.removeItem("@dispo_user_data"));
+        return;
+      }
 
-    // Você pode implementar uma função de limpeza completa aqui se necessário
-    // Por segurança, não vou implementar isso automaticamente
-    console.warn("clearAllData não implementado no Firestore por segurança");
+      const userId = user.uid;
+      const batch = writeBatch(firestore);
+
+      // Deleta todas as entradas de energia
+      const energyEntriesRef = collection(
+        firestore,
+        "users",
+        userId,
+        "energyEntries"
+      );
+      const energySnap = await getDocs(energyEntriesRef);
+      energySnap.docs.forEach((doc) => batch.delete(doc.ref));
+
+      // Deleta todos os hábitos
+      const habitsRef = collection(firestore, "users", userId, "habits");
+      const habitsSnap = await getDocs(habitsRef);
+      habitsSnap.docs.forEach((doc) => batch.delete(doc.ref));
+
+      // Deleta todos os lembretes
+      const remindersRef = collection(firestore, "users", userId, "reminders");
+      const remindersSnap = await getDocs(remindersRef);
+      remindersSnap.docs.forEach((doc) => batch.delete(doc.ref));
+
+      // Deleta dados do usuário
+      const dataRef = collection(firestore, "users", userId, "data");
+      const dataSnap = await getDocs(dataRef);
+      dataSnap.docs.forEach((doc) => batch.delete(doc.ref));
+
+      // Deleta configurações
+      const settingsRef = collection(firestore, "users", userId, "settings");
+      const settingsSnap = await getDocs(settingsRef);
+      settingsSnap.docs.forEach((doc) => batch.delete(doc.ref));
+
+      // Executa o batch de deletação
+      await batch.commit();
+
+      // Limpa AsyncStorage (mantém credenciais do usuário)
+      await AsyncStorage.removeItem("@dispo_energy_entries");
+      await AsyncStorage.removeItem("@dispo_theme_mode");
+      await AsyncStorage.removeItem("@dispo_user_data");
+
+      console.log("Todos os dados do usuário foram limpos.");
+    } catch (error) {
+      console.error("Erro ao limpar dados:", error);
+      throw error;
+    }
+  },
+
+  /**
+   * Deleta todos os dados do Firestore do usuário (sem deletar a conta)
+   */
+  async deleteAllFirestoreData(): Promise<void> {
+    try {
+      const user = AuthService.getCurrentUser();
+      if (!user) {
+        throw new Error("Usuário não autenticado");
+      }
+
+      const userId = user.uid;
+      const batch = writeBatch(firestore);
+
+      const energyEntriesRef = collection(
+        firestore,
+        "users",
+        userId,
+        "energyEntries"
+      );
+      const energySnap = await getDocs(energyEntriesRef);
+      energySnap.docs.forEach((doc) => batch.delete(doc.ref));
+
+      const habitsRef = collection(firestore, "users", userId, "habits");
+      const habitsSnap = await getDocs(habitsRef);
+      habitsSnap.docs.forEach((doc) => batch.delete(doc.ref));
+
+      const remindersRef = collection(firestore, "users", userId, "reminders");
+      const remindersSnap = await getDocs(remindersRef);
+      remindersSnap.docs.forEach((doc) => batch.delete(doc.ref));
+
+      const dataRef = collection(firestore, "users", userId, "data");
+      const dataSnap = await getDocs(dataRef);
+      dataSnap.docs.forEach((doc) => batch.delete(doc.ref));
+
+      const settingsRef = collection(firestore, "users", userId, "settings");
+      const settingsSnap = await getDocs(settingsRef);
+      settingsSnap.docs.forEach((doc) => batch.delete(doc.ref));
+
+      await batch.commit();
+
+      const userDocRef = doc(firestore, "users", userId);
+      await deleteDoc(userDocRef);
+
+      console.log("Todos os dados do Firestore foram deletados.");
+    } catch (error) {
+      console.error("Erro ao deletar dados do Firestore:", error);
+      throw error;
+    }
   },
 };

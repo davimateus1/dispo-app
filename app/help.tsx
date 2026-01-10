@@ -16,7 +16,7 @@ export default function HelpScreen() {
     {
       question: "Por que a IA não gera dicas?",
       answer:
-        "Se não há chave de API da OpenAI configurada, o app usa dicas geradas localmente. Para usar IA, configure sua chave em Notificações > Avançado.",
+        "Se não há chave de API da OpenAI configurada, o app usa dicas geradas localmente baseadas em padrões dos seus dados. Para usar IA avançada com ChatGPT, você precisaria ter a chave de API configurada no servidor.",
     },
     {
       question: "Posso mudar minha meta de energia?",
@@ -26,17 +26,17 @@ export default function HelpScreen() {
     {
       question: "Meus dados são sincronizados?",
       answer:
-        "Não, todos os dados ficam salvos no seu celular. Se você trocar de aparelho, será necessário transferir manualmente.",
+        "Sim! Quando você está autenticado, seus dados são sincronizados com Firebase (Google Cloud) em tempo real. Isso significa que você pode acessar seus dados de qualquer dispositivo onde fizer login. Seus dados também são salvos localmente no celular para acesso offline.",
     },
     {
       question: "Como resetar todos os dados?",
       answer:
-        "Vá para Perfil > Mais > Resetar Dados. Isso apagará todos os registros, metas e configurações.",
+        "Vá para Perfil > Limpar Todos os Dados. Isso apagará todos os registros, metas e configurações tanto do seu celular quanto da nuvem (Firebase). Essa ação não pode ser desfeita.",
     },
     {
       question: "O app consome muitos dados?",
       answer:
-        "Não! O app só usa dados quando você solicita dicas por IA ou carrega a página de sobre. Caso contrário, tudo funciona offline.",
+        "Não! O app é otimizado para usar poucos dados. A sincronização com Firebase é automática mas muito leve. Você só usa mais dados ao solicitar dicas por IA. Se não tiver internet, tudo funciona offline com os dados locais.",
     },
   ];
 

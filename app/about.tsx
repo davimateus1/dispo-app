@@ -76,11 +76,26 @@ export default function AboutScreen() {
         </View>
 
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Privacidade</Text>
+          <Text style={styles.sectionTitle}>Privacidade & Dados</Text>
           <Text style={styles.text}>
-            Todos os seus dados são armazenados localmente no seu celular.
-            Nenhuma informação é enviada para servidores (exceto requisições à
-            IA quando solicitado).
+            <Text style={{ fontWeight: "600" }}>Armazenamento Local:</Text> Seus
+            dados são armazenados localmente no seu celular para acesso rápido e
+            offline.
+          </Text>
+          <Text style={styles.text}>
+            <Text style={{ fontWeight: "600" }}>Sincronização na Nuvem:</Text>{" "}
+            Quando você está autenticado, seus dados também são sincronizados
+            com Firebase (Google Cloud) para backup seguro e acesso entre
+            dispositivos.
+          </Text>
+          <Text style={styles.text}>
+            <Text style={{ fontWeight: "600" }}>IA:</Text> Requisições para
+            gerar dicas personalizadas com ChatGPT são feitas apenas quando você
+            solicita.
+          </Text>
+          <Text style={styles.text}>
+            Todos os dados são criptografados em trânsito. Você controla seu
+            acesso através de autenticação segura.
           </Text>
         </View>
 

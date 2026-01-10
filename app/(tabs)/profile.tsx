@@ -1,11 +1,21 @@
-import { View, Text, StyleSheet, TouchableOpacity, Alert } from "react-native";
+import {
+  View,
+  Text,
+  StyleSheet,
+  TouchableOpacity,
+  Alert,
+  ScrollView,
+} from "react-native";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { useState, useEffect, useMemo } from "react";
 import { StorageService } from "@/services/storage";
+import { FirestoreService } from "@/services/firestore";
 import { useTheme } from "@/theme/ThemeProvider";
 import { useAuth } from "@/hooks/AuthContext";
 import { Skeleton, SkeletonSection } from "@/components/Skeleton";
+import { AuthService } from "@/services/auth";
 
 export default function ProfileScreen() {
   const router = useRouter();
@@ -65,7 +75,52 @@ export default function ProfileScreen() {
           style: "destructive",
           onPress: async () => {
             await StorageService.clearAllData();
-            router.replace("/onboarding");
+            router.replace("/login");
+          },
+        },
+      ]
+    );
+  };
+
+  const handleDeleteAccount = () => {
+    Alert.alert(
+      "Apagar Conta",
+      "Tem certeza que deseja apagar sua conta permanentemente? Todos os seus dados serão deletados e esta ação não pode ser desfeita.",
+      [
+        { text: "Cancelar", style: "cancel" },
+        {
+          text: "Apagar",
+          style: "destructive",
+          onPress: async () => {
+            try {
+              const currentUser = AuthService.getCurrentUser();
+              if (!currentUser) {
+                Alert.alert("Erro", "Usuário não autenticado.");
+                return;
+              }
+
+              await FirestoreService.deleteAllFirestoreData();
+
+              await AsyncStorage.removeItem("@dispo_energy_entries");
+              await AsyncStorage.removeItem("@dispo_theme_mode");
+              await AsyncStorage.removeItem("@dispo_user_data");
+              await AsyncStorage.removeItem("@dispo_auth_user");
+
+              await currentUser.delete();
+
+              await signOut();
+
+              router.replace("/login");
+            } catch (error: any) {
+              if (error.code === "auth/requires-recent-login") {
+                Alert.alert(
+                  "Reauthenticação Necessária",
+                  "Por segurança, faça login novamente antes de apagar sua conta."
+                );
+              } else {
+                Alert.alert("Erro", "Não foi possível apagar sua conta.");
+              }
+            }
           },
         },
       ]
@@ -76,164 +131,215 @@ export default function ProfileScreen() {
 
   return (
     <View style={styles.container}>
-      {isInitialLoad ? (
-        <>
-          <View style={styles.header}>
-            <Skeleton
-              width={80}
-              height={80}
-              borderRadius={40}
-              marginVertical={16}
-            />
-            <SkeletonSection lines={1} marginVertical={16} />
-          </View>
-          <View style={styles.section}>
-            <SkeletonSection lines={4} marginVertical={16} />
-          </View>
-          <View style={styles.section}>
-            <SkeletonSection lines={3} marginVertical={16} />
-          </View>
-        </>
-      ) : (
-        <>
-          <View style={styles.header}>
-            <View style={styles.avatar}>
-              <Text style={styles.avatarText}>
-                {userName.charAt(0).toUpperCase()}
-              </Text>
+      <ScrollView
+        style={styles.content}
+        contentContainerStyle={styles.contentContainer}
+        showsVerticalScrollIndicator={false}
+      >
+        {isInitialLoad ? (
+          <>
+            <View style={styles.header}>
+              <Skeleton
+                width={80}
+                height={80}
+                borderRadius={40}
+                marginVertical={16}
+              />
+              <SkeletonSection lines={1} marginVertical={16} />
             </View>
-            <Text style={styles.name}>{userName}</Text>
-          </View>
-
-          <View style={styles.section}>
-            <Text style={styles.sectionTitle}>Configurações</Text>
-
-            <TouchableOpacity
-              style={styles.option}
-              activeOpacity={0.7}
-              onPress={() => router.push("/notifications-settings")}
-            >
-              <Ionicons
-                name="notifications-outline"
-                size={24}
-                color={colors.primary}
-              />
-              <View style={styles.optionText}>
-                <Text style={styles.optionTitle}>Notificações</Text>
-                <Text style={styles.optionSubtitle}>
-                  Gerenciar lembretes diários
+            <View style={styles.section}>
+              <SkeletonSection lines={4} marginVertical={16} />
+            </View>
+            <View style={styles.section}>
+              <SkeletonSection lines={3} marginVertical={16} />
+            </View>
+          </>
+        ) : (
+          <>
+            <View style={styles.header}>
+              <View style={styles.avatar}>
+                <Text style={styles.avatarText}>
+                  {userName.charAt(0).toUpperCase()}
                 </Text>
               </View>
-              <Ionicons
-                name="chevron-forward"
-                size={24}
-                color={colors.textSecondary}
-              />
-            </TouchableOpacity>
+              <Text style={styles.name}>{userName}</Text>
+            </View>
 
-            <TouchableOpacity
-              style={styles.option}
-              activeOpacity={0.7}
-              onPress={toggleTheme}
-            >
-              <Ionicons
-                name={mode === "dark" ? "moon" : "sunny-outline"}
-                size={24}
-                color={colors.primary}
-              />
-              <View style={styles.optionText}>
-                <Text style={styles.optionTitle}>Tema</Text>
-                <Text style={styles.optionSubtitle}>{themeLabel}</Text>
-              </View>
-              <Ionicons
-                name="chevron-forward"
-                size={24}
-                color={colors.textSecondary}
-              />
-            </TouchableOpacity>
-          </View>
+            <View style={styles.section}>
+              <Text style={styles.sectionTitle}>Configurações</Text>
 
-          <View style={styles.section}>
-            <Text style={styles.sectionTitle}>Sobre</Text>
+              <TouchableOpacity
+                style={styles.option}
+                activeOpacity={0.7}
+                onPress={() => router.push("/notifications-settings")}
+              >
+                <Ionicons
+                  name="notifications-outline"
+                  size={24}
+                  color={colors.primary}
+                />
+                <View style={styles.optionText}>
+                  <Text style={styles.optionTitle}>Notificações</Text>
+                  <Text style={styles.optionSubtitle}>
+                    Gerenciar lembretes diários
+                  </Text>
+                </View>
+                <Ionicons
+                  name="chevron-forward"
+                  size={24}
+                  color={colors.textSecondary}
+                />
+              </TouchableOpacity>
 
-            <TouchableOpacity
-              style={styles.option}
-              activeOpacity={0.7}
-              onPress={() => router.push("/about")}
-            >
-              <Ionicons
-                name="information-circle-outline"
-                size={24}
-                color={colors.primary}
-              />
-              <View style={styles.optionText}>
-                <Text style={styles.optionTitle}>Sobre o Dispo</Text>
-                <Text style={styles.optionSubtitle}>Versão 1.0.0</Text>
-              </View>
-              <Ionicons
-                name="chevron-forward"
-                size={24}
-                color={colors.textSecondary}
-              />
-            </TouchableOpacity>
+              <TouchableOpacity
+                style={styles.option}
+                activeOpacity={0.7}
+                onPress={toggleTheme}
+              >
+                <Ionicons
+                  name={mode === "dark" ? "moon" : "sunny-outline"}
+                  size={24}
+                  color={colors.primary}
+                />
+                <View style={styles.optionText}>
+                  <Text style={styles.optionTitle}>Tema</Text>
+                  <Text style={styles.optionSubtitle}>{themeLabel}</Text>
+                </View>
+                <Ionicons
+                  name="chevron-forward"
+                  size={24}
+                  color={colors.textSecondary}
+                />
+              </TouchableOpacity>
+            </View>
 
-            <TouchableOpacity
-              style={styles.option}
-              activeOpacity={0.7}
-              onPress={() => router.push("/help")}
-            >
-              <Ionicons
-                name="help-circle-outline"
-                size={24}
-                color={colors.primary}
-              />
-              <View style={styles.optionText}>
-                <Text style={styles.optionTitle}>Ajuda</Text>
-                <Text style={styles.optionSubtitle}>Dúvidas e suporte</Text>
-              </View>
-              <Ionicons
-                name="chevron-forward"
-                size={24}
-                color={colors.textSecondary}
-              />
-            </TouchableOpacity>
-          </View>
+            <View style={styles.section}>
+              <Text style={styles.sectionTitle}>Sobre</Text>
 
-          <View style={styles.section}>
-            <Text style={styles.sectionTitle}>Conta</Text>
+              <TouchableOpacity
+                style={styles.option}
+                activeOpacity={0.7}
+                onPress={() => router.push("/about")}
+              >
+                <Ionicons
+                  name="information-circle-outline"
+                  size={24}
+                  color={colors.primary}
+                />
+                <View style={styles.optionText}>
+                  <Text style={styles.optionTitle}>Sobre o Dispo</Text>
+                  <Text style={styles.optionSubtitle}>Versão 1.0.0</Text>
+                </View>
+                <Ionicons
+                  name="chevron-forward"
+                  size={24}
+                  color={colors.textSecondary}
+                />
+              </TouchableOpacity>
 
-            <TouchableOpacity
-              style={styles.option}
-              activeOpacity={0.7}
-              onPress={handleLogout}
-            >
-              <Ionicons name="log-out-outline" size={24} color={colors.error} />
-              <View style={styles.optionText}>
-                <Text style={[styles.optionTitle, { color: colors.error }]}>
-                  Sair da conta
-                </Text>
-                <Text style={styles.optionSubtitle}>
-                  {user?.email || "Desconectar"}
-                </Text>
-              </View>
-              <Ionicons
-                name="chevron-forward"
-                size={24}
-                color={colors.textSecondary}
-              />
-            </TouchableOpacity>
-          </View>
+              <TouchableOpacity
+                style={styles.option}
+                activeOpacity={0.7}
+                onPress={() => router.push("/help")}
+              >
+                <Ionicons
+                  name="help-circle-outline"
+                  size={24}
+                  color={colors.primary}
+                />
+                <View style={styles.optionText}>
+                  <Text style={styles.optionTitle}>Ajuda</Text>
+                  <Text style={styles.optionSubtitle}>Dúvidas e suporte</Text>
+                </View>
+                <Ionicons
+                  name="chevron-forward"
+                  size={24}
+                  color={colors.textSecondary}
+                />
+              </TouchableOpacity>
+            </View>
 
-          <TouchableOpacity
-            style={styles.dangerButton}
-            onPress={handleClearData}
-            activeOpacity={0.7}
-          >
-            <Ionicons name="trash-outline" size={24} color={colors.error} />
-            <Text style={styles.dangerButtonText}>Limpar Todos os Dados</Text>
-          </TouchableOpacity>
-        </>
-      )}
+            <View style={styles.section}>
+              <Text style={styles.sectionTitle}>Conta</Text>
+
+              <TouchableOpacity
+                style={styles.option}
+                activeOpacity={0.7}
+                onPress={handleClearData}
+              >
+                <Ionicons
+                  name="trash-outline"
+                  size={24}
+                  color={colors.warning}
+                />
+                <View style={styles.optionText}>
+                  <Text style={[styles.optionTitle, { color: colors.warning }]}>
+                    Limpar Dados
+                  </Text>
+                  <Text style={styles.optionSubtitle}>
+                    Zerar registros e configurações
+                  </Text>
+                </View>
+                <Ionicons
+                  name="chevron-forward"
+                  size={24}
+                  color={colors.textSecondary}
+                />
+              </TouchableOpacity>
+
+              <TouchableOpacity
+                style={styles.option}
+                activeOpacity={0.7}
+                onPress={handleDeleteAccount}
+              >
+                <Ionicons
+                  name="close-circle-outline"
+                  size={24}
+                  color={colors.error}
+                />
+                <View style={styles.optionText}>
+                  <Text style={[styles.optionTitle, { color: colors.error }]}>
+                    Apagar Conta
+                  </Text>
+                  <Text style={styles.optionSubtitle}>
+                    Deletar permanentemente
+                  </Text>
+                </View>
+                <Ionicons
+                  name="chevron-forward"
+                  size={24}
+                  color={colors.textSecondary}
+                />
+              </TouchableOpacity>
+
+              <TouchableOpacity
+                style={styles.option}
+                activeOpacity={0.7}
+                onPress={handleLogout}
+              >
+                <Ionicons
+                  name="log-out-outline"
+                  size={24}
+                  color={colors.error}
+                />
+                <View style={styles.optionText}>
+                  <Text style={[styles.optionTitle, { color: colors.error }]}>
+                    Sair da conta
+                  </Text>
+                  <Text style={styles.optionSubtitle}>
+                    {user?.email || "Desconectar"}
+                  </Text>
+                </View>
+                <Ionicons
+                  name="chevron-forward"
+                  size={24}
+                  color={colors.textSecondary}
+                />
+              </TouchableOpacity>
+            </View>
+          </>
+        )}
+      </ScrollView>
     </View>
   );
 }
@@ -243,6 +349,12 @@ const createStyles = (colors: ReturnType<typeof useTheme>["colors"]) =>
     container: {
       flex: 1,
       backgroundColor: colors.background,
+    },
+    content: {
+      flex: 1,
+    },
+    contentContainer: {
+      paddingBottom: 32,
     },
     header: {
       alignItems: "center",
@@ -302,22 +414,5 @@ const createStyles = (colors: ReturnType<typeof useTheme>["colors"]) =>
     optionSubtitle: {
       fontSize: 14,
       color: colors.textSecondary,
-    },
-    dangerButton: {
-      flexDirection: "row",
-      alignItems: "center",
-      justifyContent: "center",
-      backgroundColor: colors.cardBackground,
-      marginHorizontal: 24,
-      padding: 16,
-      borderRadius: 12,
-      borderWidth: 1,
-      borderColor: colors.error,
-      gap: 8,
-    },
-    dangerButtonText: {
-      fontSize: 16,
-      fontWeight: "600",
-      color: colors.error,
     },
   });
