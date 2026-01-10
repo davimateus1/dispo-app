@@ -22,44 +22,52 @@ export type ThemeColors = {
 };
 
 export const lightColors: ThemeColors = {
-  primary: "#22C55E",
-  primaryDark: "#15803D",
+  primary: "#0F4C5C",
+  primaryDark: "#0B3A45",
   onPrimary: "#FFFFFF",
-  background: "#F6F7F2",
+
+  background: "#F6F8F7",
   cardBackground: "#FFFFFF",
-  surface: "#E8F0E6",
-  text: "#0F172A",
-  textSecondary: "#475569",
-  border: "#E2E8F0",
-  success: "#16A34A",
-  warning: "#F59E0B",
-  error: "#EF4444",
-  muted: "#CBD5E1",
+  surface: "#EEF2F1",
+
+  text: "#1F2933",
+  textSecondary: "#4A5D73",
+  border: "#D1D5D3",
+
+  success: "#5FA777",
+  warning: "#C2A14D",
+  error: "#B5655D",
+  muted: "#9AA5B1",
+
   chart: {
-    green: "#22C55E",
-    darkGreen: "#15803D",
-    gradient: ["#22C55E", "#16A34A", "#0D8A3A"],
+    green: "#5FA777",
+    darkGreen: "#3F7F5C",
+    gradient: ["#5FA777", "#4E9670", "#3F7F5C"],
   },
 };
 
 export const darkColors: ThemeColors = {
-  primary: "#4ADE80",
-  primaryDark: "#22C55E",
-  onPrimary: "#0F2922",
-  background: "#0F2922",
-  cardBackground: "#1A3A33",
-  surface: "#234039",
+  primary: "#2F7C8C",
+  primaryDark: "#0F4C5C",
+  onPrimary: "#E6F2F3",
+
+  background: "#0E1F23",
+  cardBackground: "#142B30",
+  surface: "#1B3A40",
+
   text: "#FFFFFF",
-  textSecondary: "#9CA3AF",
-  border: "#2D4A42",
-  success: "#4ADE80",
-  warning: "#FCD34D",
-  error: "#EF4444",
-  muted: "#3B6156",
+  textSecondary: "#9FB4BC",
+  border: "#244B52",
+
+  success: "#5FA777",
+  warning: "#C2A14D",
+  error: "#B5655D",
+  muted: "#4A6A72",
+
   chart: {
-    green: "#4ADE80",
-    darkGreen: "#22C55E",
-    gradient: ["#4ADE80", "#22C55E", "#16A34A"],
+    green: "#5FA777",
+    darkGreen: "#3F7F5C",
+    gradient: ["#5FA777", "#4E9670", "#3F7F5C"],
   },
 };
 

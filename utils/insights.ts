@@ -145,7 +145,7 @@ export const InsightsGenerator = {
       );
     } else {
       tips.push(
-        "🔥 Excelente energia! Use seu pico para colaborar e motivar outras pessoas."
+        "⚡ Excelente energia! Use seu pico para colaborar e motivar outras pessoas."
       );
       tips.push("📈 Identifique o que funcionou hoje e repita amanhã.");
     }

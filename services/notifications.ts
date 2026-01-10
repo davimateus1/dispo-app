@@ -80,7 +80,7 @@ export const NotificationService = {
           const [hours, minutes] = time.split(":").map(Number);
           const id = await Notifications.scheduleNotificationAsync({
             content: {
-              title: "Dispo 🔥",
+              title: "Dispo ⚡",
               body: msg,
               sound: "default",
               badge: 1,
@@ -126,7 +126,7 @@ export const NotificationService = {
   ): Promise<void> {
     await Notifications.scheduleNotificationAsync({
       content: {
-        title: "Dispo 🔥",
+        title: "Dispo ⚡",
         body: messages[period],
         sound: "default",
         badge: 1,

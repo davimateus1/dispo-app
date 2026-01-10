@@ -185,12 +185,14 @@ export const FirestoreService = {
           user.uid,
           "energyEntries"
         );
+        const { comment, ...rest } = entry;
         await addDoc(entriesRef, {
-          ...entry,
+          ...rest,
+          comment: comment ?? null,
           createdAt: serverTimestamp(),
         });
       } catch (error) {
-        console.error("Erro ao salvar entry no Firestore:", error);
+        console.log("Erro ao salvar entry no Firestore:", error);
         // Já salvou localmente, então não falha
       }
     }
