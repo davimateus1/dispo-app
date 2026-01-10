@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useMemo, useState, useEffect } from "react";
 import {
   View,
   Text,
@@ -12,21 +12,22 @@ import { useRouter } from "expo-router";
 import { StorageService } from "@/services/storage";
 import { PrimaryButton } from "@/components/PrimaryButton";
 import { useTheme } from "@/theme/ThemeProvider";
+import { useAuth } from "@/hooks/AuthContext";
 
 export default function OnboardingScreen() {
-  const [name, setName] = useState("");
   const [loading, setLoading] = useState(false);
   const router = useRouter();
   const { colors } = useTheme();
+  const { user } = useAuth();
   const styles = useMemo(() => createStyles(colors), [colors]);
 
-  const handleContinue = async () => {
-    if (name.trim().length < 2) return;
+  const userName = user?.displayName || "Usuário";
 
+  const handleContinue = async () => {
     setLoading(true);
     try {
       await StorageService.saveUserData({
-        name: name.trim(),
+        name: userName,
         hasCompletedOnboarding: true,
       });
       router.replace("/(tabs)");
@@ -46,30 +47,22 @@ export default function OnboardingScreen() {
       style={styles.container}
     >
       <View style={styles.content}>
-        <Text style={styles.title}>Qual é seu nome?</Text>
+        <Text style={styles.title}>Bem-vindo, {userName}! 👋</Text>
         <Text style={styles.description}>
           O app enviará 3 lembretes diários (manhã, tarde e noite) para você
           registrar sua disposição.
         </Text>
-
-        <TextInput
-          style={styles.input}
-          placeholder="Digite seu nome"
-          placeholderTextColor={colors.textSecondary}
-          value={name}
-          onChangeText={setName}
-          autoFocus
-          returnKeyType="done"
-          onSubmitEditing={handleContinue}
-        />
+        <Text style={styles.description}>
+          Acompanhe seus níveis de energia ao longo do tempo e identifique
+          padrões para melhorar seu bem-estar.
+        </Text>
       </View>
 
       <View style={styles.footer}>
         <PrimaryButton
-          title="Continuar"
+          title="Começar"
           onPress={handleContinue}
           loading={loading}
-          disabled={name.trim().length < 2}
         />
       </View>
     </KeyboardAvoidingView>

@@ -4,13 +4,16 @@ import { View, ActivityIndicator, StyleSheet, Alert } from "react-native";
 import { NotificationService } from "@/services/notifications";
 import { ThemeProvider, useTheme } from "@/theme/ThemeProvider";
 import { EnergyDataProvider } from "@/hooks/EnergyDataProvider";
+import { AuthProvider } from "@/hooks/AuthContext";
 
 export default function RootLayout() {
   return (
     <ThemeProvider>
-      <EnergyDataProvider>
-        <RootLayoutContent />
-      </EnergyDataProvider>
+      <AuthProvider>
+        <EnergyDataProvider>
+          <RootLayoutContent />
+        </EnergyDataProvider>
+      </AuthProvider>
     </ThemeProvider>
   );
 }
@@ -25,8 +28,6 @@ function RootLayoutContent() {
       try {
         await NotificationService.requestPermissions();
         await NotificationService.scheduleDailyReminders();
-      } catch (error) {
-        console.log("Notificações não totalmente suportadas neste ambiente");
       } finally {
         setIsReady(true);
       }
@@ -57,6 +58,8 @@ function RootLayoutContent() {
       }}
     >
       <Stack.Screen name="index" options={{ headerShown: false }} />
+      <Stack.Screen name="login" options={{ headerShown: false }} />
+      <Stack.Screen name="register" options={{ headerShown: false }} />
       <Stack.Screen name="onboarding" options={{ headerShown: false }} />
       <Stack.Screen name="check-in" options={{ headerShown: false }} />
       <Stack.Screen name="(tabs)" options={{ headerShown: false }} />

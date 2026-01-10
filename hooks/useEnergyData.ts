@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from "react";
 import type { EnergyEntry } from "@/types";
 import { StorageService } from "@/services/storage";
+import { getTodayKey } from "@/utils/dateUtils";
 
 export function useEnergyData() {
   const [entries, setEntries] = useState<EnergyEntry[]>([]);
@@ -28,7 +29,7 @@ export function useEnergyData() {
   };
 
   const getTodayAverage = () => {
-    const today = new Date().toISOString().split("T")[0];
+    const today = getTodayKey();
     const todayEntries = entries.filter((e) => e.date === today);
     if (todayEntries.length === 0) return null;
     return (

@@ -1,15 +1,17 @@
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { Text, StyleSheet, Animated } from "react-native";
 import { useRouter } from "expo-router";
 import { LinearGradient } from "expo-linear-gradient";
-import { StorageService } from "@/services/storage";
 import { useTheme } from "@/theme/ThemeProvider";
+import { useAuth } from "@/hooks/AuthContext";
 import { Logo } from "@/components/Logo";
 
 export default function SplashScreen() {
   const router = useRouter();
   const { colors } = useTheme();
+  const { user, loading: authLoading } = useAuth();
   const fadeAnim = new Animated.Value(0);
+  const hasNavigated = useRef(false);
   const styles = useMemo(() => createStyles(colors), [colors]);
 
   useEffect(() => {
@@ -18,19 +20,30 @@ export default function SplashScreen() {
       duration: 1000,
       useNativeDriver: true,
     }).start();
-
-    const timer = setTimeout(async () => {
-      const userData = await StorageService.getUserData();
-
-      if (userData?.hasCompletedOnboarding) {
-        router.replace("/(tabs)");
-      } else {
-        router.replace("/onboarding");
-      }
-    }, 2000);
-
-    return () => clearTimeout(timer);
   }, []);
+
+  useEffect(() => {
+    if (authLoading) {
+      return;
+    }
+
+    if (!user) {
+      hasNavigated.current = false;
+    }
+
+    if (hasNavigated.current) {
+      return;
+    }
+
+    hasNavigated.current = true;
+
+    if (!user) {
+      router.replace("/login");
+      return;
+    }
+
+    router.replace("/(tabs)");
+  }, [user, authLoading]);
 
   return (
     <LinearGradient

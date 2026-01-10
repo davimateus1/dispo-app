@@ -5,6 +5,7 @@ import {
   EnergyDataContext,
   type IEnergyDataContext,
 } from "./EnergyDataContext";
+import { getTodayKey } from "@/utils/dateUtils";
 
 export function EnergyDataProvider({
   children,
@@ -39,12 +40,13 @@ export function EnergyDataProvider({
   };
 
   const getTodayAverage = () => {
-    const today = new Date().toISOString().split("T")[0];
+    const today = getTodayKey();
     const todayEntries = entries.filter((e) => e.date === today);
+    const totalPeriods = 3;
+
     if (todayEntries.length === 0) return null;
-    return (
-      todayEntries.reduce((sum, e) => sum + e.score, 0) / todayEntries.length
-    );
+
+    return todayEntries.reduce((sum, e) => sum + e.score, 0) / totalPeriods;
   };
 
   const getPeriodComparison = (): {

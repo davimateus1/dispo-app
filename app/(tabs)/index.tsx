@@ -17,6 +17,7 @@ import { PrimaryButton } from "@/components/PrimaryButton";
 import { StorageService } from "@/services/storage";
 import { AiService } from "@/services/ai";
 import { AchievementService } from "@/services/achievements";
+import { Skeleton, SkeletonSection } from "@/components/Skeleton";
 import type { HabitChecklist, ReminderItem, UserSettings } from "@/types";
 import { useTheme } from "@/theme/ThemeProvider";
 import { HomeHero } from "@/components/home/HomeHero";
@@ -30,6 +31,7 @@ import { MotivationLinks } from "@/components/home/MotivationLinks";
 import { WeekMonthSummary } from "@/components/home/WeekMonthSummary";
 import { PersonalRecords } from "@/components/home/PersonalRecords";
 import { EnergyGoal } from "@/components/home/EnergyGoal";
+import { getTodayKey, getLocalDateKey } from "@/utils/dateUtils";
 
 const screenWidth = Dimensions.get("window").width;
 
@@ -38,6 +40,7 @@ export default function HomeScreen() {
   const { entries, getTodayAverage, getPeriodComparison, refresh } =
     useEnergyDataContext();
   const [refreshing, setRefreshing] = useState(false);
+  const [isInitialLoad, setIsInitialLoad] = useState(true);
   const [habits, setHabits] = useState<HabitChecklist | null>(null);
   const [reminders, setReminders] = useState<ReminderItem[]>([]);
   const [reminderText, setReminderText] = useState("");
@@ -60,6 +63,7 @@ export default function HomeScreen() {
     loadReminders();
     loadSettings();
     fetchAiTips();
+    setIsInitialLoad(false);
   }, []);
 
   useEffect(() => {
@@ -73,7 +77,7 @@ export default function HomeScreen() {
   const habitIdeas = InsightsGenerator.generateHabits(entries);
   const actionPlan = InsightsGenerator.generateActionPlan(entries);
 
-  const todayKey = new Date().toISOString().split("T")[0];
+  const todayKey = getTodayKey();
 
   const onRefresh = async () => {
     setRefreshing(true);
@@ -142,12 +146,11 @@ export default function HomeScreen() {
     });
 
     const today = new Date();
-    const toKey = (d: Date) => d.toISOString().split("T")[0];
     let streak = 0;
     for (let i = 0; i < 365; i++) {
       const d = new Date(today);
       d.setDate(today.getDate() - i);
-      const key = toKey(d);
+      const key = getLocalDateKey(d);
       const c = counts[key] || 0;
       if (c >= 3) streak++;
       else break;
@@ -211,7 +214,7 @@ export default function HomeScreen() {
   );
 
   const weeklySeries = last7Days.map((date) => {
-    const dateKey = date.toISOString().split("T")[0];
+    const dateKey = getLocalDateKey(date);
     const dayEntries = entries.filter((e) => e.date === dateKey);
     if (dayEntries.length === 0) return null;
     const total = dayEntries.reduce((sum, e) => sum + e.score, 0);
@@ -361,74 +364,87 @@ export default function HomeScreen() {
           />
         }
       >
-        <HomeHero todayAverage={todayAverage} />
+        {isInitialLoad ? (
+          <>
+            <SkeletonSection lines={2} marginVertical={16} />
+            <Skeleton height={50} borderRadius={8} marginVertical={12} />
+            <Skeleton height={100} borderRadius={8} marginVertical={12} />
+            <SkeletonSection lines={3} marginVertical={16} />
+            <SkeletonSection lines={2} marginVertical={16} />
+            <SkeletonSection lines={3} marginVertical={16} />
+          </>
+        ) : (
+          <>
+            <HomeHero todayAverage={todayAverage} />
 
-        <PrimaryButton
-          title="Registrar disposição agora"
-          onPress={() => router.push("/check-in")}
-        />
+            <PrimaryButton
+              title="Registrar disposição agora"
+              onPress={() => router.push("/check-in")}
+            />
 
-        <ValuePropsCard />
+            <ValuePropsCard />
 
-        <ActionPlanSection items={actionPlan} />
+            <ActionPlanSection items={actionPlan} />
 
-        <WeeklyEnergySection
-          hasWeeklyPoints={hasWeeklyPoints}
-          chartDataDays={chartDataDays}
-          hasMonthlyPoints={hasMonthlyPoints}
-          chartDataMonths={chartDataMonths}
-          periodData={periodData}
-          chartWidth={screenWidth - 72}
-        />
+            <WeeklyEnergySection
+              hasWeeklyPoints={hasWeeklyPoints}
+              chartDataDays={chartDataDays}
+              hasMonthlyPoints={hasMonthlyPoints}
+              chartDataMonths={chartDataMonths}
+              periodData={periodData}
+              chartWidth={screenWidth - 72}
+            />
 
-        <WeekMonthSummary
-          weeklyBestDays={weeklyBestDays}
-          weeklyLowDays={weeklyLowDays}
-          monthlyBestDays={monthlyBestDays}
-        />
+            <WeekMonthSummary
+              weeklyBestDays={weeklyBestDays}
+              weeklyLowDays={weeklyLowDays}
+              monthlyBestDays={monthlyBestDays}
+            />
 
-        {settings && (
-          <EnergyGoal
-            entries={entries}
-            settings={settings}
-            onPress={handleOpenGoalModal}
-          />
+            {settings && (
+              <EnergyGoal
+                entries={entries}
+                settings={settings}
+                onPress={handleOpenGoalModal}
+              />
+            )}
+
+            <PersonalRecords entries={entries} />
+
+            <HabitsSection habits={habits} onToggleHabit={toggleHabit} />
+
+            <RemindersSection
+              reminders={reminders}
+              reminderText={reminderText}
+              onChangeText={setReminderText}
+              onAdd={addReminder}
+              onToggle={toggleReminder}
+              onRemove={removeReminder}
+            />
+
+            <InsightsSection
+              title="Insights automáticos"
+              icon="bulb"
+              items={insights}
+            />
+
+            <InsightsSection
+              title="Sugestões de hábitos"
+              icon="leaf"
+              items={habitIdeas}
+            />
+
+            <MotivationLinks />
+
+            <InsightsSection
+              title="Dicas por IA"
+              icon="chatbox-ellipses-outline"
+              items={aiTips}
+              loading={aiLoading}
+              emptyMessage="Registre alguns dias de energia para liberar dicas personalizadas."
+            />
+          </>
         )}
-
-        <PersonalRecords entries={entries} />
-
-        <HabitsSection habits={habits} onToggleHabit={toggleHabit} />
-
-        <RemindersSection
-          reminders={reminders}
-          reminderText={reminderText}
-          onChangeText={setReminderText}
-          onAdd={addReminder}
-          onToggle={toggleReminder}
-          onRemove={removeReminder}
-        />
-
-        <InsightsSection
-          title="Insights automáticos"
-          icon="bulb"
-          items={insights}
-        />
-
-        <InsightsSection
-          title="Sugestões de hábitos"
-          icon="leaf"
-          items={habitIdeas}
-        />
-
-        <MotivationLinks />
-
-        <InsightsSection
-          title="Dicas por IA"
-          icon="chatbox-ellipses-outline"
-          items={aiTips}
-          loading={aiLoading}
-          emptyMessage="Registre alguns dias de energia para liberar dicas personalizadas."
-        />
       </ScrollView>
 
       <Modal

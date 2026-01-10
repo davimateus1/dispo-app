@@ -6,14 +6,19 @@ import Slider from "@react-native-community/slider";
 interface EnergySliderProps {
   value: number;
   onValueChange: (value: number) => void;
+  disabled?: boolean;
 }
 
-export function EnergySlider({ value, onValueChange }: EnergySliderProps) {
+export function EnergySlider({
+  value,
+  onValueChange,
+  disabled = false,
+}: EnergySliderProps) {
   const { colors } = useTheme();
   const styles = useMemo(() => createStyles(colors), [colors]);
 
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, disabled && styles.disabled]}>
       <View style={styles.valueContainer}>
         <Text style={styles.valueText}>{Math.round(value)}</Text>
       </View>
@@ -30,6 +35,7 @@ export function EnergySlider({ value, onValueChange }: EnergySliderProps) {
           minimumTrackTintColor={colors.primary}
           maximumTrackTintColor={colors.border}
           thumbTintColor={colors.primary}
+          disabled={disabled}
         />
         <Text style={styles.label}>Alto</Text>
       </View>
@@ -41,6 +47,10 @@ const createStyles = (colors: ReturnType<typeof useTheme>["colors"]) =>
   StyleSheet.create({
     container: {
       paddingVertical: 24,
+    },
+    disabled: {
+      opacity: 0.5,
+      pointerEvents: "none" as const,
     },
     valueContainer: {
       alignItems: "center",

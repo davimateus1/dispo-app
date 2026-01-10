@@ -3,6 +3,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { useMemo } from "react";
 import { useTheme } from "@/theme/ThemeProvider";
 import type { EnergyEntry, UserSettings } from "@/types";
+import { getTodayKey } from "@/utils/dateUtils";
 
 interface EnergyGoalProps {
   entries: EnergyEntry[];
@@ -14,13 +15,42 @@ export function EnergyGoal({ entries, settings, onPress }: EnergyGoalProps) {
   const { colors } = useTheme();
   const styles = useMemo(() => createStyles(colors), [colors]);
 
-  const currentAverage = useMemo(() => {
-    if (entries.length === 0) return 0;
-    return entries.reduce((sum, e) => sum + e.score, 0) / entries.length;
+  const { todayAverage, metaAverage } = useMemo(() => {
+    if (entries.length === 0) return { todayAverage: 0, metaAverage: 0 };
+
+    const today = getTodayKey();
+    const todayEntries = entries.filter((e) => e.date === today);
+
+    const todayAvg =
+      todayEntries.length > 0
+        ? todayEntries.reduce((sum, e) => sum + e.score, 0) / 3
+        : 0;
+
+    const dayMap: Record<string, number[]> = {};
+    entries.forEach((entry) => {
+      if (!dayMap[entry.date]) {
+        dayMap[entry.date] = [];
+      }
+      dayMap[entry.date].push(entry.score);
+    });
+
+    const completeDays = Object.values(dayMap).filter(
+      (scores) => scores.length === 3
+    );
+    const metaAvg =
+      completeDays.length > 0
+        ? completeDays.reduce(
+            (sum, scores) => sum + scores.reduce((a, b) => a + b, 0),
+            0
+          ) /
+          (completeDays.length * 3)
+        : todayAvg;
+
+    return { todayAverage: todayAvg, metaAverage: metaAvg };
   }, [entries]);
 
-  const progress = Math.min((currentAverage / settings.energyGoal) * 100, 100);
-  const achieved = currentAverage >= settings.energyGoal;
+  const progress = Math.min((metaAverage / settings.energyGoal) * 100, 100);
+  const achieved = metaAverage >= settings.energyGoal;
 
   return (
     <Pressable onPress={onPress} style={styles.card}>
@@ -35,12 +65,12 @@ export function EnergyGoal({ entries, settings, onPress }: EnergyGoalProps) {
 
       <View style={styles.goalInfo}>
         <Text style={styles.currentScore}>
-          {currentAverage.toFixed(1)} / {settings.energyGoal}
+          {todayAverage.toFixed(1)} / {settings.energyGoal}
         </Text>
         <Text style={styles.status}>
           {achieved
             ? "🎉 Meta atingida!"
-            : `Faltam ${(settings.energyGoal - currentAverage).toFixed(1)} pts`}
+            : `Faltam ${(settings.energyGoal - todayAverage).toFixed(1)} pts`}
         </Text>
       </View>
 

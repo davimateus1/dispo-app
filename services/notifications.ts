@@ -7,6 +7,12 @@ const NOTIFICATION_STORAGE_KEY = "dispo_notification_ids";
 
 const isExpoGo = Constants.executionEnvironment === ("expo" as any);
 
+const messages = {
+  morning: "Bom dia! 🌅 Que tal registrar sua disposição agora?",
+  afternoon: "Boa tarde! ☀️ Como está sua energia?",
+  night: "Boa noite! 🌙 Registre sua disposição do dia.",
+};
+
 if (!isExpoGo) {
   Notifications.setNotificationHandler({
     handleNotification: async () => ({
@@ -52,12 +58,6 @@ export const NotificationService = {
       await this.clearAllNotifications();
 
       if (!settings.notificationsEnabled) return;
-
-      const messages = {
-        morning: "Bom dia! 🌅 Que tal registrar sua disposição agora?",
-        afternoon: "Boa tarde! ☀️ Como está sua energia?",
-        night: "Boa noite! 🌙 Registre sua disposição do dia.",
-      };
 
       const times = [
         {
@@ -124,12 +124,6 @@ export const NotificationService = {
   async testNotification(
     period: "morning" | "afternoon" | "night"
   ): Promise<void> {
-    const messages = {
-      morning: "Bom dia! 🌅 Que tal registrar sua disposição agora?",
-      afternoon: "Boa tarde! ☀️ Como está sua energia?",
-      night: "Boa noite! 🌙 Registre sua disposição do dia.",
-    };
-
     await Notifications.scheduleNotificationAsync({
       content: {
         title: "Dispo 🔥",
@@ -150,21 +144,21 @@ export const NotificationService = {
         minute: 0,
         identifier: "morning",
         title: "Como você está?",
-        body: "Registre sua disposição da manhã",
+        body: messages.morning,
       },
       {
         hour: 14,
         minute: 0,
         identifier: "afternoon",
         title: "Como você está?",
-        body: "Registre sua disposição da tarde",
+        body: messages.afternoon,
       },
       {
         hour: 20,
         minute: 0,
         identifier: "night",
         title: "Como você está?",
-        body: "Registre sua disposição da noite",
+        body: messages.night,
       },
     ];
 

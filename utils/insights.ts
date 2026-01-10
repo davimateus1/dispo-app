@@ -1,4 +1,5 @@
 import type { EnergyEntry, DailyStats, Period } from "@/types";
+import { getLocalDateKey } from "./dateUtils";
 
 export const InsightsGenerator = {
   generateInsights(entries: EnergyEntry[]): string[] {
@@ -295,10 +296,12 @@ export const InsightsGenerator = {
       dayMap[entry.date].push(entry.score);
     });
 
-    return Object.entries(dayMap).map(([date, scores]) => ({
-      date,
-      average: scores.reduce((a, b) => a + b, 0) / scores.length,
-    }));
+    return Object.entries(dayMap)
+      .filter(([_, scores]) => scores.length === 3)
+      .map(([date, scores]) => ({
+        date,
+        average: scores.reduce((a, b) => a + b, 0) / scores.length,
+      }));
   },
 
   getPersonalRecords(entries: EnergyEntry[]) {
@@ -307,51 +310,62 @@ export const InsightsGenerator = {
     }
 
     const dailyStats = this.calculateDayAverages(entries);
+    if (dailyStats.length === 0) {
+      return { bestDay: null, bestWeek: null, bestMonth: null };
+    }
+
     const bestDay = dailyStats.reduce((best, curr) =>
       curr.average > best.average ? curr : best
     );
 
     const weekMap: Record<string, number[]> = {};
-    entries.forEach((e) => {
-      const d = new Date(e.date);
+    dailyStats.forEach((dayStats) => {
+      const d = new Date(dayStats.date);
       const weekStart = new Date(d);
       weekStart.setDate(d.getDate() - d.getDay());
-      const weekKey = weekStart.toISOString().split("T")[0];
+      const weekKey = getLocalDateKey(weekStart);
       if (!weekMap[weekKey]) weekMap[weekKey] = [];
-      weekMap[weekKey].push(e.score);
+      weekMap[weekKey].push(dayStats.average);
     });
 
     const bestWeek = Object.entries(weekMap)
-      .map(([date, scores]) => ({
+      .map(([date, dayAverages]) => ({
         date,
-        avg: scores.reduce((a, b) => a + b, 0) / scores.length,
+        avg: dayAverages.reduce((a, b) => a + b, 0) / dayAverages.length,
       }))
-      .reduce((best, curr) => (curr.avg > best.avg ? curr : best));
+      .reduce((best, curr) => (curr.avg > best.avg ? curr : best), {
+        date: "",
+        avg: 0,
+      });
 
     const monthMap: Record<string, number[]> = {};
-    entries.forEach((e) => {
-      const monthKey = e.date.slice(0, 7);
+    dailyStats.forEach((dayStats) => {
+      const monthKey = dayStats.date.slice(0, 7);
       if (!monthMap[monthKey]) monthMap[monthKey] = [];
-      monthMap[monthKey].push(e.score);
+      monthMap[monthKey].push(dayStats.average);
     });
 
     const bestMonth = Object.entries(monthMap)
-      .map(([month, scores]) => ({
+      .map(([month, dayAverages]) => ({
         month,
-        avg: scores.reduce((a, b) => a + b, 0) / scores.length,
+        avg: dayAverages.reduce((a, b) => a + b, 0) / dayAverages.length,
       }))
-      .reduce((best, curr) => (curr.avg > best.avg ? curr : best));
+      .reduce((best, curr) => (curr.avg > best.avg ? curr : best), {
+        month: "",
+        avg: 0,
+      });
 
     return {
       bestDay: {
         date: bestDay.date,
         score: Number(bestDay.average.toFixed(1)),
       },
-      bestWeek: { date: bestWeek.date, avg: Number(bestWeek.avg.toFixed(1)) },
-      bestMonth: {
-        month: bestMonth.month,
-        avg: Number(bestMonth.avg.toFixed(1)),
-      },
+      bestWeek: bestWeek.date
+        ? { date: bestWeek.date, avg: Number(bestWeek.avg.toFixed(1)) }
+        : null,
+      bestMonth: bestMonth.month
+        ? { month: bestMonth.month, avg: Number(bestMonth.avg.toFixed(1)) }
+        : null,
     };
   },
 

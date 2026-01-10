@@ -1,5 +1,6 @@
 import { StorageService } from "./storage";
 import type { EnergyEntry, Achievement } from "@/types";
+import { getLocalDateKey } from "@/utils/dateUtils";
 
 const ACHIEVEMENTS_STORAGE_KEY = "dispo_achievements";
 
@@ -79,7 +80,7 @@ export const AchievementService = {
     const last7Days = Array.from({ length: 7 }, (_, i) => {
       const d = new Date();
       d.setDate(d.getDate() - i);
-      return d.toISOString().split("T")[0];
+      return getLocalDateKey(d);
     });
 
     const perfectWeek = last7Days.every((date) => {
@@ -105,7 +106,7 @@ export const AchievementService = {
     const last30Days = Array.from({ length: 30 }, (_, i) => {
       const d = new Date();
       d.setDate(d.getDate() - i);
-      return d.toISOString().split("T")[0];
+      return getLocalDateKey(d);
     });
 
     const consistencyDays = last30Days.filter((date) => {

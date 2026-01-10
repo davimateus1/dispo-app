@@ -1,17 +1,20 @@
 import { View, Text, StyleSheet, FlatList } from "react-native";
-import { useCallback, useMemo } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { useFocusEffect } from "expo-router";
 import { useEnergyData } from "@/hooks/useEnergyData";
+import { SkeletonCard } from "@/components/Skeleton";
 import type { EnergyEntry } from "@/types";
 import { useTheme } from "@/theme/ThemeProvider";
 
 export default function HistoryScreen() {
   const { entries, refresh } = useEnergyData();
+  const [isInitialLoad, setIsInitialLoad] = useState(true);
   const { colors } = useTheme();
   const styles = useMemo(() => createStyles(colors), [colors]);
 
   useFocusEffect(
     useCallback(() => {
+      setIsInitialLoad(false);
       refresh();
     }, [])
   );
@@ -69,7 +72,15 @@ export default function HistoryScreen() {
         </Text>
       </View>
 
-      {sortedEntries.length === 0 ? (
+      {isInitialLoad ? (
+        <View>
+          <SkeletonCard marginVertical={8} />
+          <SkeletonCard marginVertical={8} />
+          <SkeletonCard marginVertical={8} />
+          <SkeletonCard marginVertical={8} />
+          <SkeletonCard marginVertical={8} />
+        </View>
+      ) : sortedEntries.length === 0 ? (
         <View style={styles.emptyState}>
           <Text style={styles.emptyText}>Nenhum registro ainda</Text>
           <Text style={styles.emptySubtext}>

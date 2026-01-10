@@ -17,6 +17,7 @@ import { PrimaryButton } from "@/components/PrimaryButton";
 import { useEnergyDataContext } from "@/hooks/EnergyDataContext";
 import type { Period } from "@/types";
 import { useTheme } from "@/theme/ThemeProvider";
+import { getTodayKey } from "@/utils/dateUtils";
 
 export default function CheckInScreen() {
   const [score, setScore] = useState(5);
@@ -28,8 +29,12 @@ export default function CheckInScreen() {
   const styles = useMemo(() => createStyles(colors), [colors]);
   const router = useRouter();
 
-  const today = new Date().toISOString().split("T")[0];
+  const today = getTodayKey();
   const todayEntries = entries.filter((e) => e.date === today);
+  const allPeriodsCompleted =
+    todayEntries.some((e) => e.period === "morning") &&
+    todayEntries.some((e) => e.period === "afternoon") &&
+    todayEntries.some((e) => e.period === "night");
 
   const getCurrentPeriod = (): Period => {
     const hour = new Date().getHours();
@@ -123,7 +128,12 @@ export default function CheckInScreen() {
         <Text style={styles.title}>Como você está se sentindo?</Text>
         <Text style={styles.subtitle}>Selecione o período do dia</Text>
 
-        <View style={styles.periodSelector}>
+        <View
+          style={[
+            styles.periodSelector,
+            allPeriodsCompleted && styles.disabled,
+          ]}
+        >
           {(["morning", "afternoon", "night"] as const).map((period) => {
             const isRegistered = isPeriodRegistered(period);
             const isSelected = selectedPeriod === period;
@@ -131,11 +141,12 @@ export default function CheckInScreen() {
               <Pressable
                 key={period}
                 onPress={() => !isRegistered && setSelectedPeriod(period)}
-                disabled={isRegistered}
+                disabled={isRegistered || allPeriodsCompleted}
                 style={[
                   styles.periodButton,
                   isSelected && styles.periodButtonActive,
                   isRegistered && styles.periodButtonDisabled,
+                  allPeriodsCompleted && styles.periodButtonDisabled,
                 ]}
               >
                 <Ionicons
@@ -172,9 +183,20 @@ export default function CheckInScreen() {
           })}
         </View>
 
-        <EnergySlider value={score} onValueChange={setScore} />
+        <View style={allPeriodsCompleted && styles.disabled}>
+          <EnergySlider
+            value={score}
+            onValueChange={setScore}
+            disabled={allPeriodsCompleted}
+          />
+        </View>
 
-        <View style={styles.commentSection}>
+        <View
+          style={[
+            styles.commentSection,
+            allPeriodsCompleted && styles.disabled,
+          ]}
+        >
           <Text style={styles.label}>Notas (Opcional)</Text>
           <TextInput
             style={styles.input}
@@ -185,16 +207,44 @@ export default function CheckInScreen() {
             multiline
             numberOfLines={4}
             textAlignVertical="top"
+            editable={!allPeriodsCompleted}
           />
         </View>
       </ScrollView>
 
       <View style={styles.footer}>
-        <PrimaryButton
-          title="Salvar Avaliação"
-          onPress={handleSave}
-          loading={loading}
-        />
+        {allPeriodsCompleted ? (
+          <View style={styles.completedContainer}>
+            <Ionicons
+              name="checkmark-circle"
+              size={48}
+              color={colors.success || "#10b981"}
+              style={styles.completedIcon}
+            />
+            <Text style={styles.completedTitle}>Parabéns! 🎉</Text>
+            <Text style={styles.completedMessage}>
+              Você registrou sua disposição para todos os períodos do dia.
+            </Text>
+            <Text style={styles.completedSubtext}>
+              Volta amanhã para continuar acompanhando!
+            </Text>
+            <Pressable style={styles.backButton} onPress={() => router.back()}>
+              <Ionicons
+                name="chevron-back"
+                size={20}
+                color={colors.primary}
+                style={styles.backIcon}
+              />
+              <Text style={styles.backButtonText}>Voltar</Text>
+            </Pressable>
+          </View>
+        ) : (
+          <PrimaryButton
+            title="Salvar Avaliação"
+            onPress={handleSave}
+            loading={loading}
+          />
+        )}
       </View>
     </KeyboardAvoidingView>
   );
@@ -213,6 +263,14 @@ const createStyles = (colors: ReturnType<typeof useTheme>["colors"]) =>
       paddingHorizontal: 24,
       paddingTop: 60,
       paddingBottom: 24,
+    },
+    contentCompleted: {
+      justifyContent: "center",
+      flex: 1,
+    },
+    disabled: {
+      opacity: 0.5,
+      pointerEvents: "none" as const,
     },
     title: {
       fontSize: 24,
@@ -296,5 +354,56 @@ const createStyles = (colors: ReturnType<typeof useTheme>["colors"]) =>
       paddingHorizontal: 24,
       paddingBottom: 40,
       backgroundColor: colors.background,
+    },
+    completedContainer: {
+      alignItems: "center",
+      paddingVertical: 32,
+      paddingHorizontal: 24,
+      backgroundColor: colors.cardBackground,
+      borderRadius: 16,
+      borderWidth: 2,
+      borderColor: colors.success || "#10b981",
+      gap: 12,
+    },
+    completedIcon: {
+      marginBottom: 8,
+    },
+    completedTitle: {
+      fontSize: 20,
+      fontWeight: "700",
+      color: colors.text,
+    },
+    completedMessage: {
+      fontSize: 14,
+      color: colors.textSecondary,
+      textAlign: "center",
+      fontWeight: "500",
+    },
+    completedSubtext: {
+      fontSize: 12,
+      color: colors.textSecondary,
+      textAlign: "center",
+      fontStyle: "italic",
+    },
+    backButton: {
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "center",
+      backgroundColor: colors.cardBackground,
+      borderWidth: 2,
+      borderColor: colors.primary,
+      paddingVertical: 12,
+      paddingHorizontal: 24,
+      borderRadius: 12,
+      marginTop: 16,
+      gap: 8,
+    },
+    backIcon: {
+      marginRight: 4,
+    },
+    backButtonText: {
+      color: colors.primary,
+      fontSize: 14,
+      fontWeight: "600",
     },
   });

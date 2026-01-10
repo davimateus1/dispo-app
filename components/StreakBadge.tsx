@@ -12,6 +12,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { useEnergyDataContext } from "@/hooks/EnergyDataContext";
 import type { EnergyEntry } from "@/types";
 import { useTheme } from "@/theme/ThemeProvider";
+import { getLocalDateKey } from "@/utils/dateUtils";
 
 const REQUIRED_PER_DAY = 3;
 const TIERS = [10, 25, 50, 100, 125, 150];
@@ -23,19 +24,18 @@ function computeStreak(entries: EnergyEntry[]) {
   });
 
   const today = new Date();
-  const toKey = (d: Date) => d.toISOString().split("T")[0];
 
   let streak = 0;
   for (let i = 0; i < 365; i++) {
     const d = new Date(today);
     d.setDate(today.getDate() - i);
-    const key = toKey(d);
+    const key = getLocalDateKey(d);
     const c = counts[key] || 0;
     if (c >= REQUIRED_PER_DAY) streak++;
     else break;
   }
 
-  const todayKey = toKey(today);
+  const todayKey = getLocalDateKey(today);
   const todayCount = counts[todayKey] || 0;
   const missingToday = Math.max(0, REQUIRED_PER_DAY - todayCount);
 
