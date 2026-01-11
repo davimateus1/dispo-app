@@ -41,7 +41,7 @@ export function MotivationLinks() {
           onPress={() => Linking.openURL(link.url)}
           activeOpacity={0.85}
         >
-          <Ionicons name={link.icon} size={22} color={colors.primaryDark} />
+          <Ionicons name={link.icon} size={22} color={colors.primary} />
           <Text style={styles.linkText}>{link.label}</Text>
         </TouchableOpacity>
       ))}

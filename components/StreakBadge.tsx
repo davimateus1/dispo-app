@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   View,
   Text,
@@ -14,6 +14,7 @@ import { getStreakColor, getStreakVisuals } from "@/utils/streakUtils";
 import type { EnergyEntry } from "@/types";
 import { useTheme } from "@/theme/ThemeProvider";
 import { getLocalDateKey } from "@/utils/dateUtils";
+import { NotificationService } from "@/services/notifications";
 
 const REQUIRED_PER_DAY = 3;
 const TIERS = [10, 25, 50, 100, 125, 150];
@@ -26,8 +27,14 @@ function computeStreak(entries: EnergyEntry[]) {
 
   const today = new Date();
 
-  let streak = 0;
-  for (let i = 0; i < 365; i++) {
+  const todayKey = getLocalDateKey(today);
+  const todayCount = counts[todayKey] || 0;
+  const missingToday = Math.max(0, REQUIRED_PER_DAY - todayCount);
+
+  const todayCompleted = todayCount >= REQUIRED_PER_DAY;
+
+  let streak = todayCompleted ? 1 : 0;
+  for (let i = 1; i < 365; i++) {
     const d = new Date(today);
     d.setDate(today.getDate() - i);
     const key = getLocalDateKey(d);
@@ -36,11 +43,9 @@ function computeStreak(entries: EnergyEntry[]) {
     else break;
   }
 
-  const todayKey = getLocalDateKey(today);
-  const todayCount = counts[todayKey] || 0;
-  const missingToday = Math.max(0, REQUIRED_PER_DAY - todayCount);
+  const needsAttention = !todayCompleted && streak > 0;
 
-  return { streak, todayCount, missingToday };
+  return { streak, todayCount, missingToday, needsAttention };
 }
 
 export function StreakBadge({
@@ -48,10 +53,12 @@ export function StreakBadge({
 }: { overrideStreak?: number } = {}) {
   const { entries } = useEnergyDataContext();
   const { colors } = useTheme();
+  const attentionColorAnim = useRef(new Animated.Value(0)).current;
   const {
     streak: computedStreak,
     todayCount,
     missingToday,
+    needsAttention,
   } = useMemo(() => computeStreak(entries), [entries]);
   const streak = overrideStreak !== undefined ? overrideStreak : computedStreak;
   const scale = useRef(new Animated.Value(1)).current;
@@ -70,6 +77,46 @@ export function StreakBadge({
   const flameColor = getStreakColor(streak, colors);
   const streakVisuals = getStreakVisuals(streak, colors);
   const isMilestone = tierIndex >= 0;
+
+  useEffect(() => {
+    if (!needsAttention) {
+      attentionColorAnim.stopAnimation();
+      attentionColorAnim.setValue(0);
+      return;
+    }
+
+    const loop = Animated.loop(
+      Animated.sequence([
+        Animated.timing(attentionColorAnim, {
+          toValue: 1,
+          duration: 700,
+          useNativeDriver: false,
+        }),
+        Animated.timing(attentionColorAnim, {
+          toValue: 2,
+          duration: 700,
+          useNativeDriver: false,
+        }),
+        Animated.timing(attentionColorAnim, {
+          toValue: 0,
+          duration: 700,
+          useNativeDriver: false,
+        }),
+      ])
+    );
+
+    loop.start();
+    return () => loop.stop();
+  }, [needsAttention, attentionColorAnim]);
+
+  const attentionColor = attentionColorAnim.interpolate({
+    inputRange: [0, 1],
+    outputRange: ["#f87171", "#fb923c"],
+  });
+
+  useEffect(() => {
+    NotificationService.scheduleStreakAlerts(streak, missingToday);
+  }, [streak, missingToday]);
 
   const pulseAnim = useRef(new Animated.Value(1)).current;
 
@@ -181,6 +228,20 @@ export function StreakBadge({
             color={flameColor}
           />
           <Text style={[styles.count, { color: colors.text }]}>{streak}</Text>
+
+          {needsAttention && (
+            <Animated.View
+              style={[
+                styles.attentionBadge,
+                {
+                  borderColor: attentionColor,
+                  backgroundColor: attentionColor,
+                },
+              ]}
+            >
+              <Ionicons name="alert" size={12} color={colors.background} />
+            </Animated.View>
+          )}
         </Animated.View>
       </Pressable>
 
@@ -200,12 +261,9 @@ export function StreakBadge({
               },
             ]}
           >
-            {/* Flame + Decorations wrapper */}
             <View style={styles.flameWrapper}>
-              {/* Decorative elements for higher streaks - with absolute positioning */}
               {streak >= 50 && (
                 <View style={styles.decorativeContainer}>
-                  {/* Top Left */}
                   <View
                     style={[
                       styles.decorativeIconWrapper,
@@ -215,14 +273,12 @@ export function StreakBadge({
                     <Ionicons name="star" size={20} color={flameColor} />
                   </View>
 
-                  {/* Top Center */}
                   <View
                     style={[styles.decorativeIconWrapper, styles.decorativeTop]}
                   >
                     <Ionicons name="sparkles" size={28} color={flameColor} />
                   </View>
 
-                  {/* Top Right */}
                   <View
                     style={[
                       styles.decorativeIconWrapper,
@@ -232,7 +288,6 @@ export function StreakBadge({
                     <Ionicons name="star" size={20} color={flameColor} />
                   </View>
 
-                  {/* Left */}
                   <View
                     style={[
                       styles.decorativeIconWrapper,
@@ -242,7 +297,6 @@ export function StreakBadge({
                     <Ionicons name="sparkles" size={18} color={flameColor} />
                   </View>
 
-                  {/* Right */}
                   <View
                     style={[
                       styles.decorativeIconWrapper,
@@ -254,7 +308,6 @@ export function StreakBadge({
                 </View>
               )}
 
-              {/* Large flame with pulse */}
               <Animated.View
                 style={[
                   styles.flameContainer,
@@ -272,16 +325,8 @@ export function StreakBadge({
               </Animated.View>
             </View>
 
-            {/* Tier Badge */}
             {streak > 0 && (
-              <View
-                style={[
-                  styles.tierBadge,
-                  {
-                    backgroundColor: flameColor,
-                  },
-                ]}
-              >
+              <View style={[styles.tierBadge, { backgroundColor: flameColor }]}>
                 <View style={styles.tierBadgeContent}>
                   <Ionicons
                     name={
@@ -311,12 +356,10 @@ export function StreakBadge({
               </View>
             )}
 
-            {/* Main message */}
             <Text style={[styles.modalTitle, { color: flameColor }]}>
               Ofensiva: {streak} dia{streak !== 1 ? "s" : ""}
             </Text>
 
-            {/* Milestone celebration */}
             {isMilestone && (
               <View style={styles.milestoneBox}>
                 <Ionicons
@@ -338,13 +381,11 @@ export function StreakBadge({
               </View>
             )}
 
-            {/* Status message */}
             <Text style={[styles.modalMessage, { color: colors.text }]}>
               {messages.milestone ||
                 (missingToday > 0 ? messages.keep : messages.excellent)}
             </Text>
 
-            {/* Progress bar with enhanced styling */}
             {missingToday > 0 && (
               <View style={styles.progressSection}>
                 <Text style={{ color: colors.textSecondary, fontSize: 12 }}>
@@ -369,7 +410,6 @@ export function StreakBadge({
               </View>
             )}
 
-            {/* Stats for high streaks */}
             {streak >= 10 && (
               <View style={styles.statsContainer}>
                 <View style={styles.statItem}>
@@ -456,6 +496,15 @@ const createStyles = (colors: ReturnType<typeof useTheme>["colors"]) => {
       borderWidth: 1.5,
       borderColor: colors.border,
     },
+    attentionBadge: {
+      width: 18,
+      height: 18,
+      borderRadius: 9,
+      backgroundColor: colors.cardBackground,
+      borderWidth: 1,
+      alignItems: "center",
+      justifyContent: "center",
+    },
     count: { fontWeight: "700", fontSize: 16 },
     overlay: {
       flex: 1,
@@ -478,7 +527,6 @@ const createStyles = (colors: ReturnType<typeof useTheme>["colors"]) => {
       borderWidth: 2,
     },
     flameWrapper: {
-      position: "relative",
       width: 140,
       height: 140,
       alignItems: "center",

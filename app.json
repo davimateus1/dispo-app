@@ -6,9 +6,18 @@
     "scheme": "dispo",
     "orientation": "portrait",
     "userInterfaceStyle": "dark",
+    "icon": "./assets/icon.jpg",
     "splash": {
+      "image": "./assets/splash.png",
       "resizeMode": "contain",
-      "backgroundColor": "#0F2922"
+      "backgroundColor": "#0F2922",
+      "dark": {
+        "image": "./assets/splash.png",
+        "backgroundColor": "#0F2922"
+      }
+    },
+    "androidStatusBar": {
+      "hidden": true
     },
     "ios": {
       "supportsTablet": true,
@@ -18,7 +27,11 @@
       }
     },
     "android": {
-      "package": "com.dispo.app"
+      "package": "com.dispo.app",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#0F2922"
+      }
     },
     "plugins": [
       "expo-router",

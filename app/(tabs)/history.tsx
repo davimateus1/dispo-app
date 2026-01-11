@@ -64,169 +64,187 @@ export default function HistoryScreen() {
     }, [refresh])
   );
 
-  const { filteredEntries, stats, streak, bestPeriod, trend, chartData } =
-    useMemo(() => {
-      const now = new Date();
-      const sevenDaysAgo = new Date(
-        now.getTime() - 7 * 24 * 60 * 60 * 1000
-      ).getTime();
-      const thirtyDaysAgo = new Date(
-        now.getTime() - 30 * 24 * 60 * 60 * 1000
-      ).getTime();
+  const {
+    filteredEntries,
+    stats,
+    streak,
+    missingToday,
+    needsAttention,
+    bestPeriod,
+    trend,
+    chartData,
+  } = useMemo(() => {
+    const now = new Date();
+    const sevenDaysAgo = new Date(
+      now.getTime() - 7 * 24 * 60 * 60 * 1000
+    ).getTime();
+    const thirtyDaysAgo = new Date(
+      now.getTime() - 30 * 24 * 60 * 60 * 1000
+    ).getTime();
 
-      const entriesByDateRange = entries.filter((entry) => {
-        if (dateRange === "all") return true;
-        if (dateRange === "7days") return entry.timestamp >= sevenDaysAgo;
-        if (dateRange === "30days") return entry.timestamp >= thirtyDaysAgo;
-        return true;
+    const entriesByDateRange = entries.filter((entry) => {
+      if (dateRange === "all") return true;
+      if (dateRange === "7days") return entry.timestamp >= sevenDaysAgo;
+      if (dateRange === "30days") return entry.timestamp >= thirtyDaysAgo;
+      return true;
+    });
+
+    let sortedEntries = [...entriesByDateRange];
+    if (sortBy === "highest") {
+      sortedEntries.sort((a, b) => b.score - a.score);
+    } else if (sortBy === "lowest") {
+      sortedEntries.sort((a, b) => a.score - b.score);
+    } else {
+      sortedEntries.sort((a, b) => b.timestamp - a.timestamp);
+    }
+
+    const filtered = sortedEntries.filter((entry) => {
+      const periodMatch =
+        selectedPeriod === "all" || entry.period === selectedPeriod;
+      const energyMatch =
+        selectedEnergyLevel === "all" ||
+        getEnergyLevel(entry.score).key === selectedEnergyLevel;
+      return periodMatch && energyMatch;
+    });
+
+    const stats = (() => {
+      if (entries.length === 0) return { average: 0, highest: 0, lowest: 0 };
+      const scores = entries.map((e) => e.score);
+      const average =
+        Math.round((scores.reduce((a, b) => a + b, 0) / scores.length) * 10) /
+        10;
+      return {
+        average,
+        highest: Math.max(...scores),
+        lowest: Math.min(...scores),
+      };
+    })();
+
+    const streak = calculateStreak(entries);
+
+    const { missingToday, needsAttention } = (() => {
+      const counts: Record<string, number> = {};
+      entries.forEach((e) => {
+        counts[e.date] = (counts[e.date] || 0) + 1;
       });
+      const todayKey = new Date().toISOString().split("T")[0];
+      const todayCount = counts[todayKey] || 0;
+      const missing = Math.max(0, 3 - todayCount);
+      const attention = todayCount < 3 && streak > 0;
+      return { missingToday: missing, needsAttention: attention };
+    })();
 
-      let sortedEntries = [...entriesByDateRange];
-      if (sortBy === "highest") {
-        sortedEntries.sort((a, b) => b.score - a.score);
-      } else if (sortBy === "lowest") {
-        sortedEntries.sort((a, b) => a.score - b.score);
-      } else {
-        sortedEntries.sort((a, b) => b.timestamp - a.timestamp);
+    const bestPeriod = (() => {
+      if (entries.length === 0) return null;
+      const periodStats = {
+        morning: [] as number[],
+        afternoon: [] as number[],
+        night: [] as number[],
+      };
+      entries.forEach((entry) => {
+        periodStats[entry.period].push(entry.score);
+      });
+      const avg = (arr: number[]) =>
+        arr.length
+          ? Math.round((arr.reduce((a, b) => a + b, 0) / arr.length) * 10) / 10
+          : 0;
+      const periodAverages = {
+        morning: avg(periodStats.morning),
+        afternoon: avg(periodStats.afternoon),
+        night: avg(periodStats.night),
+      };
+      let best: Period = "morning";
+      let highestAvg = periodAverages.morning;
+      if (periodAverages.afternoon > highestAvg) {
+        best = "afternoon";
+        highestAvg = periodAverages.afternoon;
       }
+      if (periodAverages.night > highestAvg) {
+        best = "night";
+      }
+      return { period: best, average: highestAvg };
+    })();
 
-      const filtered = sortedEntries.filter((entry) => {
-        const periodMatch =
-          selectedPeriod === "all" || entry.period === selectedPeriod;
-        const energyMatch =
-          selectedEnergyLevel === "all" ||
-          getEnergyLevel(entry.score).key === selectedEnergyLevel;
-        return periodMatch && energyMatch;
-      });
+    const trend = (() => {
+      const twoWeeksAgo = now.getTime() - 14 * 24 * 60 * 60 * 1000;
+      const oneWeekAgo = now.getTime() - 7 * 24 * 60 * 60 * 1000;
 
-      const stats = (() => {
-        if (entries.length === 0) return { average: 0, highest: 0, lowest: 0 };
-        const scores = entries.map((e) => e.score);
-        const average =
-          Math.round((scores.reduce((a, b) => a + b, 0) / scores.length) * 10) /
-          10;
-        return {
-          average,
-          highest: Math.max(...scores),
-          lowest: Math.min(...scores),
-        };
-      })();
+      const lastWeek = entries.filter(
+        (e) => e.timestamp > oneWeekAgo && e.timestamp <= now.getTime()
+      );
+      const previousWeek = entries.filter(
+        (e) => e.timestamp > twoWeeksAgo && e.timestamp <= oneWeekAgo
+      );
 
-      const streak = calculateStreak(entries);
+      if (lastWeek.length === 0 || previousWeek.length === 0) return null;
 
-      const bestPeriod = (() => {
-        if (entries.length === 0) return null;
-        const periodStats = {
-          morning: [] as number[],
-          afternoon: [] as number[],
-          night: [] as number[],
-        };
-        entries.forEach((entry) => {
-          periodStats[entry.period].push(entry.score);
-        });
-        const avg = (arr: number[]) =>
-          arr.length
-            ? Math.round((arr.reduce((a, b) => a + b, 0) / arr.length) * 10) /
-              10
-            : 0;
-        const periodAverages = {
-          morning: avg(periodStats.morning),
-          afternoon: avg(periodStats.afternoon),
-          night: avg(periodStats.night),
-        };
-        let best: Period = "morning";
-        let highestAvg = periodAverages.morning;
-        if (periodAverages.afternoon > highestAvg) {
-          best = "afternoon";
-          highestAvg = periodAverages.afternoon;
-        }
-        if (periodAverages.night > highestAvg) {
-          best = "night";
-        }
-        return { period: best, average: highestAvg };
-      })();
-
-      const trend = (() => {
-        const twoWeeksAgo = now.getTime() - 14 * 24 * 60 * 60 * 1000;
-        const oneWeekAgo = now.getTime() - 7 * 24 * 60 * 60 * 1000;
-
-        const lastWeek = entries.filter(
-          (e) => e.timestamp > oneWeekAgo && e.timestamp <= now.getTime()
-        );
-        const previousWeek = entries.filter(
-          (e) => e.timestamp > twoWeeksAgo && e.timestamp <= oneWeekAgo
-        );
-
-        if (lastWeek.length === 0 || previousWeek.length === 0) return null;
-
-        const avg = (arr: number[]) =>
-          arr.reduce((a, b) => a + b, 0) / arr.length;
-        const lastWeekAvg = avg(lastWeek.map((e) => e.score));
-        const previousWeekAvg = avg(previousWeek.map((e) => e.score));
-        const difference =
-          Math.round((lastWeekAvg - previousWeekAvg) * 10) / 10;
-
-        return {
-          direction: difference > 0 ? "up" : difference < 0 ? "down" : "stable",
-          difference: Math.abs(difference),
-        } as const;
-      })();
-
-      const chartData = (() => {
-        const days = 7;
-        const data: Array<{ day: string; value: number; fullDate: Date }> = [];
-        const today = new Date();
-
-        for (let i = days - 1; i >= 0; i--) {
-          const date = new Date(today);
-          date.setDate(date.getDate() - i);
-          date.setHours(0, 0, 0, 0);
-          const nextDate = new Date(date);
-          nextDate.setDate(nextDate.getDate() + 1);
-
-          const dayEntries = entries.filter(
-            (e) =>
-              e.timestamp >= date.getTime() && e.timestamp < nextDate.getTime()
-          );
-
-          const avg =
-            dayEntries.length > 0
-              ? Math.round(
-                  (dayEntries.reduce((a, b) => a + b.score, 0) /
-                    dayEntries.length) *
-                    10
-                ) / 10
-              : 0;
-
-          data.push({
-            day: date.toLocaleDateString("pt-BR", {
-              weekday: "short",
-              day: "numeric",
-            }),
-            value: avg,
-            fullDate: date,
-          });
-        }
-
-        return data;
-      })();
+      const avg = (arr: number[]) =>
+        arr.reduce((a, b) => a + b, 0) / arr.length;
+      const lastWeekAvg = avg(lastWeek.map((e) => e.score));
+      const previousWeekAvg = avg(previousWeek.map((e) => e.score));
+      const difference = Math.round((lastWeekAvg - previousWeekAvg) * 10) / 10;
 
       return {
-        filteredEntries: filtered,
-        stats,
-        streak,
-        bestPeriod,
-        trend,
-        chartData,
-      };
-    }, [
-      entries,
-      dateRange,
-      sortBy,
-      selectedPeriod,
-      selectedEnergyLevel,
-      getEnergyLevel,
-    ]);
+        direction: difference > 0 ? "up" : difference < 0 ? "down" : "stable",
+        difference: Math.abs(difference),
+      } as const;
+    })();
+
+    const chartData = (() => {
+      const days = 7;
+      const data: Array<{ day: string; value: number; fullDate: Date }> = [];
+      const today = new Date();
+
+      for (let i = days - 1; i >= 0; i--) {
+        const date = new Date(today);
+        date.setDate(date.getDate() - i);
+        date.setHours(0, 0, 0, 0);
+        const nextDate = new Date(date);
+        nextDate.setDate(nextDate.getDate() + 1);
+
+        const dayEntries = entries.filter(
+          (e) =>
+            e.timestamp >= date.getTime() && e.timestamp < nextDate.getTime()
+        );
+
+        const avg =
+          dayEntries.length > 0
+            ? Math.round(
+                (dayEntries.reduce((a, b) => a + b.score, 0) / 3) * 10
+              ) / 10
+            : 0;
+
+        data.push({
+          day: date.toLocaleDateString("pt-BR", {
+            weekday: "short",
+            day: "numeric",
+          }),
+          value: avg,
+          fullDate: date,
+        });
+      }
+
+      return data;
+    })();
+
+    return {
+      filteredEntries: filtered,
+      stats,
+      streak,
+      missingToday,
+      needsAttention,
+      bestPeriod,
+      trend,
+      chartData,
+    };
+  }, [
+    entries,
+    dateRange,
+    sortBy,
+    selectedPeriod,
+    selectedEnergyLevel,
+    getEnergyLevel,
+  ]);
 
   const renderEntry = ({ item }: { item: EnergyEntry }) => (
     <EntryCard
@@ -302,12 +320,14 @@ export default function HistoryScreen() {
           showsVerticalScrollIndicator={false}
           ListHeaderComponent={
             <>
-              {/* Estatísticas Principais */}
               <StatsSummary stats={stats} />
 
-              {/* Streak e Insights */}
               <View style={{ marginBottom: 24 }}>
-                <StreakHighlight streak={streak} />
+                <StreakHighlight
+                  streak={streak}
+                  missingToday={missingToday}
+                  needsAttention={needsAttention}
+                />
               </View>
 
               {bestPeriod && bestPeriod.average > 0 && (
@@ -326,10 +346,8 @@ export default function HistoryScreen() {
                 </View>
               )}
 
-              {/* Gráfico de Tendência */}
               <TrendChart data={chartData} />
 
-              {/* Filtro de Intervalo de Data */}
               <FilterChips
                 title="Período"
                 options={[
@@ -341,7 +359,6 @@ export default function HistoryScreen() {
                 onChange={setDateRange}
               />
 
-              {/* Ordenação */}
               <FilterChips
                 title="Ordenar por"
                 options={[
@@ -353,7 +370,6 @@ export default function HistoryScreen() {
                 onChange={setSortBy}
               />
 
-              {/* Filtros de Período do Dia */}
               <FilterChips
                 title="Período do Dia"
                 options={[
@@ -366,7 +382,6 @@ export default function HistoryScreen() {
                 onChange={setSelectedPeriod}
               />
 
-              {/* Filtros de Nível de Disposição */}
               <FilterChips
                 title="Nível de Disposição"
                 options={[

@@ -19,7 +19,7 @@ export function HomeHero({ todayAverage }: HomeHeroProps) {
       </Text>
       {todayAverage !== null && (
         <View style={styles.pill}>
-          <Ionicons name="pulse" size={18} color={colors.primaryDark} />
+          <Ionicons name="pulse" size={18} color={colors.primary} />
           <Text style={styles.pillText}>
             Média de hoje: {todayAverage.toFixed(1)}
           </Text>

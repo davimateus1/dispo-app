@@ -65,7 +65,7 @@ export function HabitsSection({ habits, onToggleHabit }: HabitsSectionProps) {
                 size={22}
                 color={
                   habits?.[habit.key]
-                    ? colors.primaryDark
+                    ? colors.primary
                     : colors.textSecondary
                 }
               />
@@ -102,6 +102,7 @@ const createStyles = (colors: ReturnType<typeof useTheme>["colors"]) =>
       paddingVertical: 12,
       paddingHorizontal: 12,
       borderRadius: 12,
+      marginVertical: 2,
     },
     habitItemActive: {
       backgroundColor: colors.surface,

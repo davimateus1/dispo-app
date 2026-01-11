@@ -67,7 +67,7 @@ export function RemindersSection({
                   name={item.completed ? "checkbox" : "square-outline"}
                   size={22}
                   color={
-                    item.completed ? colors.primaryDark : colors.textSecondary
+                    item.completed ? colors.primary : colors.textSecondary
                   }
                 />
               </TouchableOpacity>

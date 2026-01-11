@@ -43,6 +43,26 @@ export default function CheckInScreen() {
     return "night";
   };
 
+  const getNextPeriodTime = (period: Period): string => {
+    if (period === "afternoon") return "12:00";
+    if (period === "night") return "18:00";
+    return "06:00";
+  };
+
+  const isPeriodAvailable = (period: Period): boolean => {
+    const currentPeriod = getCurrentPeriod();
+    
+    if (currentPeriod === "morning") {
+      return period === "morning";
+    }
+    
+    if (currentPeriod === "afternoon") {
+      return period === "morning" || period === "afternoon";
+    }
+    
+    return true;
+  };
+
   const getPeriodLabel = (period: Period) => {
     const labels = { morning: "Manhã", afternoon: "Tarde", night: "Noite" };
     return labels[period];
@@ -136,16 +156,18 @@ export default function CheckInScreen() {
         >
           {(["morning", "afternoon", "night"] as const).map((period) => {
             const isRegistered = isPeriodRegistered(period);
+            const isAvailable = isPeriodAvailable(period);
+            const isLocked = !isAvailable && !isRegistered;
             const isSelected = selectedPeriod === period;
             return (
               <Pressable
                 key={period}
-                onPress={() => !isRegistered && setSelectedPeriod(period)}
-                disabled={isRegistered || allPeriodsCompleted}
+                onPress={() => !isRegistered && !isLocked && setSelectedPeriod(period)}
+                disabled={isRegistered || isLocked || allPeriodsCompleted}
                 style={[
                   styles.periodButton,
                   isSelected && styles.periodButtonActive,
-                  isRegistered && styles.periodButtonDisabled,
+                  (isRegistered || isLocked) && styles.periodButtonDisabled,
                   allPeriodsCompleted && styles.periodButtonDisabled,
                 ]}
               >
@@ -155,7 +177,7 @@ export default function CheckInScreen() {
                   color={
                     isSelected
                       ? "white"
-                      : isRegistered
+                      : isRegistered || isLocked
                       ? colors.textSecondary
                       : colors.primary
                   }
@@ -165,7 +187,7 @@ export default function CheckInScreen() {
                   style={[
                     styles.periodLabel,
                     isSelected && styles.periodLabelActive,
-                    isRegistered && styles.periodLabelDisabled,
+                    (isRegistered || isLocked) && styles.periodLabelDisabled,
                   ]}
                 >
                   {getPeriodLabel(period)}
@@ -177,6 +199,19 @@ export default function CheckInScreen() {
                     color={colors.success || "#10b981"}
                     style={styles.periodCheck}
                   />
+                )}
+                {isLocked && (
+                  <>
+                    <Ionicons
+                      name="lock-closed"
+                      size={18}
+                      color={colors.textSecondary}
+                      style={styles.lockIcon}
+                    />
+                    <Text style={styles.lockedText}>
+                      Disponível às {getNextPeriodTime(period)}
+                    </Text>
+                  </>
                 )}
               </Pressable>
             );
@@ -329,6 +364,18 @@ const createStyles = (colors: ReturnType<typeof useTheme>["colors"]) =>
       position: "absolute",
       top: 8,
       right: 8,
+    },
+    lockIcon: {
+      position: "absolute",
+      top: 8,
+      right: 8,
+    },
+    lockedText: {
+      fontSize: 10,
+      color: colors.textSecondary,
+      fontWeight: "500",
+      marginTop: 6,
+      textAlign: "center",
     },
     commentSection: {
       marginTop: 24,

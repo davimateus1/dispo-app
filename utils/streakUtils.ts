@@ -4,6 +4,7 @@ import { getLocalDateKey } from "./dateUtils";
 /**
  * Calcula o streak de dias consecutivos com registros
  * Um dia conta como completo quando há 3 ou mais registros de disposição
+ * Preserva a ofensiva mesmo que hoje não esteja completo (desde que ontem esteja)
  */
 export function calculateStreak(entries: EnergyEntry[]): number {
   if (entries.length === 0) return 0;
@@ -14,8 +15,12 @@ export function calculateStreak(entries: EnergyEntry[]): number {
   });
 
   const today = new Date();
-  let streak = 0;
-  for (let i = 0; i < 365; i++) {
+  const todayKey = getLocalDateKey(today);
+  const todayCount = counts[todayKey] || 0;
+  const todayCompleted = todayCount >= 3;
+
+  let streak = todayCompleted ? 1 : 0;
+  for (let i = 1; i < 365; i++) {
     const d = new Date(today);
     d.setDate(today.getDate() - i);
     const key = getLocalDateKey(d);
@@ -43,9 +48,9 @@ export function getStreakIcon(streak: number): string {
  * Muda conforme alcança metas (10, 25, 50, 100+)
  */
 export function getStreakColor(streak: number, colors: any): string {
-  if (streak >= 100) return colors.error; 
-  if (streak >= 50) return colors.warning; 
-  if (streak >= 25) return colors.success; 
+  if (streak >= 100) return colors.error;
+  if (streak >= 50) return colors.warning;
+  if (streak >= 25) return colors.success;
   if (streak >= 10) return colors.success;
   return colors.primary;
 }

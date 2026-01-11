@@ -2,7 +2,6 @@ export type ThemeMode = "light" | "dark";
 
 export type ThemeColors = {
   primary: string;
-  primaryDark: string;
   onPrimary: string;
   background: string;
   cardBackground: string;
@@ -23,7 +22,6 @@ export type ThemeColors = {
 
 export const lightColors: ThemeColors = {
   primary: "#0F4C5C",
-  primaryDark: "#0B3A45",
   onPrimary: "#FFFFFF",
 
   background: "#F6F8F7",
@@ -48,7 +46,6 @@ export const lightColors: ThemeColors = {
 
 export const darkColors: ThemeColors = {
   primary: "#2F7C8C",
-  primaryDark: "#0F4C5C",
   onPrimary: "#E6F2F3",
 
   background: "#0E1F23",

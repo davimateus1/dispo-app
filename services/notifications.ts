@@ -4,6 +4,7 @@ import type { UserSettings } from "@/types";
 import Constants from "expo-constants";
 
 const NOTIFICATION_STORAGE_KEY = "dispo_notification_ids";
+const STREAK_ALERT_STORAGE_KEY = "dispo_streak_alert_ids";
 
 const isExpoGo = Constants.executionEnvironment === ("expo" as any);
 
@@ -118,6 +119,68 @@ export const NotificationService = {
       await Notifications.cancelAllScheduledNotificationsAsync();
     } catch (error) {
       console.warn("Erro ao limpar notificações:", error);
+    }
+  },
+
+  async clearStreakAlerts(): Promise<void> {
+    try {
+      const savedIds = await StorageService.getValue(STREAK_ALERT_STORAGE_KEY);
+      if (savedIds) {
+        const ids = JSON.parse(savedIds) as string[];
+        for (const id of ids) {
+          await Notifications.cancelScheduledNotificationAsync(id);
+        }
+      }
+      await StorageService.saveValue(STREAK_ALERT_STORAGE_KEY, "[]");
+    } catch (error) {
+      console.warn("Erro ao limpar alertas de ofensiva:", error);
+    }
+  },
+
+  async scheduleStreakAlerts(streak: number, missingToday: number) {
+    if (isExpoGo) return;
+
+    try {
+      await this.clearStreakAlerts();
+
+      if (streak <= 0 || missingToday <= 0) return;
+
+      const now = new Date();
+      const alertHours = [21, 22, 23];
+      const ids: string[] = [];
+
+      for (const hour of alertHours) {
+        const triggerDate = new Date();
+        triggerDate.setHours(hour, 0, 0, 0);
+        if (triggerDate <= now) continue;
+
+        const id = await Notifications.scheduleNotificationAsync({
+          content: {
+            title: "Ofensiva em risco",
+            body: `Faltam ${missingToday} registro${
+              missingToday === 1 ? "" : "s"
+            } hoje para manter sua ofensiva de ${streak} dia${
+              streak === 1 ? "" : "s"
+            }.`,
+            sound: "default",
+            badge: 1,
+          },
+          trigger: {
+            type: Notifications.SchedulableTriggerInputTypes.DATE,
+            date: triggerDate,
+          },
+        });
+        ids.push(id);
+      }
+
+      if (ids.length) {
+        await StorageService.saveValue(
+          STREAK_ALERT_STORAGE_KEY,
+          JSON.stringify(ids)
+        );
+      }
+    } catch (error) {
+      console.warn("Erro ao agendar alertas de ofensiva:", error);
     }
   },
 

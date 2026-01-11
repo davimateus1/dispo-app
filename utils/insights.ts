@@ -316,7 +316,7 @@ export const InsightsGenerator = {
       .filter(([_, scores]) => scores.length > 0)
       .map(([date, scores]) => ({
         date,
-        average: scores.reduce((a, b) => a + b, 0) / scores.length,
+        average: scores.reduce((a, b) => a + b, 0) / 3,
       }));
   },
 

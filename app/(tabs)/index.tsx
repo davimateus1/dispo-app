@@ -218,7 +218,7 @@ export default function HomeScreen() {
     const dayEntries = entries.filter((e) => e.date === dateKey);
     if (dayEntries.length === 0) return null;
     const total = dayEntries.reduce((sum, e) => sum + e.score, 0);
-    return Number((total / dayEntries.length).toFixed(1));
+    return Number((total / 3).toFixed(1));
   });
 
   const hasWeeklyPoints = weeklySeries.some((value) => value !== null);
@@ -250,8 +250,20 @@ export default function HomeScreen() {
     const key = monthKey(d);
     const monthEntries = entries.filter((e) => e.date.startsWith(key));
     if (monthEntries.length === 0) return null;
-    const total = monthEntries.reduce((sum, e) => sum + e.score, 0);
-    return Number((total / monthEntries.length).toFixed(1));
+
+    const dayMap: Record<string, number[]> = {};
+    monthEntries.forEach((entry) => {
+      if (!dayMap[entry.date]) dayMap[entry.date] = [];
+      dayMap[entry.date].push(entry.score);
+    });
+
+    const dailyAverages = Object.values(dayMap).map(
+      (scores) => scores.reduce((a, b) => a + b, 0) / 3
+    );
+
+    const monthAvg =
+      dailyAverages.reduce((a, b) => a + b, 0) / dailyAverages.length;
+    return Number(monthAvg.toFixed(1));
   });
 
   const hasMonthlyPoints = monthlySeries.some((v) => v !== null);

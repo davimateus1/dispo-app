@@ -15,8 +15,9 @@ export function EnergyGoal({ entries, settings, onPress }: EnergyGoalProps) {
   const { colors } = useTheme();
   const styles = useMemo(() => createStyles(colors), [colors]);
 
-  const { todayAverage, metaAverage } = useMemo(() => {
-    if (entries.length === 0) return { todayAverage: 0, metaAverage: 0 };
+  const { todayAverage, hasEntriesToday } = useMemo(() => {
+    if (entries.length === 0)
+      return { todayAverage: 0, hasEntriesToday: false };
 
     const today = getTodayKey();
     const todayEntries = entries.filter((e) => e.date === today);
@@ -26,31 +27,11 @@ export function EnergyGoal({ entries, settings, onPress }: EnergyGoalProps) {
         ? todayEntries.reduce((sum, e) => sum + e.score, 0) / 3
         : 0;
 
-    const dayMap: Record<string, number[]> = {};
-    entries.forEach((entry) => {
-      if (!dayMap[entry.date]) {
-        dayMap[entry.date] = [];
-      }
-      dayMap[entry.date].push(entry.score);
-    });
-
-    const completeDays = Object.values(dayMap).filter(
-      (scores) => scores.length === 3
-    );
-    const metaAvg =
-      completeDays.length > 0
-        ? completeDays.reduce(
-            (sum, scores) => sum + scores.reduce((a, b) => a + b, 0),
-            0
-          ) /
-          (completeDays.length * 3)
-        : todayAvg;
-
-    return { todayAverage: todayAvg, metaAverage: metaAvg };
+    return { todayAverage: todayAvg, hasEntriesToday: todayEntries.length > 0 };
   }, [entries]);
 
-  const progress = Math.min((metaAverage / settings.energyGoal) * 100, 100);
-  const achieved = metaAverage >= settings.energyGoal;
+  const progress = Math.min((todayAverage / settings.energyGoal) * 100, 100);
+  const achieved = hasEntriesToday && todayAverage >= settings.energyGoal;
 
   return (
     <Pressable onPress={onPress} style={styles.card}>
