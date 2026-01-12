@@ -5,7 +5,9 @@ import {
   TouchableOpacity,
   Alert,
   ScrollView,
+  Pressable,
 } from "react-native";
+import { SvgXml } from "react-native-svg";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
@@ -16,6 +18,8 @@ import { useTheme } from "@/theme/ThemeProvider";
 import { useAuth } from "@/hooks/AuthContext";
 import { Skeleton, SkeletonSection } from "@/components/Skeleton";
 import { AuthService } from "@/services/auth";
+import { AvatarSelector } from "@/components/AvatarSelector";
+import { AVATARS } from "@/utils/avatars";
 
 export default function ProfileScreen() {
   const router = useRouter();
@@ -23,7 +27,14 @@ export default function ProfileScreen() {
   const { user, signOut } = useAuth();
   const [userName, setUserName] = useState("");
   const [isInitialLoad, setIsInitialLoad] = useState(true);
+  const [selectedAvatarId, setSelectedAvatarId] = useState("avatar_1");
+  const [showAvatarSelector, setShowAvatarSelector] = useState(false);
   const styles = useMemo(() => createStyles(colors), [colors]);
+
+  const selectedAvatar = useMemo(
+    () => AVATARS.find((a) => a.id === selectedAvatarId) || AVATARS[0],
+    [selectedAvatarId]
+  );
 
   useEffect(() => {
     loadUserData();
@@ -44,6 +55,33 @@ export default function ProfileScreen() {
       if (userData) {
         setUserName(userData.name);
       }
+    }
+
+    try {
+      const currentUser = AuthService.getCurrentUser();
+      if (currentUser) {
+        const avatarId = await FirestoreService.getUserAvatarId(
+          currentUser.uid
+        );
+        if (avatarId) {
+          setSelectedAvatarId(avatarId);
+        }
+      }
+    } catch (error) {
+      console.log("Erro ao carregar avatar:", error);
+    }
+  };
+
+  const handleAvatarSelect = async (avatarId: string) => {
+    setSelectedAvatarId(avatarId);
+
+    try {
+      const currentUser = AuthService.getCurrentUser();
+      if (currentUser) {
+        await FirestoreService.saveUserAvatarId(currentUser.uid, avatarId);
+      }
+    } catch (error) {
+      console.warn("Erro ao salvar avatar:", error);
     }
   };
 
@@ -157,10 +195,16 @@ export default function ProfileScreen() {
         ) : (
           <>
             <View style={styles.header}>
-              <View style={styles.avatar}>
-                <Text style={styles.avatarText}>
-                  {userName.charAt(0).toUpperCase()}
-                </Text>
+              <View style={styles.avatarWrapper}>
+                <View style={styles.avatar}>
+                  <SvgXml xml={selectedAvatar.svg} width="100%" height="100%" />
+                </View>
+                <Pressable
+                  style={styles.changeAvatarButton}
+                  onPress={() => setShowAvatarSelector(true)}
+                >
+                  <Ionicons name="add" size={20} color="white" />
+                </Pressable>
               </View>
               <Text style={styles.name}>{userName}</Text>
             </View>
@@ -340,6 +384,13 @@ export default function ProfileScreen() {
           </>
         )}
       </ScrollView>
+
+      <AvatarSelector
+        visible={showAvatarSelector}
+        selectedAvatarId={selectedAvatarId}
+        onSelectAvatar={handleAvatarSelect}
+        onClose={() => setShowAvatarSelector(false)}
+      />
     </View>
   );
 }
@@ -360,14 +411,33 @@ const createStyles = (colors: ReturnType<typeof useTheme>["colors"]) =>
       alignItems: "center",
       paddingVertical: 32,
     },
+    avatarWrapper: {
+      position: "relative",
+      width: 80,
+      height: 80,
+      marginBottom: 16,
+    },
     avatar: {
       width: 80,
       height: 80,
       borderRadius: 40,
+      backgroundColor: colors.cardBackground,
+      borderWidth: 2,
+      borderColor: colors.border,
+      overflow: "hidden",
+    },
+    changeAvatarButton: {
+      position: "absolute",
+      bottom: 0,
+      right: 0,
+      width: 32,
+      height: 32,
+      borderRadius: 16,
       backgroundColor: colors.primary,
       alignItems: "center",
       justifyContent: "center",
-      marginBottom: 16,
+      borderWidth: 2,
+      borderColor: colors.background,
     },
     avatarText: {
       fontSize: 32,

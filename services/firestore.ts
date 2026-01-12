@@ -556,4 +556,38 @@ export const FirestoreService = {
       throw error;
     }
   },
+
+  /**
+   * Salva o ID do avatar do usuário
+   */
+  async saveUserAvatarId(userId: string, avatarId: string): Promise<void> {
+    try {
+      const docRef = doc(firestore, "users", userId, "data", "avatar");
+      await setDoc(docRef, {
+        avatarId,
+        updatedAt: serverTimestamp(),
+      });
+    } catch (error) {
+      console.error("Erro ao salvar avatar ID:", error);
+      throw error;
+    }
+  },
+
+  /**
+   * Obtém o ID do avatar do usuário
+   */
+  async getUserAvatarId(userId: string): Promise<string | null> {
+    try {
+      const docRef = doc(firestore, "users", userId, "data", "avatar");
+      const docSnap = await getDoc(docRef);
+
+      if (docSnap.exists()) {
+        return docSnap.data().avatarId as string;
+      }
+      return null;
+    } catch (error) {
+      console.error("Erro ao obter avatar ID:", error);
+      return null;
+    }
+  },
 };
