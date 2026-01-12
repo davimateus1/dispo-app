@@ -14,6 +14,7 @@ import { useRouter } from "expo-router";
 import { StorageService } from "@/services/storage";
 import { NotificationService } from "@/services/notifications";
 import type { UserSettings } from "@/types";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 const TIME_REGEX = /^([0-1][0-9]|2[0-3]):[0-5][0-9]$/;
 
@@ -39,6 +40,7 @@ export default function NotificationsSettingsScreen() {
   const { colors } = useTheme();
   const router = useRouter();
   const styles = useMemo(() => createStyles(colors), [colors]);
+  const insets = useSafeAreaInsets();
   const [settings, setSettings] = useState<UserSettings | null>(null);
   const [errors, setErrors] = useState<{
     morning?: string;
@@ -192,8 +194,11 @@ export default function NotificationsSettingsScreen() {
   if (!settings) return null;
 
   return (
-    <View style={styles.container}>
-      <ScrollView style={styles.content}>
+    <View style={[styles.container, { paddingBottom: insets.bottom }]}>
+      <ScrollView
+        style={styles.content}
+        contentContainerStyle={{ paddingBottom: insets.bottom + 16 }}
+      >
         <View style={styles.section}>
           <View style={styles.sectionHeader}>
             <Text style={styles.sectionTitle}>Notificações Push</Text>

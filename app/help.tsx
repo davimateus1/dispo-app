@@ -2,10 +2,12 @@ import { View, Text, StyleSheet, ScrollView } from "react-native";
 import { useMemo } from "react";
 import { useTheme } from "@/theme/ThemeProvider";
 import { Ionicons } from "@expo/vector-icons";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 export default function HelpScreen() {
   const { colors } = useTheme();
   const styles = useMemo(() => createStyles(colors), [colors]);
+  const insets = useSafeAreaInsets();
 
   const faqs = [
     {
@@ -41,8 +43,11 @@ export default function HelpScreen() {
   ];
 
   return (
-    <View style={styles.container}>
-      <ScrollView style={styles.content}>
+    <View style={[styles.container, { paddingBottom: insets.bottom }]}>
+      <ScrollView
+        style={styles.content}
+        contentContainerStyle={{ paddingBottom: insets.bottom + 16 }}
+      >
         <Text style={styles.introText}>
           Encontre respostas para as perguntas mais frequentes sobre o Dispo.
         </Text>

@@ -5,13 +5,16 @@ import { NotificationService } from "@/services/notifications";
 import { ThemeProvider, useTheme } from "@/theme/ThemeProvider";
 import { EnergyDataProvider } from "@/hooks/EnergyDataProvider";
 import { AuthProvider } from "@/hooks/AuthContext";
+import { SafeAreaProvider } from "react-native-safe-area-context";
 
 export default function RootLayout() {
   return (
     <ThemeProvider>
       <AuthProvider>
         <EnergyDataProvider>
-          <RootLayoutContent />
+          <SafeAreaProvider>
+            <RootLayoutContent />
+          </SafeAreaProvider>
         </EnergyDataProvider>
       </AuthProvider>
     </ThemeProvider>

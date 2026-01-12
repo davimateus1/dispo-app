@@ -3,11 +3,13 @@ import { useMemo } from "react";
 import { Ionicons } from "@expo/vector-icons";
 import { useTheme } from "@/theme/ThemeProvider";
 import { useRouter } from "expo-router";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 export default function AboutScreen() {
   const { colors } = useTheme();
   const router = useRouter();
   const styles = useMemo(() => createStyles(colors), [colors]);
+  const insets = useSafeAreaInsets();
 
   (AboutScreen as any).options = {
     headerLeft: () => (
@@ -18,8 +20,11 @@ export default function AboutScreen() {
   };
 
   return (
-    <View style={styles.container}>
-      <ScrollView style={styles.content}>
+    <View style={[styles.container, { paddingBottom: insets.bottom }]}>
+      <ScrollView
+        style={styles.content}
+        contentContainerStyle={{ paddingBottom: insets.bottom + 16 }}
+      >
         <View style={styles.logoSection}>
           <Ionicons name="flash" size={64} color={colors.primary} />
           <Text style={styles.appName}>Dispo</Text>

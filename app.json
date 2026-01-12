@@ -33,6 +33,10 @@
         "backgroundColor": "#0F2922"
       }
     },
+    "androidNavigationBar": {
+      "backgroundColor": "#0F2922",
+      "barStyle": "light"
+    },
     "plugins": [
       "expo-router",
       [

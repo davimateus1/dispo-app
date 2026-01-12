@@ -6,6 +6,7 @@ import { SkeletonCard } from "@/components/Skeleton";
 import type { EnergyEntry, Period } from "@/types";
 import { useTheme } from "@/theme/ThemeProvider";
 import { calculateStreak } from "@/utils/streakUtils";
+import { getLocalDateKey } from "@/utils/dateUtils";
 import { StatsSummary } from "@/components/history/StatsSummary";
 import { StreakHighlight } from "@/components/history/StreakHighlight";
 import { BestPeriodCard } from "@/components/history/BestPeriodCard";
@@ -127,7 +128,7 @@ export default function HistoryScreen() {
       entries.forEach((e) => {
         counts[e.date] = (counts[e.date] || 0) + 1;
       });
-      const todayKey = new Date().toISOString().split("T")[0];
+      const todayKey = getLocalDateKey(new Date());
       const todayCount = counts[todayKey] || 0;
       const missing = Math.max(0, 3 - todayCount);
       const attention = todayCount < 3 && streak > 0;

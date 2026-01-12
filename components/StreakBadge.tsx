@@ -115,7 +115,11 @@ export function StreakBadge({
   });
 
   useEffect(() => {
-    NotificationService.scheduleStreakAlerts(streak, missingToday);
+    if (missingToday <= 0) {
+      NotificationService.clearStreakAlerts();
+    } else {
+      NotificationService.scheduleStreakAlerts(streak, missingToday);
+    }
   }, [streak, missingToday]);
 
   const pulseAnim = useRef(new Animated.Value(1)).current;
