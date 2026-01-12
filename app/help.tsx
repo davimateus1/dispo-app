@@ -43,7 +43,7 @@ export default function HelpScreen() {
     {
       question: "Como funcionam as dicas por IA?",
       answer:
-        "Quando configurado com API da OpenAI, o app gera sugestões personalizadas usando ChatGPT baseadas no seu histórico completo. Sem API configurada, você recebe dicas inteligentes geradas localmente baseadas em padrões dos seus dados.",
+        "Quando configurado com uma API de IA (ex.: Gemini), o app gera sugestões personalizadas baseadas no seu histórico completo. Sem API configurada, você recebe dicas inteligentes geradas localmente a partir dos padrões dos seus dados.",
     },
     {
       question: "Meus dados são sincronizados?",

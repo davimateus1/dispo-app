@@ -88,7 +88,7 @@ export default function AboutScreen() {
 
           <Text style={styles.featureItem}>
             🤖 <Text style={{ fontWeight: "600" }}>Dicas com IA:</Text>{" "}
-            Sugestões geradas por ChatGPT baseadas no seu histórico
+            Sugestões geradas automaticamente por IA baseadas no seu histórico
           </Text>
 
           <Text style={styles.featureItem}>
@@ -178,8 +178,7 @@ export default function AboutScreen() {
           </Text>
           <Text style={styles.text}>
             <Text style={{ fontWeight: "600" }}>IA:</Text> Requisições para
-            gerar dicas personalizadas com ChatGPT são feitas apenas quando você
-            solicita.
+            gerar dicas personalizadas são feitas apenas quando você solicita.
           </Text>
           <Text style={styles.text}>
             Todos os dados são criptografados em trânsito. Você controla seu
