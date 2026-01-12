@@ -10,7 +10,7 @@ let lastFailedAt = 0;
 const RETRY_DELAY = 1000 * 60 * 5;
 
 const getApiKey = () =>
-  Constants.expoConfig?.extra?.openAIKey ?? process.env.EXPO_PUBLIC_OPENAI_KEY;
+  Constants.expoConfig?.extra?.geminiKey ?? process.env.EXPO_PUBLIC_GEMINI_KEY;
 
 const sanitizeTips = (content: string) => {
   return content
@@ -50,56 +50,97 @@ export const AiService = {
     }
 
     try {
-      const response = await fetch(
-        "https://api.openai.com/v1/chat/completions",
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${apiKey}`,
-          },
-          body: JSON.stringify({
-            model: "gpt-4o-mini",
-            temperature: 0.7,
-            max_tokens: 220,
-            messages: [
-              {
-                role: "system",
-                content:
-                  "Voce e um coach de bem-estar brasileiro. Gere dicas curtas, praticas e acionaveis, no maximo 3 itens, sem repetir ideias. Use portugues claro e direto.",
-              },
-              {
-                role: "user",
-                content: `${buildUserMessage(
-                  entries
-                )}\nGere ate 3 dicas personalizadas considerando horarios, variacoes e notas.`,
-              },
-            ],
-          }),
+      const modelsToTry = [
+        "gemini-2.5-flash",
+        "gemini-2.0-flash",
+        "gemini-flash-latest",
+      ];
+
+      const prompt = `Você é um coach de bem-estar brasileiro. 
+
+${buildUserMessage(entries)}
+
+Baseado no histórico acima, gere até 3 dicas personalizadas, curtas e acionáveis para melhorar os níveis de energia. 
+Considere horários, variações e notas do usuário.
+Use português claro e direto.
+Formate como lista simples, uma dica por linha, sem numeração ou marcadores.`;
+
+      let lastError: any = null;
+
+      try {
+        const { GoogleGenerativeAI } = await import("@google/generative-ai");
+        const genAI = new GoogleGenerativeAI(apiKey);
+
+        for (const modelName of modelsToTry) {
+          try {
+            const model = genAI.getGenerativeModel({ model: modelName });
+            const result = await model.generateContent(prompt);
+            const content = result?.response?.text?.() || "";
+            const tips = sanitizeTips(content).slice(0, 3);
+
+            if (tips.length > 0) {
+              cachedTips = tips;
+              cacheTimestamp = now;
+              lastFailedAt = 0;
+              console.log(`✅ Dicas geradas (SDK) com modelo: ${modelName}`);
+              return tips;
+            }
+          } catch (sdkError) {
+            lastError = sdkError;
+            continue;
+          }
         }
+      } catch (importError) {
+        lastError = importError;
+      }
+
+      for (const modelName of modelsToTry) {
+        try {
+          const response = await fetch(
+            `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${apiKey}`,
+            {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+              },
+              body: JSON.stringify({
+                contents: [
+                  {
+                    parts: [{ text: prompt }],
+                  },
+                ],
+              }),
+            }
+          );
+
+          if (response.ok) {
+            const data = await response.json();
+            const content =
+              data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+            const tips = sanitizeTips(content).slice(0, 3);
+
+            if (tips.length > 0) {
+              cachedTips = tips;
+              cacheTimestamp = now;
+              lastFailedAt = 0;
+              console.log(`✅ Dicas geradas (REST) com modelo: ${modelName}`);
+              return tips;
+            }
+          } else {
+            lastError = new Error(`${modelName}: ${response.status}`);
+          }
+        } catch (restError) {
+          lastError = restError;
+          continue;
+        }
+      }
+
+      console.warn(
+        "⚠️ Nenhum modelo Gemini disponível, usando insights locais"
       );
-
-      if (!response.ok) {
-        if (response.status === 429) {
-          lastFailedAt = now;
-        }
-        throw new Error(`IA request failed: ${response.status}`);
-      }
-
-      const data = await response.json();
-      const content = data?.choices?.[0]?.message?.content || "";
-      const tips = sanitizeTips(content).slice(0, 3);
-
-      if (tips.length === 0) {
-        return InsightsGenerator.generateTips(entries);
-      }
-
-      cachedTips = tips;
-      cacheTimestamp = now;
-      lastFailedAt = 0;
-
-      return tips;
+      return InsightsGenerator.generateTips(entries);
     } catch (error) {
+      console.error("❌ Erro ao gerar dicas com Gemini:", error);
       return cachedTips || InsightsGenerator.generateTips(entries);
     }
   },
