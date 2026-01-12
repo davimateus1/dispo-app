@@ -215,6 +215,29 @@ export default function ProfileScreen() {
               <TouchableOpacity
                 style={styles.option}
                 activeOpacity={0.7}
+                onPress={() => router.push("/achievements")}
+              >
+                <Ionicons
+                  name="trophy-outline"
+                  size={24}
+                  color={colors.primary}
+                />
+                <View style={styles.optionText}>
+                  <Text style={styles.optionTitle}>Conquistas</Text>
+                  <Text style={styles.optionSubtitle}>
+                    Veja suas conquistas
+                  </Text>
+                </View>
+                <Ionicons
+                  name="chevron-forward"
+                  size={24}
+                  color={colors.textSecondary}
+                />
+              </TouchableOpacity>
+
+              <TouchableOpacity
+                style={styles.option}
+                activeOpacity={0.7}
                 onPress={() => router.push("/notifications-settings")}
               >
                 <Ionicons

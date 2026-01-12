@@ -5,7 +5,8 @@ import {
   EnergyDataContext,
   type IEnergyDataContext,
 } from "./EnergyDataContext";
-import { getTodayKey } from "@/utils/dateUtils";
+import { getTodayKey, getLocalDateKey } from "@/utils/dateUtils";
+import { AchievementService } from "@/services/achievements";
 
 export function EnergyDataProvider({
   children,
@@ -37,6 +38,34 @@ export function EnergyDataProvider({
     };
     await StorageService.saveEnergyEntry(newEntry);
     await loadEntries();
+
+    const updatedEntries = await StorageService.getEnergyEntries();
+
+    let streak = 0;
+    const today = new Date();
+    const counts: Record<string, number> = {};
+
+    updatedEntries.forEach((e) => {
+      counts[e.date] = (counts[e.date] || 0) + 1;
+    });
+
+    for (let i = 0; i < 365; i++) {
+      const d = new Date(today);
+      d.setDate(today.getDate() - i);
+      const key = getLocalDateKey(d);
+      const c = counts[key] || 0;
+      if (c >= 3) streak++;
+      else break;
+    }
+
+    const achievementIds = AchievementService.checkAchievements(
+      updatedEntries,
+      streak
+    );
+
+    for (const achId of achievementIds) {
+      await AchievementService.unlockAchievement(achId);
+    }
   };
 
   const getTodayAverage = () => {

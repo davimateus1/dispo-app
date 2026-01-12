@@ -15,6 +15,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { firestore } from "@/firebase/config";
 import { AuthService } from "./auth";
 import type {
+  Achievement,
   EnergyEntry,
   HabitChecklist,
   ReminderItem,
@@ -588,6 +589,46 @@ export const FirestoreService = {
     } catch (error) {
       console.error("Erro ao obter avatar ID:", error);
       return null;
+    }
+  },
+
+  /**
+   * Salva as conquistas do usuário
+   */
+  async saveAchievements(achievements: Achievement[]): Promise<void> {
+    try {
+      const userId = this.getUserId();
+      const docRef = doc(firestore, "users", userId, "data", "achievements");
+      await setDoc(docRef, {
+        achievements: achievements,
+        updatedAt: serverTimestamp(),
+      });
+    } catch (error) {
+      console.error("Erro ao salvar conquistas:", error);
+      throw error;
+    }
+  },
+
+  /**
+   * Obtém as conquistas do usuário
+   */
+  async getAchievements(): Promise<Achievement[]> {
+    try {
+      const userId = this.getUserId();
+      const docRef = doc(firestore, "users", userId, "data", "achievements");
+      const docSnap = await getDoc(docRef);
+
+      if (docSnap.exists()) {
+        const data = docSnap.data();
+        if (typeof data.achievements === "string") {
+          return JSON.parse(data.achievements) as Achievement[];
+        }
+        return (data.achievements || []) as Achievement[];
+      }
+      return [];
+    } catch (error) {
+      console.error("Erro ao obter conquistas:", error);
+      return [];
     }
   },
 };

@@ -1,18 +1,16 @@
-import { StorageService } from "./storage";
+import { FirestoreService } from "./firestore";
 import type { EnergyEntry, Achievement } from "@/types";
 import { getLocalDateKey } from "@/utils/dateUtils";
-
-const ACHIEVEMENTS_STORAGE_KEY = "dispo_achievements";
 
 export const AchievementDefinitions: Record<
   string,
   Omit<Achievement, "unlockedAt" | "progress">
 > = {
-  perfect_week: {
-    id: "perfect_week",
-    name: "Semana Perfeita",
-    description: "Registre 3+ vezes por dia durante 7 dias seguidos",
-    icon: "star",
+  first_record: {
+    id: "first_record",
+    name: "Primeiro Passo",
+    description: "Registre sua primeira disposição",
+    icon: "play",
   },
   best_day: {
     id: "best_day",
@@ -20,11 +18,17 @@ export const AchievementDefinitions: Record<
     description: "Tenha uma pontuação de 9+ em um dia",
     icon: "sunny",
   },
-  consistency_30: {
-    id: "consistency_30",
-    name: "Consistência",
-    description: "Registre em todos os 3 períodos por 30 dias",
-    icon: "checkmark-circle",
+  perfect_week: {
+    id: "perfect_week",
+    name: "Semana Perfeita",
+    description: "Registre 3+ vezes por dia durante 7 dias seguidos",
+    icon: "star",
+  },
+  streak_7: {
+    id: "streak_7",
+    name: "Primeira Semana",
+    description: "Mantenha uma ofensiva de 7 dias",
+    icon: "flame",
   },
   streak_30: {
     id: "streak_30",
@@ -38,19 +42,71 @@ export const AchievementDefinitions: Record<
     description: "Mantenha uma ofensiva de 100 dias",
     icon: "flame",
   },
-  first_record: {
-    id: "first_record",
-    name: "Primeiro Passo",
-    description: "Registre sua primeira disposição",
-    icon: "play",
+  streak_365: {
+    id: "streak_365",
+    name: "Ano Completo",
+    description: "Mantenha uma ofensiva de 365 dias",
+    icon: "trophy",
+  },
+  consistency_7: {
+    id: "consistency_7",
+    name: "Dedicação Inicial",
+    description: "Registre em todos os 3 períodos por 7 dias",
+    icon: "checkmark-circle",
+  },
+  consistency_30: {
+    id: "consistency_30",
+    name: "Consistência",
+    description: "Registre em todos os 3 períodos por 30 dias",
+    icon: "checkmark-circle",
+  },
+  high_energy_week: {
+    id: "high_energy_week",
+    name: "Semana Energizada",
+    description: "Mantenha média 8+ por 7 dias seguidos",
+    icon: "thunderstorm",
+  },
+  early_bird: {
+    id: "early_bird",
+    name: "Madrugador",
+    description: "Registre antes das 7h por 7 dias seguidos",
+    icon: "sunrise",
+  },
+  night_owl: {
+    id: "night_owl",
+    name: "Coruja Noturna",
+    description: "Registre depois das 22h por 7 dias seguidos",
+    icon: "moon",
+  },
+  perfect_score: {
+    id: "perfect_score",
+    name: "Pontuação Perfeita",
+    description: "Tenha uma pontuação de 10 em um dia",
+    icon: "star",
+  },
+  habit_master: {
+    id: "habit_master",
+    name: "Mestre dos Hábitos",
+    description: "Complete todos os hábitos por 30 dias seguidos",
+    icon: "trophy",
+  },
+  comeback: {
+    id: "comeback",
+    name: "Retorno Triunfal",
+    description: "Volte a registrar após 7+ dias de ausência",
+    icon: "rocket",
   },
 };
 
 export const AchievementService = {
   async getAchievements(): Promise<Achievement[]> {
-    const stored = await StorageService.getValue(ACHIEVEMENTS_STORAGE_KEY);
-    if (!stored) return [];
-    return JSON.parse(stored);
+    try {
+      const achievements = await FirestoreService.getAchievements();
+      return achievements;
+    } catch (error) {
+      console.error("Erro ao buscar conquistas:", error);
+      return [];
+    }
   },
 
   async unlockAchievement(id: string): Promise<void> {
@@ -63,18 +119,15 @@ export const AchievementService = {
         unlockedAt: Date.now(),
       };
       achievements.push(newAchievement);
-      await StorageService.saveValue(
-        ACHIEVEMENTS_STORAGE_KEY,
-        JSON.stringify(achievements)
-      );
+      await FirestoreService.saveAchievements(achievements);
     }
   },
 
   checkAchievements(entries: EnergyEntry[], streak: number): string[] {
-    const newAchievements: string[] = [];
+    const shouldHave: string[] = [];
 
-    if (entries.length === 1) {
-      newAchievements.push("first_record");
+    if (entries.length >= 1) {
+      shouldHave.push("first_record");
     }
 
     const last7Days = Array.from({ length: 7 }, (_, i) => {
@@ -89,19 +142,40 @@ export const AchievementService = {
     });
 
     if (perfectWeek) {
-      newAchievements.push("perfect_week");
+      shouldHave.push("perfect_week");
     }
 
-    const dailyBests = Array.from(
-      new Map(entries.map((e) => [e.date, e.score])).values()
-    );
+    const dailyScores = new Map<string, number>();
+    entries.forEach((e) => {
+      const current = dailyScores.get(e.date) || 0;
+      dailyScores.set(e.date, Math.max(current, e.score));
+    });
+
+    const dailyBests = Array.from(dailyScores.values());
 
     if (dailyBests.some((score) => score >= 9)) {
-      newAchievements.push("best_day");
+      shouldHave.push("best_day");
     }
 
-    if (streak >= 30) newAchievements.push("streak_30");
-    if (streak >= 100) newAchievements.push("streak_100");
+    if (dailyBests.some((score) => score === 10)) {
+      shouldHave.push("perfect_score");
+    }
+
+    const last7DaysScores = last7Days
+      .map((date) => dailyScores.get(date) || 0)
+      .filter((score) => score > 0);
+
+    if (
+      last7DaysScores.length === 7 &&
+      last7DaysScores.reduce((a, b) => a + b, 0) / 7 >= 8
+    ) {
+      shouldHave.push("high_energy_week");
+    }
+
+    if (streak >= 7) shouldHave.push("streak_7");
+    if (streak >= 30) shouldHave.push("streak_30");
+    if (streak >= 100) shouldHave.push("streak_100");
+    if (streak >= 365) shouldHave.push("streak_365");
 
     const last30Days = Array.from({ length: 30 }, (_, i) => {
       const d = new Date();
@@ -109,7 +183,7 @@ export const AchievementService = {
       return getLocalDateKey(d);
     });
 
-    const consistencyDays = last30Days.filter((date) => {
+    const consistencyDays7 = last7Days.filter((date) => {
       const dayEntries = entries.filter((e) => e.date === date);
       return (
         dayEntries.some((e) => e.period === "morning") &&
@@ -118,10 +192,51 @@ export const AchievementService = {
       );
     });
 
-    if (consistencyDays.length >= 30) {
-      newAchievements.push("consistency_30");
+    if (consistencyDays7.length >= 7) {
+      shouldHave.push("consistency_7");
     }
 
-    return newAchievements;
+    const consistencyDays30 = last30Days.filter((date) => {
+      const dayEntries = entries.filter((e) => e.date === date);
+      return (
+        dayEntries.some((e) => e.period === "morning") &&
+        dayEntries.some((e) => e.period === "afternoon") &&
+        dayEntries.some((e) => e.period === "night")
+      );
+    });
+
+    if (consistencyDays30.length >= 30) {
+      shouldHave.push("consistency_30");
+    }
+
+    const earlyBirdDays = last7Days.filter((date) => {
+      const morningEntries = entries.filter(
+        (e) => e.date === date && e.period === "morning"
+      );
+      return morningEntries.some((e) => {
+        const hour = new Date(e.timestamp).getHours();
+        return hour < 7;
+      });
+    });
+
+    if (earlyBirdDays.length >= 7) {
+      shouldHave.push("early_bird");
+    }
+
+    const nightOwlDays = last7Days.filter((date) => {
+      const nightEntries = entries.filter(
+        (e) => e.date === date && e.period === "night"
+      );
+      return nightEntries.some((e) => {
+        const hour = new Date(e.timestamp).getHours();
+        return hour >= 22;
+      });
+    });
+
+    if (nightOwlDays.length >= 7) {
+      shouldHave.push("night_owl");
+    }
+
+    return shouldHave;
   },
 };

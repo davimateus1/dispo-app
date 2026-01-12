@@ -90,6 +90,14 @@ function RootLayoutContent() {
           headerBackVisible: false,
         }}
       />
+      <Stack.Screen
+        name="achievements"
+        options={{
+          title: "Conquistas",
+          headerTitleStyle: { fontSize: 18, fontWeight: "600" },
+          headerBackVisible: false,
+        }}
+      />
     </Stack>
   );
 }

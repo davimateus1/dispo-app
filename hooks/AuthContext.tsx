@@ -71,7 +71,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           }
         });
       } catch (error) {
-        console.error("❌ Erro ao inicializar auth:", error);
         setLoading(false);
       }
     };
