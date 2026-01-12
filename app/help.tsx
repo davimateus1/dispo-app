@@ -11,34 +11,84 @@ export default function HelpScreen() {
 
   const faqs = [
     {
-      question: "Como funciona o sistema de ofensiva?",
+      question: "Como funciona o sistema de ofensiva (streak)?",
       answer:
-        "Você precisa registrar sua disposição pelo menos 3 vezes por dia (manhã, tarde e noite) para manter a ofensiva. Se registrar menos de 3 vezes em um dia, a sequência é reiniciada.",
+        "Você precisa registrar sua disposição pelo menos 3 vezes por dia (manhã, tarde e noite) para manter a ofensiva ativa. Se registrar menos de 3 vezes em um dia, a sequência é reiniciada do zero. O contador de ofensiva aparece na home e mostra quantos dias consecutivos você manteve o hábito.",
     },
     {
-      question: "Por que a IA não gera dicas?",
+      question: "Quais são as 15 conquistas disponíveis?",
       answer:
-        "Se não há chave de API da OpenAI configurada, o app usa dicas geradas localmente baseadas em padrões dos seus dados. Para usar IA avançada com ChatGPT, você precisaria ter a chave de API configurada no servidor.",
+        "Temos conquistas para diferentes marcos: Primeiro Passo (1º registro), Primeira Semana (7 dias de ofensiva), Ofensiva Inicial (30 dias), Lenda em Ascensão (100 dias), Ano Completo (365 dias), Dia de Ouro (pontuação 9+), Pontuação Perfeita (10 pts), Semana Perfeita (3+ registros/dia por 7 dias), Semana Energizada (média 8+), Consistência (3 períodos por 30 dias), Madrugador, Coruja Noturna, Mestre dos Hábitos e Retorno Triunfal.",
+    },
+    {
+      question: "Como funcionam os hábitos diários?",
+      answer:
+        "O checklist de bem-estar tem 4 hábitos: Hidratação (2L de água), Refeição equilibrada (proteína + fibras), Movimento (10min de alongamento/caminhada) e Bloco de foco (25min sem interrupções). Complete todos diariamente para desbloquear conquistas e melhorar insights.",
     },
     {
       question: "Posso mudar minha meta de energia?",
       answer:
-        "Sim! Na home, clique no card 'Meta de Energia' e ajuste o valor desejado. Recomendamos começar com 7.0 pts.",
+        "Sim! Na home, toque no card 'Meta de Energia' e ajuste o valor desejado (escala 0-10). Recomendamos começar com 7.0 pts e ajustar conforme seu progresso. A meta ajuda a visualizar se você está atingindo seus objetivos diários.",
+    },
+    {
+      question: "Como trocar meu avatar?",
+      answer:
+        "Vá em Perfil, toque no seu avatar atual e escolha entre 21 opções temáticas de energia como Furacão, Sol, Bateria, Estrela, Raio, Átomo, Plasma e muito mais. Seu avatar é sincronizado entre dispositivos.",
+    },
+    {
+      question: "O que são os insights automáticos?",
+      answer:
+        "O app analisa automaticamente seus registros para identificar padrões: melhor período do dia, dias com energia baixa, tendências semanais, correlações com hábitos e muito mais. Essas análises aparecem na home e são atualizadas conforme você registra.",
+    },
+    {
+      question: "Como funcionam as dicas por IA?",
+      answer:
+        "Quando configurado com API da OpenAI, o app gera sugestões personalizadas usando ChatGPT baseadas no seu histórico completo. Sem API configurada, você recebe dicas inteligentes geradas localmente baseadas em padrões dos seus dados.",
     },
     {
       question: "Meus dados são sincronizados?",
       answer:
-        "Sim! Quando você está autenticado, seus dados são sincronizados com Firebase (Google Cloud) em tempo real. Isso significa que você pode acessar seus dados de qualquer dispositivo onde fizer login. Seus dados também são salvos localmente no celular para acesso offline.",
+        "Sim! Ao fazer login, todos os dados são sincronizados em tempo real com Firebase (Google Cloud): registros de energia, hábitos, conquistas, configurações, avatar e tema. Você pode acessar de qualquer dispositivo. Os dados também ficam salvos localmente para uso offline.",
+    },
+    {
+      question: "Como configurar notificações personalizadas?",
+      answer:
+        "Vá em Perfil > Notificações e defina horários específicos para manhã, tarde e noite. Você pode ativar/desativar notificações e testar cada horário. Os lembretes ajudam a manter a consistência dos registros.",
+    },
+    {
+      question: "O que significam os gráficos de evolução?",
+      answer:
+        "O app mostra dois gráficos: evolução dos últimos 7 dias e evolução mensal. Você pode alternar entre visualizações e ver médias por período (manhã/tarde/noite), identificar tendências e acompanhar progresso ao longo do tempo.",
+    },
+    {
+      question: "Como funciona o histórico de registros?",
+      answer:
+        "Na aba Histórico você vê todos os seus registros organizados por data, com pontuação, período e comentários. Perfeito para revisar padrões e entender como sua disposição variou ao longo do tempo.",
+    },
+    {
+      question: "Posso adicionar comentários nos registros?",
+      answer:
+        "Sim! Ao registrar sua disposição, há um campo opcional para comentários. Use para anotar o que afetou sua energia: 'dormi mal', 'reunião estressante', 'exercício pela manhã', etc. Esses comentários aparecem no histórico.",
+    },
+    {
+      question: "Como funciona o tema escuro/claro?",
+      answer:
+        "Vá em Perfil > Tema e alterne entre modo claro e escuro. A preferência é sincronizada entre dispositivos e aplicada instantaneamente em todo o app para conforto visual.",
     },
     {
       question: "Como resetar todos os dados?",
       answer:
-        "Vá para Perfil > Limpar Todos os Dados. Isso apagará todos os registros, metas e configurações tanto do seu celular quanto da nuvem (Firebase). Essa ação não pode ser desfeita.",
+        "Vá para Perfil > Limpar Todos os Dados. Isso apagará TODOS os registros, conquistas, hábitos, configurações e avatar tanto do celular quanto da nuvem Firebase. Essa ação é irreversível e não pode ser desfeita. Use com cautela!",
     },
     {
-      question: "O app consome muitos dados?",
+      question: "O app consome muitos dados móveis?",
       answer:
-        "Não! O app é otimizado para usar poucos dados. A sincronização com Firebase é automática mas muito leve. Você só usa mais dados ao solicitar dicas por IA. Se não tiver internet, tudo funciona offline com os dados locais.",
+        "Não! O app é extremamente leve. A sincronização Firebase é automática mas usa muito pouco dados (apenas texto). Maior consumo é apenas ao solicitar dicas por IA. Funciona perfeitamente offline usando dados locais.",
+    },
+    {
+      question: "Como vejo minhas conquistas desbloqueadas?",
+      answer:
+        "Vá em Perfil > Conquistas para ver todas as 15 conquistas disponíveis. As desbloqueadas aparecem coloridas com data, e as bloqueadas aparecem em cinza com ícone de cadeado mostrando o que é necessário para desbloquear.",
     },
   ];
 

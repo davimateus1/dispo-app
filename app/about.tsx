@@ -34,49 +34,132 @@ export default function AboutScreen() {
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>O que é Dispo?</Text>
           <Text style={styles.text}>
-            Dispo é um app que ajuda você a monitorar, entender e melhorar sua
-            disposição diária. Registre sua energia nos 3 períodos do dia
-            (manhã, tarde, noite) e receba insights personalizados baseados em
-            IA para potencializar seu bem-estar.
+            Dispo é um aplicativo completo de monitoramento de disposição e
+            bem-estar. Registre sua energia nos 3 períodos do dia (manhã, tarde,
+            noite), complete hábitos saudáveis, desbloqueie conquistas e receba
+            insights personalizados baseados em IA para transformar seu dia a
+            dia.
           </Text>
         </View>
 
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Funcionalidades</Text>
+          <Text style={styles.sectionTitle}>Funcionalidades Principais</Text>
+
           <Text style={styles.featureItem}>
-            🔥 Sistema de Ofensiva: Mantenha uma sequência de dias com registros
+            ⚡ <Text style={{ fontWeight: "600" }}>Registro de Energia:</Text>{" "}
+            Avalie sua disposição 3x ao dia (escala 0-10) com comentários
+            opcionais
           </Text>
+
           <Text style={styles.featureItem}>
-            📊 Análises Inteligentes: Padrões correlacionados com seus hábitos
+            🔥 <Text style={{ fontWeight: "600" }}>Sistema de Ofensiva:</Text>{" "}
+            Mantenha sequência de dias com 3+ registros. Acompanhe seu streak em
+            tempo real
           </Text>
+
           <Text style={styles.featureItem}>
-            🏆 Conquistas: Desbloqueie badges especiais
+            🏆 <Text style={{ fontWeight: "600" }}>15 Conquistas:</Text>{" "}
+            Desbloqueie badges como "Primeira Semana", "Dia de Ouro",
+            "Madrugador" e mais
           </Text>
+
           <Text style={styles.featureItem}>
-            🎯 Metas Personalizadas: Defina e acompanhe sua meta de energia
+            ✅{" "}
+            <Text style={{ fontWeight: "600" }}>Checklist de Bem-estar:</Text>{" "}
+            Complete 4 hábitos diários (hidratação, refeição, movimento, foco)
           </Text>
+
           <Text style={styles.featureItem}>
-            🔔 Notificações: Lembretes nos horários que você escolher
+            📊{" "}
+            <Text style={{ fontWeight: "600" }}>Gráficos e Estatísticas:</Text>{" "}
+            Visualize evolução semanal/mensal, médias por período, melhores e
+            piores dias
           </Text>
+
           <Text style={styles.featureItem}>
-            🤖 Dicas com IA: Sugestões personalizadas por ChatGPT
+            🎯 <Text style={{ fontWeight: "600" }}>Meta Personalizada:</Text>{" "}
+            Defina sua meta de energia média e acompanhe progresso diário
+          </Text>
+
+          <Text style={styles.featureItem}>
+            🧠 <Text style={{ fontWeight: "600" }}>Insights Automáticos:</Text>{" "}
+            Análise inteligente de padrões com recomendações personalizadas
+          </Text>
+
+          <Text style={styles.featureItem}>
+            🤖 <Text style={{ fontWeight: "600" }}>Dicas com IA:</Text>{" "}
+            Sugestões geradas por ChatGPT baseadas no seu histórico
+          </Text>
+
+          <Text style={styles.featureItem}>
+            🔔{" "}
+            <Text style={{ fontWeight: "600" }}>
+              Notificações Inteligentes:
+            </Text>{" "}
+            Configure lembretes personalizados para cada período do dia
+          </Text>
+
+          <Text style={styles.featureItem}>
+            🎨 <Text style={{ fontWeight: "600" }}>21 Avatares Temáticos:</Text>{" "}
+            Personalize seu perfil com ícones de energia (Furacão, Sol, Raio,
+            Átomo...)
+          </Text>
+
+          <Text style={styles.featureItem}>
+            📱{" "}
+            <Text style={{ fontWeight: "600" }}>Sincronização em Nuvem:</Text>{" "}
+            Acesse seus dados de qualquer dispositivo com Firebase
+          </Text>
+
+          <Text style={styles.featureItem}>
+            🌙 <Text style={{ fontWeight: "600" }}>Tema Escuro/Claro:</Text>{" "}
+            Interface adaptável para conforto visual em qualquer hora
           </Text>
         </View>
 
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Como Usar?</Text>
+          <Text style={styles.sectionTitle}>Como Usar o Dispo</Text>
+
           <Text style={styles.text}>
-            1. Registre sua disposição nos 3 períodos do dia (mínimo 3 registros
-            para manter a ofensiva)
+            <Text style={{ fontWeight: "600" }}>1. Configure seu Perfil</Text>
+            {"\n"}
+            Escolha seu avatar favorito e defina sua meta de energia inicial
           </Text>
+
           <Text style={styles.text}>
-            2. Complete seus hábitos diários (hidratação, movimento, etc)
+            <Text style={{ fontWeight: "600" }}>
+              2. Registre sua Disposição
+            </Text>
+            {"\n"}
+            Faça pelo menos 3 registros por dia (manhã, tarde, noite) para
+            manter a ofensiva
           </Text>
+
           <Text style={styles.text}>
-            3. Acompanhe seus padrões e insights na home
+            <Text style={{ fontWeight: "600" }}>3. Complete o Checklist</Text>
+            {"\n"}
+            Marque hábitos diários: 2L de água, refeição balanceada, 10min de
+            movimento, 25min de foco
           </Text>
+
           <Text style={styles.text}>
-            4. Defina uma meta de energia e bata ela todos os dias
+            <Text style={{ fontWeight: "600" }}>4. Acompanhe Estatísticas</Text>
+            {"\n"}
+            Veja gráficos de evolução, identifique padrões e descubra seu melhor
+            período
+          </Text>
+
+          <Text style={styles.text}>
+            <Text style={{ fontWeight: "600" }}>5. Desbloqueie Conquistas</Text>
+            {"\n"}
+            Alcance metas e ganhe badges especiais conforme progride
+          </Text>
+
+          <Text style={styles.text}>
+            <Text style={{ fontWeight: "600" }}>6. Use Insights e IA</Text>
+            {"\n"}
+            Receba dicas automáticas e sugestões personalizadas por inteligência
+            artificial
           </Text>
         </View>
 
