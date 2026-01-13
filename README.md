@@ -4,6 +4,14 @@
 
 A complete React Native + Expo mobile application for tracking daily energy levels, identifying patterns, and receiving personalized wellness insights.
 
+## What's New (Jan 2026)
+
+- **Firebase Sync**: Email/password authentication via Firebase Auth with data synced to Firestore (plus local offline storage).
+- **Gemini AI**: Optional tips powered by Google Gemini via `@google/generative-ai`. Falls back to local insights if no API key.
+- **Improved Insights UX**: Unique card titles and clearer copy, generalized references to “IA”.
+- **Notifications Behavior**: Daily reminders; Android Expo Go limitations handled gracefully.
+- **EAS Build Ready**: Production Android build flow documented for Play Store submission.
+
 ## Features
 
 - 📱 **Onboarding Flow**: Smooth first-launch experience with user name registration
@@ -14,44 +22,62 @@ A complete React Native + Expo mobile application for tracking daily energy leve
 - 💡 **Wellness Tips**: Context-aware recommendations based on your data
 - 📅 **History**: Complete log of all energy entries with filtering
 - 🎨 **Modern UI**: Dark theme with wellness-focused green color palette
+- 🔐 **Auth & Sync**: Email/password login and cloud sync with Firebase; offline-first persistence.
 
 ## Tech Stack
 
 - **React Native** + **Expo** (Managed Workflow)
 - **Expo Router** for navigation
-- **AsyncStorage** for local data persistence
-- **Expo Notifications** for daily reminders
+- **AsyncStorage** for local data persistence (offline-first)
+- **Expo Notifications** for daily reminders (with Expo Go limitations on Android)
 - **React Native Chart Kit** for data visualization
 - **TypeScript** for type safety
 - **Expo Linear Gradient** for smooth UI effects
+- **Firebase** (`firebase` SDK) for Auth + Firestore
+- **Gemini AI** via `@google/generative-ai` (optional)
 
 ## Project Structure
 
 ```
 app/
-  ├── (tabs)/          # Tab navigation screens
-  │   ├── index.tsx    # Home/Dashboard
-  │   ├── history.tsx  # History view
-  │   └── profile.tsx  # User profile
-  ├── _layout.tsx      # Root layout
-  ├── index.tsx        # Splash screen
-  ├── onboarding.tsx   # First-time user setup
-  └── check-in.tsx     # Energy entry screen
-components/            # Reusable UI components
-hooks/                 # Custom React hooks
-services/              # Business logic & storage
-  ├── storage.ts       # AsyncStorage wrapper
-  └── notifications.ts # Notification scheduling
-theme/                 # Design tokens & colors
-types/                 # TypeScript definitions
-utils/                 # Helper functions & insights generator
+   ├── _layout.tsx
+   ├── index.tsx            # Home
+   ├── onboarding.tsx       # First-time setup
+   ├── login.tsx            # Email/password auth
+   ├── register.tsx         # Account creation
+   ├── check-in.tsx         # Energy entry
+   ├── about.tsx            # App info
+   ├── help.tsx             # FAQ
+   ├── notifications-settings.tsx
+   └── (tabs)/              # Tab navigation
+         ├── _layout.tsx
+         ├── index.tsx        # Dashboard
+         ├── history.tsx      # History view
+         └── profile.tsx      # Profile
+components/
+   ├── *.tsx                # Shared UI (buttons, charts, skeletons)
+   └── home/                # Home-specific sections (Insights, Habits, Weekly summary)
+hooks/                     # Contexts and data hooks
+services/                  # Business logic
+   ├── ai.ts                # Gemini + local insights
+   ├── auth.ts              # Firebase Auth
+   ├── firestore.ts         # Firestore helpers
+   ├── notifications.ts     # Notification scheduling
+   └── storage.ts           # AsyncStorage wrapper
+firebase/
+   └── config.ts            # Firebase initialization (Auth + Firestore)
+theme/                     # Design tokens & colors
+types/                     # TypeScript definitions
+utils/                     # Helpers & local insights generator
 ```
 
 ## Installation & Running
 
 1. **Install dependencies:**
    ```bash
-   npm install
+    npm install
+    # or
+    yarn
    ```
 
 2. **Start the development server:**
@@ -63,13 +89,32 @@ utils/                 # Helper functions & insights generator
    - Scan the QR code with **Expo Go** app (iOS/Android)
    - Or press `i` for iOS Simulator / `a` for Android Emulator
 
+## Environment & Configuration
+
+### Gemini AI (optional)
+- Create a `.env` file and add your Gemini API key:
+   ```bash
+   EXPO_PUBLIC_GEMINI_KEY=YOUR_GEMINI_KEY
+   ```
+- Alternatively, you can set `expo.extra.geminiKey` in `app.json`.
+- If no key is provided or the API isn’t enabled, the app will automatically fall back to local insights.
+
+Notes:
+- Enable the “Gemini API” for your Google Cloud project in the AI Studio/Cloud console.
+- Models tried: `gemini-2.5-flash`, `gemini-2.0-flash`, `gemini-flash-latest` (SDK first, REST v1beta fallback).
+
+### Firebase
+- The app is pre-configured with Firebase in `firebase/config.ts`.
+- To use your own project, update the `firebaseConfig` values.
+- See `FIREBASE_SETUP.md` for a step-by-step setup guide.
+
 ## Features Breakdown
 
 ### Data Persistence
-All data is stored locally using AsyncStorage:
+All data is stored locally using AsyncStorage and synced to Firestore when authenticated:
 - User profile (name, onboarding status)
 - Energy entries (date, time period, score, comments)
-- No backend required
+- Cloud sync via Firebase for authenticated users; works offline with local cache.
 
 ### Automatic Insights
 The app analyzes your data to provide:
@@ -77,11 +122,15 @@ The app analyzes your data to provide:
 - Weekly trends and patterns
 - Personalized wellness recommendations
 
+With Gemini enabled, tips are generated by IA; otherwise, local heuristics provide smart suggestions.
+
 ### Notifications
 Three daily reminders:
 - Morning (8:00 AM)
 - Afternoon (2:00 PM)
 - Night (8:00 PM)
+
+Note: On Android running via Expo Go, certain notification features are limited; the app handles these cases gracefully.
 
 ## Academic Context
 
@@ -91,6 +140,23 @@ This project was developed as a university final project (TCC) with emphasis on:
 - Modern React patterns (hooks, functional components)
 - Type safety with TypeScript
 - Production-ready code quality
+
+## Build & Release (Android)
+
+Prerequisites:
+- Install `eas-cli` and log in to your Expo account.
+
+Commands:
+```bash
+eas login
+eas build -p android --profile production
+```
+
+Play Store Notes:
+- Feature Graphic: 1024×500 (landscape), use theme colors (e.g., primary `#0F4C5C`).
+- Screenshots: capture key flows (Home, Check-in, History, Insights, Settings).
+- Device Verification: use an emulator on Android 10–13 (API 29–33). Higher API levels may be rejected for verification.
+- Privacy Policy & Data Deletion URL: host a simple page (e.g., GitHub Pages/Google Sites) and provide a clear deletion request flow.
 
 ## License
 
