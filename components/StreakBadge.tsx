@@ -21,25 +21,43 @@ const TIERS = [10, 25, 50, 100, 125, 150];
 
 function computeStreak(entries: EnergyEntry[]) {
   const counts: Record<string, number> = {};
+  const periodCounts: Record<string, Set<string>> = {};
+
   entries.forEach((e) => {
     counts[e.date] = (counts[e.date] || 0) + 1;
+    if (!periodCounts[e.date]) {
+      periodCounts[e.date] = new Set();
+    }
+    periodCounts[e.date].add(e.period);
   });
 
   const today = new Date();
 
   const todayKey = getLocalDateKey(today);
   const todayCount = counts[todayKey] || 0;
-  const missingToday = Math.max(0, REQUIRED_PER_DAY - todayCount);
+  const todayPeriods = periodCounts[todayKey] || new Set();
+  const hasMorning = todayPeriods.has("morning");
+  const hasAfternoon = todayPeriods.has("afternoon");
+  const hasNight = todayPeriods.has("night");
+  const todayCompleted = hasMorning && hasAfternoon && hasNight;
 
-  const todayCompleted = todayCount >= REQUIRED_PER_DAY;
+  const missingToday = [
+    !hasMorning ? 1 : 0,
+    !hasAfternoon ? 1 : 0,
+    !hasNight ? 1 : 0,
+  ].reduce((a, b) => a + b, 0);
 
   let streak = todayCompleted ? 1 : 0;
   for (let i = 1; i < 365; i++) {
     const d = new Date(today);
     d.setDate(today.getDate() - i);
     const key = getLocalDateKey(d);
-    const c = counts[key] || 0;
-    if (c >= REQUIRED_PER_DAY) streak++;
+    const dayPeriods = periodCounts[key] || new Set();
+    const dayComplete =
+      dayPeriods.has("morning") &&
+      dayPeriods.has("afternoon") &&
+      dayPeriods.has("night");
+    if (dayComplete) streak++;
     else break;
   }
 

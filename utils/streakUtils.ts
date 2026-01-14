@@ -9,23 +9,33 @@ import { getLocalDateKey } from "./dateUtils";
 export function calculateStreak(entries: EnergyEntry[]): number {
   if (entries.length === 0) return 0;
 
-  const counts: Record<string, number> = {};
+  const periodCounts: Record<string, Set<string>> = {};
   entries.forEach((e) => {
-    counts[e.date] = (counts[e.date] || 0) + 1;
+    if (!periodCounts[e.date]) {
+      periodCounts[e.date] = new Set();
+    }
+    periodCounts[e.date].add(e.period);
   });
 
   const today = new Date();
   const todayKey = getLocalDateKey(today);
-  const todayCount = counts[todayKey] || 0;
-  const todayCompleted = todayCount >= 3;
+  const todayPeriods = periodCounts[todayKey] || new Set();
+  const todayCompleted =
+    todayPeriods.has("morning") &&
+    todayPeriods.has("afternoon") &&
+    todayPeriods.has("night");
 
   let streak = todayCompleted ? 1 : 0;
   for (let i = 1; i < 365; i++) {
     const d = new Date(today);
     d.setDate(today.getDate() - i);
     const key = getLocalDateKey(d);
-    const c = counts[key] || 0;
-    if (c >= 3) streak++;
+    const dayPeriods = periodCounts[key] || new Set();
+    const dayComplete =
+      dayPeriods.has("morning") &&
+      dayPeriods.has("afternoon") &&
+      dayPeriods.has("night");
+    if (dayComplete) streak++;
     else break;
   }
 
