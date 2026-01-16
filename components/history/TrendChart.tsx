@@ -1,5 +1,6 @@
 import { useMemo } from "react";
 import { View, Text, StyleSheet } from "react-native";
+import { useTranslation } from "react-i18next";
 import { useTheme } from "@/theme/ThemeProvider";
 
 type ChartPoint = {
@@ -14,12 +15,13 @@ type Props = {
 
 export function TrendChart({ data }: Props) {
   const { colors } = useTheme();
+  const { t } = useTranslation();
   const styles = useMemo(() => createStyles(colors), [colors]);
   const maxValue = Math.max(...data.map((d) => d.value), 10);
 
   return (
     <View style={styles.card}>
-      <Text style={styles.title}>Últimos 7 dias</Text>
+      <Text style={styles.title}>{t("history.lastSevenDays")}</Text>
       <View style={styles.chartWrapper}>
         <View style={styles.chartContainer}>
           {data.map((point, index) => {

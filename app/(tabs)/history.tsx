@@ -1,6 +1,7 @@
 import { View, Text, StyleSheet, FlatList, ScrollView } from "react-native";
 import { useCallback, useMemo, useState } from "react";
 import { useFocusEffect } from "expo-router";
+import { useTranslation } from "react-i18next";
 import { useEnergyData } from "@/hooks/useEnergyData";
 import { SkeletonCard } from "@/components/Skeleton";
 import type { EnergyEntry, Period } from "@/types";
@@ -20,6 +21,7 @@ type SortBy = "recent" | "highest" | "lowest";
 type DateRange = "all" | "7days" | "30days";
 
 export default function HistoryScreen() {
+  const { t, i18n } = useTranslation();
   const { entries, refresh } = useEnergyData();
   const [isInitialLoad, setIsInitialLoad] = useState(true);
   const [selectedPeriod, setSelectedPeriod] = useState<Period | "all">("all");
@@ -30,32 +32,50 @@ export default function HistoryScreen() {
   const { colors } = useTheme();
   const styles = useMemo(() => createStyles(colors), [colors]);
 
-  const getPeriodLabel = useCallback((period: Period | "all") => {
-    switch (period) {
-      case "morning":
-        return "Manhã";
-      case "afternoon":
-        return "Tarde";
-      case "night":
-        return "Noite";
-      default:
-        return "Todos";
-    }
-  }, []);
+  const localeCode =
+    i18n.language === "pt"
+      ? "pt-BR"
+      : i18n.language === "es"
+      ? "es-ES"
+      : "en-US";
+
+  const getPeriodLabel = useCallback(
+    (period: Period | "all") => {
+      switch (period) {
+        case "morning":
+          return t("checkIn.morning");
+        case "afternoon":
+          return t("checkIn.afternoon");
+        case "night":
+          return t("checkIn.night");
+        default:
+          return t("history.all");
+      }
+    },
+    [t]
+  );
 
   const getEnergyLevel = useCallback(
     (score: number) => {
       if (score >= 7)
-        return { label: "Alta", color: colors.success, key: "high" as const };
+        return {
+          label: t("history.high"),
+          color: colors.success,
+          key: "high" as const,
+        };
       if (score >= 4)
         return {
-          label: "Média",
+          label: t("history.medium"),
           color: colors.warning,
           key: "medium" as const,
         };
-      return { label: "Baixa", color: colors.error, key: "low" as const };
+      return {
+        label: t("history.low"),
+        color: colors.error,
+        key: "low" as const,
+      };
     },
-    [colors]
+    [colors, t]
   );
 
   useFocusEffect(
@@ -216,7 +236,7 @@ export default function HistoryScreen() {
             : 0;
 
         data.push({
-          day: date.toLocaleDateString("pt-BR", {
+          day: date.toLocaleDateString(localeCode, {
             weekday: "short",
             day: "numeric",
           }),
@@ -245,6 +265,7 @@ export default function HistoryScreen() {
     selectedPeriod,
     selectedEnergyLevel,
     getEnergyLevel,
+    localeCode,
   ]);
 
   const renderEntry = ({ item }: { item: EnergyEntry }) => (
@@ -258,10 +279,13 @@ export default function HistoryScreen() {
   return (
     <View style={styles.container}>
       <View style={styles.header}>
-        <Text style={styles.title}>Histórico de Disposição</Text>
+        <Text style={styles.title}>{t("history.pageTitle")}</Text>
         <Text style={styles.subtitle}>
           {filteredEntries.length}{" "}
-          {filteredEntries.length === 1 ? "registro" : "registros"} filtrado
+          {filteredEntries.length === 1
+            ? t("history.registroFound")
+            : t("history.registrosFound")}{" "}
+          {t("history.filtered")}
           {filteredEntries.length !== 1 ? "s" : ""}
         </Text>
       </View>
@@ -300,7 +324,7 @@ export default function HistoryScreen() {
               marginBottom: 8,
             }}
           >
-            Nenhum registro ainda
+            {t("history.noRecordsYet")}
           </Text>
           <Text
             style={{
@@ -309,7 +333,7 @@ export default function HistoryScreen() {
               textAlign: "center",
             }}
           >
-            Comece a registrar sua disposição para ver seu histórico
+            {t("history.startRecording")}
           </Text>
         </View>
       ) : (
@@ -350,46 +374,46 @@ export default function HistoryScreen() {
               <TrendChart data={chartData} />
 
               <FilterChips
-                title="Período"
+                title={t("history.period")}
                 options={[
-                  { label: "Todos", value: "all" },
-                  { label: "Últimos 7 dias", value: "7days" },
-                  { label: "Últimos 30 dias", value: "30days" },
+                  { label: t("history.all"), value: "all" },
+                  { label: t("history.last7Days"), value: "7days" },
+                  { label: t("history.last30Days"), value: "30days" },
                 ]}
                 value={dateRange}
                 onChange={setDateRange}
               />
 
               <FilterChips
-                title="Ordenar por"
+                title={t("history.sortBy")}
                 options={[
-                  { label: "Mais Recente", value: "recent" },
-                  { label: "Maior Score", value: "highest" },
-                  { label: "Menor Score", value: "lowest" },
+                  { label: t("history.mostRecent"), value: "recent" },
+                  { label: t("history.highestScore"), value: "highest" },
+                  { label: t("history.lowestScore"), value: "lowest" },
                 ]}
                 value={sortBy}
                 onChange={setSortBy}
               />
 
               <FilterChips
-                title="Período do Dia"
+                title={t("history.timeOfDay")}
                 options={[
-                  { label: "Todos", value: "all" },
-                  { label: "Manhã", value: "morning" },
-                  { label: "Tarde", value: "afternoon" },
-                  { label: "Noite", value: "night" },
+                  { label: t("history.all"), value: "all" },
+                  { label: t("history.morning"), value: "morning" },
+                  { label: t("history.afternoon"), value: "afternoon" },
+                  { label: t("history.night"), value: "night" },
                 ]}
                 value={selectedPeriod}
                 onChange={setSelectedPeriod}
               />
 
               <FilterChips
-                title="Nível de Disposição"
+                title={t("history.energyLevel")}
                 options={[
-                  { label: "Todos", value: "all" },
-                  { label: "Alta", value: "high" },
-                  { label: "Média", value: "medium" },
-                  { label: "Baixa", value: "low" },
+                  { label: t("history.all"), value: "all" },
+                  { label: t("history.high"), value: "high" },
+                  { label: t("history.medium"), value: "medium" },
+                  { label: t("history.low"), value: "low" },
                 ]}
                 value={selectedEnergyLevel}
                 onChange={setSelectedEnergyLevel}
@@ -398,7 +422,7 @@ export default function HistoryScreen() {
               {filteredEntries.length === 0 && (
                 <View style={styles.noResults}>
                   <Text style={styles.noResultsText}>
-                    Nenhum registro encontrado com os filtros selecionados
+                    {t("history.noResultsFiltered")}
                   </Text>
                 </View>
               )}

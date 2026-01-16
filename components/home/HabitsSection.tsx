@@ -2,6 +2,7 @@ import { View, Text, TouchableOpacity, StyleSheet } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useMemo } from "react";
 import { useTheme } from "@/theme/ThemeProvider";
+import { useTranslation } from "react-i18next";
 import type { HabitChecklist } from "@/types";
 
 interface HabitsSectionProps {
@@ -9,45 +10,46 @@ interface HabitsSectionProps {
   onToggleHabit: (key: keyof Omit<HabitChecklist, "date">) => void;
 }
 
-const HABIT_ITEMS: Array<{
-  key: keyof Omit<HabitChecklist, "date">;
-  title: string;
-  subtitle: string;
-  icon: keyof typeof Ionicons.glyphMap;
-}> = [
-  {
-    key: "hydration",
-    title: "Hidratação",
-    subtitle: "2 litros ao longo do dia",
-    icon: "water-outline",
-  },
-  {
-    key: "mealQuality",
-    title: "Refeição equilibrada",
-    subtitle: "Proteína + fibras no almoço",
-    icon: "restaurant-outline",
-  },
-  {
-    key: "movement",
-    title: "Movimento",
-    subtitle: "10 minutos de alongamento ou caminhada",
-    icon: "walk-outline",
-  },
-  {
-    key: "focusBlock",
-    title: "Bloco de foco",
-    subtitle: "25 minutos sem interrupções",
-    icon: "timer-outline",
-  },
-];
-
 export function HabitsSection({ habits, onToggleHabit }: HabitsSectionProps) {
   const { colors } = useTheme();
+  const { t } = useTranslation();
   const styles = useMemo(() => createStyles(colors), [colors]);
+
+  const HABIT_ITEMS: Array<{
+    key: keyof Omit<HabitChecklist, "date">;
+    titleKey: string;
+    subtitleKey: string;
+    icon: keyof typeof Ionicons.glyphMap;
+  }> = [
+    {
+      key: "hydration",
+      titleKey: "habits.hydration",
+      subtitleKey: "habits.hydrationDesc",
+      icon: "water-outline",
+    },
+    {
+      key: "mealQuality",
+      titleKey: "habits.mealQuality",
+      subtitleKey: "habits.mealQualityDesc",
+      icon: "restaurant-outline",
+    },
+    {
+      key: "movement",
+      titleKey: "habits.movement",
+      subtitleKey: "habits.movementDesc",
+      icon: "walk-outline",
+    },
+    {
+      key: "focusBlock",
+      titleKey: "habits.focusBlock",
+      subtitleKey: "habits.focusBlockDesc",
+      icon: "timer-outline",
+    },
+  ];
 
   return (
     <View style={styles.section}>
-      <Text style={styles.sectionTitle}>Checklist de bem-estar de hoje</Text>
+      <Text style={styles.sectionTitle}>{t("habits.wellnessChecklist")}</Text>
       <View style={styles.cardList}>
         {HABIT_ITEMS.map((habit) => (
           <TouchableOpacity
@@ -64,15 +66,13 @@ export function HabitsSection({ habits, onToggleHabit }: HabitsSectionProps) {
                 name={habits?.[habit.key] ? "checkmark-circle" : habit.icon}
                 size={22}
                 color={
-                  habits?.[habit.key]
-                    ? colors.primary
-                    : colors.textSecondary
+                  habits?.[habit.key] ? colors.primary : colors.textSecondary
                 }
               />
             </View>
             <View style={styles.habitTextWrapper}>
-              <Text style={styles.habitTitle}>{habit.title}</Text>
-              <Text style={styles.habitSubtitle}>{habit.subtitle}</Text>
+              <Text style={styles.habitTitle}>{t(habit.titleKey)}</Text>
+              <Text style={styles.habitSubtitle}>{t(habit.subtitleKey)}</Text>
             </View>
           </TouchableOpacity>
         ))}

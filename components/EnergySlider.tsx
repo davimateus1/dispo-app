@@ -1,6 +1,7 @@
 import { View, Text, StyleSheet } from "react-native";
 import { useMemo } from "react";
 import { useTheme } from "@/theme/ThemeProvider";
+import { useTranslation } from "react-i18next";
 import Slider from "@react-native-community/slider";
 
 interface EnergySliderProps {
@@ -15,6 +16,7 @@ export function EnergySlider({
   disabled = false,
 }: EnergySliderProps) {
   const { colors } = useTheme();
+  const { t } = useTranslation();
   const styles = useMemo(() => createStyles(colors), [colors]);
 
   return (
@@ -24,7 +26,7 @@ export function EnergySlider({
       </View>
 
       <View style={styles.sliderContainer}>
-        <Text style={styles.label}>Baixo</Text>
+        <Text style={styles.label}>{t("checkIn.low")}</Text>
         <Slider
           style={styles.slider}
           minimumValue={0}
@@ -37,7 +39,7 @@ export function EnergySlider({
           thumbTintColor={colors.primary}
           disabled={disabled}
         />
-        <Text style={styles.label}>Alto</Text>
+        <Text style={styles.label}>{t("checkIn.high")}</Text>
       </View>
     </View>
   );

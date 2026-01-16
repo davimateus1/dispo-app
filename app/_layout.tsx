@@ -1,22 +1,27 @@
-import { Stack } from "expo-router";
-import { useEffect, useMemo, useState } from "react";
+import { Stack, useNavigation } from "expo-router";
+import { useEffect, useMemo, useState, useLayoutEffect } from "react";
 import { View, ActivityIndicator, StyleSheet } from "react-native";
 import { NotificationService } from "@/services/notifications";
 import { ThemeProvider, useTheme } from "@/theme/ThemeProvider";
 import { EnergyDataProvider } from "@/hooks/EnergyDataProvider";
 import { AuthProvider } from "@/hooks/AuthContext";
+import { LanguageProvider } from "@/hooks/LanguageContext";
 import { SafeAreaProvider } from "react-native-safe-area-context";
+import { useTranslation } from "react-i18next";
+import "@/config/i18n";
 
 export default function RootLayout() {
   return (
     <ThemeProvider>
-      <AuthProvider>
-        <EnergyDataProvider>
-          <SafeAreaProvider>
-            <RootLayoutContent />
-          </SafeAreaProvider>
-        </EnergyDataProvider>
-      </AuthProvider>
+      <LanguageProvider>
+        <AuthProvider>
+          <EnergyDataProvider>
+            <SafeAreaProvider>
+              <RootLayoutContent />
+            </SafeAreaProvider>
+          </EnergyDataProvider>
+        </AuthProvider>
+      </LanguageProvider>
     </ThemeProvider>
   );
 }
@@ -25,6 +30,23 @@ function RootLayoutContent() {
   const { colors } = useTheme();
   const [isReady, setIsReady] = useState(false);
   const styles = useMemo(() => createStyles(colors), [colors]);
+  const { t } = useTranslation();
+  const navigation = useNavigation();
+
+  useLayoutEffect(() => {
+    navigation.setOptions({
+      screenOptions: {
+        headerStyle: {
+          backgroundColor: colors.background,
+        },
+        headerTintColor: colors.text,
+        headerShadowVisible: false,
+        contentStyle: {
+          backgroundColor: colors.background,
+        },
+      },
+    });
+  }, [colors, t, navigation]);
 
   useEffect(() => {
     async function prepare() {
@@ -69,7 +91,7 @@ function RootLayoutContent() {
       <Stack.Screen
         name="notifications-settings"
         options={{
-          title: "Notificações",
+          title: t("notifications.title"),
           headerTitleStyle: { fontSize: 18, fontWeight: "600" },
           headerBackVisible: false,
         }}
@@ -77,7 +99,7 @@ function RootLayoutContent() {
       <Stack.Screen
         name="about"
         options={{
-          title: "Sobre Dispo",
+          title: t("profile.about"),
           headerTitleStyle: { fontSize: 18, fontWeight: "600" },
           headerBackVisible: false,
         }}
@@ -85,7 +107,7 @@ function RootLayoutContent() {
       <Stack.Screen
         name="help"
         options={{
-          title: "Ajuda & FAQ",
+          title: t("profile.help"),
           headerTitleStyle: { fontSize: 18, fontWeight: "600" },
           headerBackVisible: false,
         }}
@@ -93,7 +115,7 @@ function RootLayoutContent() {
       <Stack.Screen
         name="achievements"
         options={{
-          title: "Conquistas",
+          title: t("achievements.title"),
           headerTitleStyle: { fontSize: 18, fontWeight: "600" },
           headerBackVisible: false,
         }}

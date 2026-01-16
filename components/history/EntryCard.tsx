@@ -1,5 +1,6 @@
 import { useMemo } from "react";
 import { View, Text, StyleSheet } from "react-native";
+import { useTranslation } from "react-i18next";
 import type { EnergyEntry, Period } from "@/types";
 import { useTheme } from "@/theme/ThemeProvider";
 
@@ -17,16 +18,24 @@ type Props = {
 
 export function EntryCard({ entry, getPeriodLabel, getEnergyLevel }: Props) {
   const { colors } = useTheme();
+  const { i18n } = useTranslation();
   const styles = useMemo(() => createStyles(colors), [colors]);
   const energyLevel = getEnergyLevel(entry.score);
   const date = new Date(entry.timestamp);
+
+  const localeCode =
+    i18n.language === "pt"
+      ? "pt-BR"
+      : i18n.language === "es"
+      ? "es-ES"
+      : "en-US";
 
   return (
     <View style={styles.card}>
       <View style={styles.header}>
         <View>
           <Text style={styles.date}>
-            {date.toLocaleDateString("pt-BR", {
+            {date.toLocaleDateString(localeCode, {
               day: "2-digit",
               month: "short",
               year: "numeric",

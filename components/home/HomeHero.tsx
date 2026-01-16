@@ -2,6 +2,7 @@ import { View, Text, StyleSheet } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useMemo } from "react";
 import { useTheme } from "@/theme/ThemeProvider";
+import { useTranslation } from "react-i18next";
 
 interface HomeHeroProps {
   todayAverage: number | null;
@@ -9,19 +10,18 @@ interface HomeHeroProps {
 
 export function HomeHero({ todayAverage }: HomeHeroProps) {
   const { colors } = useTheme();
+  const { t } = useTranslation();
   const styles = useMemo(() => createStyles(colors), [colors]);
 
   return (
     <View style={styles.container}>
-      <Text style={styles.greeting}>Sua disposição, organizada.</Text>
-      <Text style={styles.subtitle}>
-        Registre, acompanhe e receba planos de ação práticos.
-      </Text>
+      <Text style={styles.greeting}>{t("home.heroGreeting")}</Text>
+      <Text style={styles.subtitle}>{t("home.heroSubtitle")}</Text>
       {todayAverage !== null && (
         <View style={styles.pill}>
           <Ionicons name="pulse" size={18} color={colors.primary} />
           <Text style={styles.pillText}>
-            Média de hoje: {todayAverage.toFixed(1)}
+            {t("home.todayAverageLabel")} {todayAverage.toFixed(1)}
           </Text>
         </View>
       )}

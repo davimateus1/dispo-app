@@ -12,6 +12,7 @@ import {
 } from "react-native";
 import { useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
+import { useTranslation } from "react-i18next";
 import { EnergySlider } from "@/components/EnergySlider";
 import { PrimaryButton } from "@/components/PrimaryButton";
 import { useEnergyDataContext } from "@/hooks/EnergyDataContext";
@@ -26,6 +27,7 @@ export default function CheckInScreen() {
   const [selectedPeriod, setSelectedPeriod] = useState<Period | null>(null);
   const { addEntry, entries } = useEnergyDataContext();
   const { colors } = useTheme();
+  const { t } = useTranslation();
   const styles = useMemo(() => createStyles(colors), [colors]);
   const router = useRouter();
 
@@ -51,20 +53,24 @@ export default function CheckInScreen() {
 
   const isPeriodAvailable = (period: Period): boolean => {
     const currentPeriod = getCurrentPeriod();
-    
+
     if (currentPeriod === "morning") {
       return period === "morning";
     }
-    
+
     if (currentPeriod === "afternoon") {
       return period === "morning" || period === "afternoon";
     }
-    
+
     return true;
   };
 
   const getPeriodLabel = (period: Period) => {
-    const labels = { morning: "Manhã", afternoon: "Tarde", night: "Noite" };
+    const labels = {
+      morning: t("checkIn.morning"),
+      afternoon: t("checkIn.afternoon"),
+      night: t("checkIn.night"),
+    };
     return labels[period];
   };
 
@@ -96,14 +102,14 @@ export default function CheckInScreen() {
 
   const handleSave = async () => {
     if (!selectedPeriod) {
-      Alert.alert("Erro", "Selecione um período para registrar.");
+      Alert.alert(t("common.error"), t("checkIn.selectPeriod"));
       return;
     }
 
     if (isPeriodRegistered(selectedPeriod)) {
       Alert.alert(
-        "Check-in já realizado",
-        `Você já registrou sua disposição para ${getPeriodLabel(
+        t("checkIn.alreadyChecked"),
+        `${t("checkIn.alreadyCheckedMessage")} ${getPeriodLabel(
           selectedPeriod
         ).toLowerCase()}.`
       );
@@ -120,17 +126,14 @@ export default function CheckInScreen() {
       });
 
       Alert.alert(
-        "Sucesso!",
-        `Disposição de ${getPeriodLabel(
+        t("common.success"),
+        `${t("checkIn.registered")} ${getPeriodLabel(
           selectedPeriod
-        ).toLowerCase()} registrada!`,
+        ).toLowerCase()}!`,
         [{ text: "OK", onPress: () => router.back() }]
       );
     } catch {
-      Alert.alert(
-        "Erro",
-        "Não foi possível salvar o registro. Tente novamente."
-      );
+      Alert.alert(t("common.error"), t("checkIn.saveError"));
     } finally {
       setLoading(false);
     }
@@ -145,8 +148,8 @@ export default function CheckInScreen() {
         style={styles.scrollView}
         contentContainerStyle={styles.content}
       >
-        <Text style={styles.title}>Como você está se sentindo?</Text>
-        <Text style={styles.subtitle}>Selecione o período do dia</Text>
+        <Text style={styles.title}>{t("checkIn.title")}</Text>
+        <Text style={styles.subtitle}>{t("checkIn.selectPeriodLabel")}</Text>
 
         <View
           style={[
@@ -162,7 +165,9 @@ export default function CheckInScreen() {
             return (
               <Pressable
                 key={period}
-                onPress={() => !isRegistered && !isLocked && setSelectedPeriod(period)}
+                onPress={() =>
+                  !isRegistered && !isLocked && setSelectedPeriod(period)
+                }
                 disabled={isRegistered || isLocked || allPeriodsCompleted}
                 style={[
                   styles.periodButton,
@@ -209,7 +214,7 @@ export default function CheckInScreen() {
                       style={styles.lockIcon}
                     />
                     <Text style={styles.lockedText}>
-                      Disponível às {getNextPeriodTime(period)}
+                      {t("checkIn.availableAt")} {getNextPeriodTime(period)}
                     </Text>
                   </>
                 )}
@@ -232,10 +237,10 @@ export default function CheckInScreen() {
             allPeriodsCompleted && styles.disabled,
           ]}
         >
-          <Text style={styles.label}>Notas (Opcional)</Text>
+          <Text style={styles.label}>{t("checkIn.notes")}</Text>
           <TextInput
             style={styles.input}
-            placeholder="O que está acontecendo?"
+            placeholder={t("checkIn.notesPlaceholder")}
             placeholderTextColor={colors.textSecondary}
             value={comment}
             onChangeText={setComment}
@@ -256,12 +261,14 @@ export default function CheckInScreen() {
               color={colors.success || "#10b981"}
               style={styles.completedIcon}
             />
-            <Text style={styles.completedTitle}>Parabéns! 🎉</Text>
+            <Text style={styles.completedTitle}>
+              {t("checkIn.congratulations")}
+            </Text>
             <Text style={styles.completedMessage}>
-              Você registrou sua disposição para todos os períodos do dia.
+              {t("checkIn.allPeriodsCompleted")}
             </Text>
             <Text style={styles.completedSubtext}>
-              Volta amanhã para continuar acompanhando!
+              {t("checkIn.comeBackTomorrow")}
             </Text>
             <Pressable style={styles.backButton} onPress={() => router.back()}>
               <Ionicons
@@ -270,12 +277,12 @@ export default function CheckInScreen() {
                 color={colors.primary}
                 style={styles.backIcon}
               />
-              <Text style={styles.backButtonText}>Voltar</Text>
+              <Text style={styles.backButtonText}>{t("common.back")}</Text>
             </Pressable>
           </View>
         ) : (
           <PrimaryButton
-            title="Salvar Avaliação"
+            title={t("checkIn.saveButton")}
             onPress={handleSave}
             loading={loading}
           />

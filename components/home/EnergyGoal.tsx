@@ -2,6 +2,7 @@ import { View, Text, StyleSheet, Pressable } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useMemo } from "react";
 import { useTheme } from "@/theme/ThemeProvider";
+import { useTranslation } from "react-i18next";
 import type { EnergyEntry, UserSettings } from "@/types";
 import { getTodayKey } from "@/utils/dateUtils";
 
@@ -13,6 +14,7 @@ interface EnergyGoalProps {
 
 export function EnergyGoal({ entries, settings, onPress }: EnergyGoalProps) {
   const { colors } = useTheme();
+  const { t } = useTranslation();
   const styles = useMemo(() => createStyles(colors), [colors]);
 
   const { todayAverage, hasEntriesToday } = useMemo(() => {
@@ -41,7 +43,7 @@ export function EnergyGoal({ entries, settings, onPress }: EnergyGoalProps) {
           size={20}
           color={achieved ? colors.success : colors.primary}
         />
-        <Text style={styles.title}>Meta de Energia</Text>
+        <Text style={styles.title}>{t("home.energyGoal")}</Text>
       </View>
 
       <View style={styles.goalInfo}>
@@ -50,8 +52,10 @@ export function EnergyGoal({ entries, settings, onPress }: EnergyGoalProps) {
         </Text>
         <Text style={styles.status}>
           {achieved
-            ? "🎉 Meta atingida!"
-            : `Faltam ${(settings.energyGoal - todayAverage).toFixed(1)} pts`}
+            ? t("home.goalAchieved")
+            : t("home.goalRemaining", {
+                points: (settings.energyGoal - todayAverage).toFixed(1),
+              })}
         </Text>
       </View>
 
@@ -67,7 +71,7 @@ export function EnergyGoal({ entries, settings, onPress }: EnergyGoalProps) {
         />
       </View>
 
-      <Text style={styles.hint}>Toque para ajustar sua meta</Text>
+      <Text style={styles.hint}>{t("home.adjustGoalHint")}</Text>
     </Pressable>
   );
 }

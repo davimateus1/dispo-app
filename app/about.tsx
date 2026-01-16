@@ -1,11 +1,13 @@
 import { View, Text, StyleSheet, ScrollView, Pressable } from "react-native";
 import { useMemo } from "react";
 import { Ionicons } from "@expo/vector-icons";
+import { useTranslation } from "react-i18next";
 import { useTheme } from "@/theme/ThemeProvider";
 import { useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 export default function AboutScreen() {
+  const { t } = useTranslation();
   const { colors } = useTheme();
   const router = useRouter();
   const styles = useMemo(() => createStyles(colors), [colors]);
@@ -28,170 +30,144 @@ export default function AboutScreen() {
         <View style={styles.logoSection}>
           <Ionicons name="flash" size={64} color={colors.primary} />
           <Text style={styles.appName}>Dispo</Text>
-          <Text style={styles.version}>v1.0.0</Text>
+          <Text style={styles.version}>{t("about.version")}</Text>
         </View>
 
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>O que é Dispo?</Text>
-          <Text style={styles.text}>
-            Dispo é um aplicativo completo de monitoramento de disposição e
-            bem-estar. Registre sua energia nos 3 períodos do dia (manhã, tarde,
-            noite), complete hábitos saudáveis, desbloqueie conquistas e receba
-            insights personalizados baseados em IA para transformar seu dia a
-            dia.
-          </Text>
+          <Text style={styles.sectionTitle}>{t("about.whatIs")}</Text>
+          <Text style={styles.text}>{t("about.description")}</Text>
         </View>
 
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Funcionalidades Principais</Text>
+          <Text style={styles.sectionTitle}>{t("about.mainFeatures")}</Text>
 
           <Text style={styles.featureItem}>
-            ⚡ <Text style={{ fontWeight: "600" }}>Registro de Energia:</Text>{" "}
-            Avalie sua disposição 3x ao dia (escala 0-10) com comentários
-            opcionais
+            {t("about.energyTracking")}{" "}
+            <Text style={{ fontWeight: "600" }}></Text>{" "}
+            {t("about.energyTrackingDesc")}
           </Text>
 
           <Text style={styles.featureItem}>
-            🔥 <Text style={{ fontWeight: "600" }}>Sistema de Ofensiva:</Text>{" "}
-            Mantenha sequência de dias com 3+ registros. Acompanhe seu streak em
-            tempo real
+            {t("about.streakSystem")}{" "}
+            <Text style={{ fontWeight: "600" }}></Text>{" "}
+            {t("about.streakSystemDesc")}
           </Text>
 
           <Text style={styles.featureItem}>
-            🏆 <Text style={{ fontWeight: "600" }}>15 Conquistas:</Text>{" "}
-            Desbloqueie badges como "Primeira Semana", "Dia de Ouro",
-            "Madrugador" e mais
+            {t("about.achievements")}{" "}
+            <Text style={{ fontWeight: "600" }}></Text>{" "}
+            {t("about.achievementsDesc")}
           </Text>
 
           <Text style={styles.featureItem}>
-            ✅{" "}
-            <Text style={{ fontWeight: "600" }}>Checklist de Bem-estar:</Text>{" "}
-            Complete 4 hábitos diários (hidratação, refeição, movimento, foco)
+            {t("about.wellnessChecklist")}{" "}
+            <Text style={{ fontWeight: "600" }}></Text>{" "}
+            {t("about.wellnessChecklistDesc")}
           </Text>
 
           <Text style={styles.featureItem}>
-            📊{" "}
-            <Text style={{ fontWeight: "600" }}>Gráficos e Estatísticas:</Text>{" "}
-            Visualize evolução semanal/mensal, médias por período, melhores e
-            piores dias
+            {t("about.chartsStats")} <Text style={{ fontWeight: "600" }}></Text>{" "}
+            {t("about.chartsStatsDesc")}
           </Text>
 
           <Text style={styles.featureItem}>
-            🎯 <Text style={{ fontWeight: "600" }}>Meta Personalizada:</Text>{" "}
-            Defina sua meta de energia média e acompanhe progresso diário
+            {t("about.customGoal")} <Text style={{ fontWeight: "600" }}></Text>{" "}
+            {t("about.customGoalDesc")}
           </Text>
 
           <Text style={styles.featureItem}>
-            🧠 <Text style={{ fontWeight: "600" }}>Insights Automáticos:</Text>{" "}
-            Análise inteligente de padrões com recomendações personalizadas
+            {t("about.autoInsights")}{" "}
+            <Text style={{ fontWeight: "600" }}></Text>{" "}
+            {t("about.autoInsightsDesc")}
           </Text>
 
           <Text style={styles.featureItem}>
-            🤖 <Text style={{ fontWeight: "600" }}>Dicas com IA:</Text>{" "}
-            Sugestões geradas automaticamente por IA baseadas no seu histórico
+            {t("about.aiTips")} <Text style={{ fontWeight: "600" }}></Text>{" "}
+            {t("about.aiTipsDesc")}
           </Text>
 
           <Text style={styles.featureItem}>
-            🔔{" "}
-            <Text style={{ fontWeight: "600" }}>
-              Notificações Inteligentes:
-            </Text>{" "}
-            Configure lembretes personalizados para cada período do dia
+            {t("about.smartNotifications")}{" "}
+            <Text style={{ fontWeight: "600" }}></Text>{" "}
+            {t("about.smartNotificationsDesc")}
           </Text>
 
           <Text style={styles.featureItem}>
-            🎨 <Text style={{ fontWeight: "600" }}>21 Avatares Temáticos:</Text>{" "}
-            Personalize seu perfil com ícones de energia (Furacão, Sol, Raio,
-            Átomo...)
+            {t("about.avatars")} <Text style={{ fontWeight: "600" }}></Text>{" "}
+            {t("about.avatarsDesc")}
           </Text>
 
           <Text style={styles.featureItem}>
-            📱{" "}
-            <Text style={{ fontWeight: "600" }}>Sincronização em Nuvem:</Text>{" "}
-            Acesse seus dados de qualquer dispositivo com Firebase
+            {t("about.cloudSync")} <Text style={{ fontWeight: "600" }}></Text>{" "}
+            {t("about.cloudSyncDesc")}
           </Text>
 
           <Text style={styles.featureItem}>
-            🌙 <Text style={{ fontWeight: "600" }}>Tema Escuro/Claro:</Text>{" "}
-            Interface adaptável para conforto visual em qualquer hora
+            {t("about.darkLight")} <Text style={{ fontWeight: "600" }}></Text>{" "}
+            {t("about.darkLightDesc")}
           </Text>
         </View>
 
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Como Usar o Dispo</Text>
+          <Text style={styles.sectionTitle}>{t("about.howToUse")}</Text>
 
           <Text style={styles.text}>
-            <Text style={{ fontWeight: "600" }}>1. Configure seu Perfil</Text>
+            <Text style={{ fontWeight: "600" }}>{t("about.step1")}</Text>
             {"\n"}
-            Escolha seu avatar favorito e defina sua meta de energia inicial
+            {t("about.step1Desc")}
           </Text>
 
           <Text style={styles.text}>
-            <Text style={{ fontWeight: "600" }}>
-              2. Registre sua Disposição
-            </Text>
+            <Text style={{ fontWeight: "600" }}>{t("about.step2")}</Text>
             {"\n"}
-            Faça pelo menos 3 registros por dia (manhã, tarde, noite) para
-            manter a ofensiva
+            {t("about.step2Desc")}
           </Text>
 
           <Text style={styles.text}>
-            <Text style={{ fontWeight: "600" }}>3. Complete o Checklist</Text>
+            <Text style={{ fontWeight: "600" }}>{t("about.step3")}</Text>
             {"\n"}
-            Marque hábitos diários: 2L de água, refeição balanceada, 10min de
-            movimento, 25min de foco
+            {t("about.step3Desc")}
           </Text>
 
           <Text style={styles.text}>
-            <Text style={{ fontWeight: "600" }}>4. Acompanhe Estatísticas</Text>
+            <Text style={{ fontWeight: "600" }}>{t("about.step4")}</Text>
             {"\n"}
-            Veja gráficos de evolução, identifique padrões e descubra seu melhor
-            período
+            {t("about.step4Desc")}
           </Text>
 
           <Text style={styles.text}>
-            <Text style={{ fontWeight: "600" }}>5. Desbloqueie Conquistas</Text>
+            <Text style={{ fontWeight: "600" }}>{t("about.step5")}</Text>
             {"\n"}
-            Alcance metas e ganhe badges especiais conforme progride
+            {t("about.step5Desc")}
           </Text>
 
           <Text style={styles.text}>
-            <Text style={{ fontWeight: "600" }}>6. Use Insights e IA</Text>
+            <Text style={{ fontWeight: "600" }}>{t("about.step6")}</Text>
             {"\n"}
-            Receba dicas automáticas e sugestões personalizadas por inteligência
-            artificial
+            {t("about.step6Desc")}
           </Text>
         </View>
 
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Privacidade & Dados</Text>
+          <Text style={styles.sectionTitle}>{t("about.privacyData")}</Text>
           <Text style={styles.text}>
-            <Text style={{ fontWeight: "600" }}>Armazenamento Local:</Text> Seus
-            dados são armazenados localmente no seu celular para acesso rápido e
-            offline.
+            <Text style={{ fontWeight: "600" }}>{t("about.localStorage")}</Text>{" "}
+            {t("about.localStorageDesc")}
           </Text>
           <Text style={styles.text}>
-            <Text style={{ fontWeight: "600" }}>Sincronização na Nuvem:</Text>{" "}
-            Quando você está autenticado, seus dados também são sincronizados
-            com Firebase (Google Cloud) para backup seguro e acesso entre
-            dispositivos.
+            <Text style={{ fontWeight: "600" }}>{t("about.cloudSync2")}</Text>{" "}
+            {t("about.cloudSyncDesc2")}
           </Text>
           <Text style={styles.text}>
-            <Text style={{ fontWeight: "600" }}>IA:</Text> Requisições para
-            gerar dicas personalizadas são feitas apenas quando você solicita.
+            <Text style={{ fontWeight: "600" }}>{t("about.aiData")}</Text>{" "}
+            {t("about.aiDataDesc")}
           </Text>
-          <Text style={styles.text}>
-            Todos os dados são criptografados em trânsito. Você controla seu
-            acesso através de autenticação segura.
-          </Text>
+          <Text style={styles.text}>{t("about.dataEncryption")}</Text>
         </View>
 
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Contato & Feedback</Text>
-          <Text style={styles.text}>
-            Gostaria de enviar feedback ou sugerir uma feature? Envie um email
-            para: feedback@dispo.app
-          </Text>
+          <Text style={styles.sectionTitle}>{t("about.contactFeedback")}</Text>
+          <Text style={styles.text}>{t("about.feedbackText")}</Text>
         </View>
       </ScrollView>
     </View>

@@ -9,6 +9,7 @@ import {
 } from "react-native";
 import { useState, useMemo, useEffect } from "react";
 import { Ionicons } from "@expo/vector-icons";
+import { useTranslation } from "react-i18next";
 import { useTheme } from "@/theme/ThemeProvider";
 import { useRouter } from "expo-router";
 import { StorageService } from "@/services/storage";
@@ -27,21 +28,23 @@ const getPeriod = (time: string): "morning" | "afternoon" | "night" | null => {
   return null;
 };
 
-const getPeriodRange = (period: "morning" | "afternoon" | "night") => {
+const getPeriodRange = (period: "morning" | "afternoon" | "night", t: any) => {
   const ranges = {
-    morning: "05:00 - 11:59",
-    afternoon: "12:00 - 18:59",
-    night: "19:00 - 23:59",
+    morning: t("notifications.morningRange"),
+    afternoon: t("notifications.afternoonRange"),
+    night: t("notifications.nightRange"),
   };
   return ranges[period];
 };
 
 export default function NotificationsSettingsScreen() {
+  const { t } = useTranslation();
   const { colors } = useTheme();
   const router = useRouter();
   const styles = useMemo(() => createStyles(colors), [colors]);
   const insets = useSafeAreaInsets();
   const [settings, setSettings] = useState<UserSettings | null>(null);
+
   const [errors, setErrors] = useState<{
     morning?: string;
     afternoon?: string;
@@ -119,17 +122,17 @@ export default function NotificationsSettingsScreen() {
       if (key === "morningTime") {
         setErrors((prev) => ({
           ...prev,
-          morning: "Formato inválido. Use HH:mm (ex: 08:00)",
+          morning: t("notifications.invalidFormat"),
         }));
       } else if (key === "afternoonTime") {
         setErrors((prev) => ({
           ...prev,
-          afternoon: "Formato inválido. Use HH:mm (ex: 14:00)",
+          afternoon: t("notifications.invalidFormat"),
         }));
       } else if (key === "nightTime") {
         setErrors((prev) => ({
           ...prev,
-          night: "Formato inválido. Use HH:mm (ex: 20:00)",
+          night: t("notifications.invalidFormat"),
         }));
       }
       return;
@@ -147,17 +150,23 @@ export default function NotificationsSettingsScreen() {
       if (key === "morningTime") {
         setErrors((prev) => ({
           ...prev,
-          morning: `Deve ser manhã (${getPeriodRange("morning")})`,
+          morning: t("notifications.mustBeMorning", {
+            range: getPeriodRange("morning", t),
+          }),
         }));
       } else if (key === "afternoonTime") {
         setErrors((prev) => ({
           ...prev,
-          afternoon: `Deve ser tarde (${getPeriodRange("afternoon")})`,
+          afternoon: t("notifications.mustBeAfternoon", {
+            range: getPeriodRange("afternoon", t),
+          }),
         }));
       } else if (key === "nightTime") {
         setErrors((prev) => ({
           ...prev,
-          night: `Deve ser noite (${getPeriodRange("night")})`,
+          night: t("notifications.mustBeNight", {
+            range: getPeriodRange("night", t),
+          }),
         }));
       }
       return;
@@ -188,7 +197,12 @@ export default function NotificationsSettingsScreen() {
   const handleTestNotification = async (
     period: "morning" | "afternoon" | "night"
   ) => {
-    await NotificationService.testNotification(period);
+    const messages = {
+      morning: t("notifications.morningMessage"),
+      afternoon: t("notifications.afternoonMessage"),
+      night: t("notifications.nightMessage"),
+    };
+    await NotificationService.testNotification(period, messages[period]);
   };
 
   if (!settings) return null;
@@ -201,7 +215,9 @@ export default function NotificationsSettingsScreen() {
       >
         <View style={styles.section}>
           <View style={styles.sectionHeader}>
-            <Text style={styles.sectionTitle}>Notificações Push</Text>
+            <Text style={styles.sectionTitle}>
+              {t("notifications.pushNotifications")}
+            </Text>
             <Switch
               value={settings.notificationsEnabled}
               onValueChange={(v) => {
@@ -218,8 +234,12 @@ export default function NotificationsSettingsScreen() {
         {settings.notificationsEnabled && (
           <>
             <View style={styles.section}>
-              <Text style={styles.sectionTitle}>☀️ Manhã</Text>
-              <Text style={styles.periodHint}>{getPeriodRange("morning")}</Text>
+              <Text style={styles.sectionTitle}>
+                {t("notifications.morning")}
+              </Text>
+              <Text style={styles.periodHint}>
+                {getPeriodRange("morning", t)}
+              </Text>
               <View style={styles.timeInputContainer}>
                 <View style={styles.inputWrapper}>
                   <TextInput
@@ -253,15 +273,19 @@ export default function NotificationsSettingsScreen() {
                   ]}
                   onPress={() => handleTestNotification("morning")}
                 >
-                  <Text style={styles.testButtonText}>Testar</Text>
+                  <Text style={styles.testButtonText}>
+                    {t("notifications.test")}
+                  </Text>
                 </Pressable>
               </View>
             </View>
 
             <View style={styles.section}>
-              <Text style={styles.sectionTitle}>☀️ Tarde</Text>
+              <Text style={styles.sectionTitle}>
+                {t("notifications.afternoon")}
+              </Text>
               <Text style={styles.periodHint}>
-                {getPeriodRange("afternoon")}
+                {getPeriodRange("afternoon", t)}
               </Text>
               <View style={styles.timeInputContainer}>
                 <View style={styles.inputWrapper}>
@@ -296,14 +320,20 @@ export default function NotificationsSettingsScreen() {
                   ]}
                   onPress={() => handleTestNotification("afternoon")}
                 >
-                  <Text style={styles.testButtonText}>Testar</Text>
+                  <Text style={styles.testButtonText}>
+                    {t("notifications.test")}
+                  </Text>
                 </Pressable>
               </View>
             </View>
 
             <View style={styles.section}>
-              <Text style={styles.sectionTitle}>🌙 Noite</Text>
-              <Text style={styles.periodHint}>{getPeriodRange("night")}</Text>
+              <Text style={styles.sectionTitle}>
+                {t("notifications.night")}
+              </Text>
+              <Text style={styles.periodHint}>
+                {getPeriodRange("night", t)}
+              </Text>
               <View style={styles.timeInputContainer}>
                 <View style={styles.inputWrapper}>
                   <TextInput
@@ -337,7 +367,9 @@ export default function NotificationsSettingsScreen() {
                   ]}
                   onPress={() => handleTestNotification("night")}
                 >
-                  <Text style={styles.testButtonText}>Testar</Text>
+                  <Text style={styles.testButtonText}>
+                    {t("notifications.test")}
+                  </Text>
                 </Pressable>
               </View>
             </View>

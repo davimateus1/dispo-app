@@ -11,6 +11,8 @@ import {
 } from "react-native";
 import { useRouter, useFocusEffect } from "expo-router";
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
+import i18n from "@/config/i18n";
 import { useEnergyDataContext } from "@/hooks/EnergyDataContext";
 import { InsightsGenerator } from "@/utils/insights";
 import { PrimaryButton } from "@/components/PrimaryButton";
@@ -36,6 +38,7 @@ import { getTodayKey, getLocalDateKey } from "@/utils/dateUtils";
 const screenWidth = Dimensions.get("window").width;
 
 export default function HomeScreen() {
+  const { t } = useTranslation();
   const router = useRouter();
   const { entries, getTodayAverage, getPeriodComparison, refresh } =
     useEnergyDataContext();
@@ -69,13 +72,17 @@ export default function HomeScreen() {
   useEffect(() => {
     fetchAiTips();
     checkNewAchievements();
-  }, [entries]);
+  }, [entries, i18n.language]);
 
   const todayAverage = getTodayAverage();
   const periodData = getPeriodComparison();
-  const insights = InsightsGenerator.generateInsights(entries);
-  const habitIdeas = InsightsGenerator.generateHabits(entries);
-  const actionPlan = InsightsGenerator.generateActionPlan(entries);
+  const insights = InsightsGenerator.generateInsights(
+    entries,
+    t,
+    i18n.language
+  );
+  const habitIdeas = InsightsGenerator.generateHabits(entries, t);
+  const actionPlan = InsightsGenerator.generateActionPlan(entries, t);
 
   const todayKey = getTodayKey();
 
@@ -175,7 +182,11 @@ export default function HomeScreen() {
   const fetchAiTips = async () => {
     setAiLoading(true);
     try {
-      const generated = await AiService.getEnergyTips(entries);
+      const generated = await AiService.getEnergyTips(
+        entries,
+        i18n.language,
+        t
+      );
       setAiTips(generated);
     } finally {
       setAiLoading(false);
@@ -195,7 +206,7 @@ export default function HomeScreen() {
     const normalized = goalInput.replace(",", ".");
     const newGoal = parseFloat(normalized);
     if (isNaN(newGoal) || newGoal < 0 || newGoal > 10) {
-      alert("Por favor, insira um valor entre 0 e 10");
+      alert(t("home.goalValidation"));
       return;
     }
 
@@ -217,7 +228,9 @@ export default function HomeScreen() {
   });
 
   const chartLabels = last7Days.map((_, idx) =>
-    idx === last7Days.length - 1 ? "Hoje" : `${last7Days.length - 1 - idx}d`
+    idx === last7Days.length - 1
+      ? t("home.today")
+      : `${last7Days.length - 1 - idx}d`
   );
 
   const weeklySeries = last7Days.map((date) => {
@@ -284,15 +297,41 @@ export default function HomeScreen() {
     ],
   };
 
-  const ptWeekdays = [
-    "domingo",
-    "segunda",
-    "terça",
-    "quarta",
-    "quinta",
-    "sexta",
-    "sábado",
-  ];
+  const getWeekdays = () => {
+    const lang = i18n.language;
+    if (lang === "en") {
+      return [
+        "sunday",
+        "monday",
+        "tuesday",
+        "wednesday",
+        "thursday",
+        "friday",
+        "saturday",
+      ];
+    } else if (lang === "es") {
+      return [
+        "domingo",
+        "lunes",
+        "martes",
+        "miércoles",
+        "jueves",
+        "viernes",
+        "sábado",
+      ];
+    }
+    return [
+      "domingo",
+      "segunda",
+      "terça",
+      "quarta",
+      "quinta",
+      "sexta",
+      "sábado",
+    ];
+  };
+
+  const weekdays = getWeekdays();
 
   const weekStart = (() => {
     const d = new Date();
@@ -333,8 +372,8 @@ export default function HomeScreen() {
     .filter((x) => x.avg > 0);
 
   const weeklySorted = [...weeklyAvgs].sort((a, b) => b.avg - a.avg);
-  const weeklyBestDays = weeklySorted.slice(0, 2).map((x) => ptWeekdays[x.wd]);
-  const weeklyLowDays = weeklySorted.slice(-2).map((x) => ptWeekdays[x.wd]);
+  const weeklyBestDays = weeklySorted.slice(0, 2).map((x) => weekdays[x.wd]);
+  const weeklyLowDays = weeklySorted.slice(-2).map((x) => weekdays[x.wd]);
 
   const threeMonthsAgo = new Date();
   threeMonthsAgo.setMonth(threeMonthsAgo.getMonth() - 3);
@@ -366,7 +405,7 @@ export default function HomeScreen() {
 
   const monthlyBestDays = monthlyWeekdayAvgs
     .slice(0, 2)
-    .map((x) => ptWeekdays[x.wd]);
+    .map((x) => weekdays[x.wd]);
 
   return (
     <View style={{ flex: 1 }}>
@@ -395,7 +434,7 @@ export default function HomeScreen() {
             <HomeHero todayAverage={todayAverage} />
 
             <PrimaryButton
-              title="Registrar disposição agora"
+              title={t("home.registerNow")}
               onPress={() => router.push("/check-in")}
             />
 
@@ -440,13 +479,13 @@ export default function HomeScreen() {
             />
 
             <InsightsSection
-              title="Insights automáticos"
+              title={t("home.autoInsights")}
               icon="bulb"
               items={insights}
             />
 
             <InsightsSection
-              title="Sugestões de hábitos"
+              title={t("home.habitSuggestions")}
               icon="leaf"
               items={habitIdeas}
             />
@@ -454,11 +493,11 @@ export default function HomeScreen() {
             <MotivationLinks />
 
             <InsightsSection
-              title="Dicas por IA"
+              title={t("home.aiTips")}
               icon="chatbox-ellipses-outline"
               items={aiTips}
               loading={aiLoading}
-              emptyMessage="Registre alguns dias de energia para liberar dicas personalizadas."
+              emptyMessage={t("home.aiTipsEmpty")}
             />
           </>
         )}
@@ -479,11 +518,11 @@ export default function HomeScreen() {
             onPress={(e) => e.stopPropagation()}
           >
             <Text style={[styles.modalTitle, { color: colors.text }]}>
-              Ajustar Meta
+              {t("home.adjustGoal")}
             </Text>
 
             <Text style={{ color: colors.textSecondary, fontSize: 14 }}>
-              Digite a sua meta de energia média (0-10)
+              {t("home.goalInstruction")}
             </Text>
 
             <TextInput
@@ -495,7 +534,7 @@ export default function HomeScreen() {
                   backgroundColor: colors.surface,
                 },
               ]}
-              placeholder="Ex: 7.5"
+              placeholder={t("home.goalPlaceholder")}
               placeholderTextColor={colors.textSecondary}
               value={goalInput}
               onChangeText={setGoalInput}
@@ -516,7 +555,7 @@ export default function HomeScreen() {
                 onPress={handleCancelGoal}
               >
                 <Text style={{ color: colors.text, fontWeight: "600" }}>
-                  Cancelar
+                  {t("common.cancel")}
                 </Text>
               </Pressable>
               <Pressable
@@ -527,7 +566,7 @@ export default function HomeScreen() {
                 onPress={handleSaveGoal}
               >
                 <Text style={{ color: "white", fontWeight: "600" }}>
-                  Salvar
+                  {t("common.save")}
                 </Text>
               </Pressable>
             </View>

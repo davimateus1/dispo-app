@@ -8,12 +8,6 @@ const STREAK_ALERT_STORAGE_KEY = "dispo_streak_alert_ids";
 
 const isExpoGo = Constants.executionEnvironment === ("expo" as any);
 
-const messages = {
-  morning: "Bom dia! 🌅 Que tal registrar sua disposição agora?",
-  afternoon: "Boa tarde! ☀️ Como está sua energia?",
-  night: "Boa noite! 🌙 Registre sua disposição do dia.",
-};
-
 if (!isExpoGo) {
   Notifications.setNotificationHandler({
     handleNotification: async () => ({
@@ -49,7 +43,14 @@ export const NotificationService = {
     }
   },
 
-  async scheduleNotifications(settings: UserSettings): Promise<void> {
+  async scheduleNotifications(
+    settings: UserSettings,
+    messages?: {
+      morning: string;
+      afternoon: string;
+      night: string;
+    }
+  ): Promise<void> {
     if (isExpoGo) {
       console.log("Agendamento de notificações desabilitado no Expo Go");
       return;
@@ -60,18 +61,24 @@ export const NotificationService = {
 
       if (!settings.notificationsEnabled) return;
 
+      const msgs = messages || {
+        morning: "Bom dia! 🌅 Que tal registrar sua disposição agora?",
+        afternoon: "Boa tarde! ☀️ Como está sua energia?",
+        night: "Boa noite! 🌙 Registre sua disposição do dia.",
+      };
+
       const times = [
         {
           period: "morning",
           time: settings.morningTime,
-          msg: messages.morning,
+          msg: msgs.morning,
         },
         {
           period: "afternoon",
           time: settings.afternoonTime,
-          msg: messages.afternoon,
+          msg: msgs.afternoon,
         },
-        { period: "night", time: settings.nightTime, msg: messages.night },
+        { period: "night", time: settings.nightTime, msg: msgs.night },
       ];
 
       const notificationIds = [];
@@ -137,13 +144,29 @@ export const NotificationService = {
     }
   },
 
-  async scheduleStreakAlerts(streak: number, missingToday: number) {
+  async scheduleStreakAlerts(
+    streak: number,
+    missingToday: number,
+    messages?: {
+      title: string;
+      body: string;
+    }
+  ) {
     if (isExpoGo) return;
 
     try {
       await this.clearStreakAlerts();
 
       if (streak <= 0 || missingToday <= 0) return;
+
+      const msgs = messages || {
+        title: "Ofensiva em risco",
+        body: `Faltam ${missingToday} registro${
+          missingToday === 1 ? "" : "s"
+        } hoje para manter sua ofensiva de ${streak} dia${
+          streak === 1 ? "" : "s"
+        }.`,
+      };
 
       const now = new Date();
       const alertHours = [21, 22, 23];
@@ -156,12 +179,8 @@ export const NotificationService = {
 
         const id = await Notifications.scheduleNotificationAsync({
           content: {
-            title: "Ofensiva em risco",
-            body: `Faltam ${missingToday} registro${
-              missingToday === 1 ? "" : "s"
-            } hoje para manter sua ofensiva de ${streak} dia${
-              streak === 1 ? "" : "s"
-            }.`,
+            title: msgs.title,
+            body: msgs.body,
             sound: "default",
             badge: 1,
           },
@@ -185,12 +204,13 @@ export const NotificationService = {
   },
 
   async testNotification(
-    period: "morning" | "afternoon" | "night"
+    period: "morning" | "afternoon" | "night",
+    message: string
   ): Promise<void> {
     await Notifications.scheduleNotificationAsync({
       content: {
         title: "Dispo ⚡",
-        body: messages[period],
+        body: message,
         sound: "default",
         badge: 1,
       },
@@ -207,21 +227,21 @@ export const NotificationService = {
         minute: 0,
         identifier: "morning",
         title: "Como você está?",
-        body: messages.morning,
+        body: "Bom dia! 🌅 Que tal registrar sua disposição agora?",
       },
       {
         hour: 14,
         minute: 0,
         identifier: "afternoon",
         title: "Como você está?",
-        body: messages.afternoon,
+        body: "Boa tarde! ☀️ Como está sua energia?",
       },
       {
         hour: 20,
         minute: 0,
         identifier: "night",
         title: "Como você está?",
-        body: messages.night,
+        body: "Boa noite! 🌙 Registre sua disposição do dia.",
       },
     ];
 

@@ -2,11 +2,13 @@ import { useEffect, useMemo, useRef } from "react";
 import { Text, StyleSheet, Animated } from "react-native";
 import { useRouter } from "expo-router";
 import { LinearGradient } from "expo-linear-gradient";
+import { useTranslation } from "react-i18next";
 import { useTheme } from "@/theme/ThemeProvider";
 import { useAuth } from "@/hooks/AuthContext";
 import { Logo } from "@/components/Logo";
 
 export default function SplashScreen() {
+  const { t } = useTranslation();
   const router = useRouter();
   const { colors } = useTheme();
   const { user, loading: authLoading } = useAuth();
@@ -52,7 +54,7 @@ export default function SplashScreen() {
     >
       <Animated.View style={[styles.content, { opacity: fadeAnim }]}>
         <Logo />
-        <Text style={styles.slogan}>Sua disposição, no seu tempo.</Text>
+        <Text style={styles.slogan}>{t("common.slogan")}</Text>
       </Animated.View>
     </LinearGradient>
   );

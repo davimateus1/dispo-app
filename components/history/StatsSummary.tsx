@@ -1,6 +1,7 @@
 import { useMemo } from "react";
 import { View, Text, StyleSheet } from "react-native";
 import { useTheme } from "@/theme/ThemeProvider";
+import { useTranslation } from "react-i18next";
 
 type Stats = {
   average: number;
@@ -14,12 +15,13 @@ type Props = {
 
 export function StatsSummary({ stats }: Props) {
   const { colors } = useTheme();
+  const { t } = useTranslation();
   const styles = useMemo(() => createStyles(colors), [colors]);
 
   const cards = [
-    { label: "Média", value: stats.average, color: colors.primary },
-    { label: "Máxima", value: stats.highest, color: colors.success },
-    { label: "Mínima", value: stats.lowest, color: colors.error },
+    { label: t("trend.average"), value: stats.average, color: colors.primary },
+    { label: t("trend.maximum"), value: stats.highest, color: colors.success },
+    { label: t("trend.minimum"), value: stats.lowest, color: colors.error },
   ];
 
   return (

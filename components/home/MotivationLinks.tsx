@@ -8,32 +8,34 @@ import {
 import { Ionicons } from "@expo/vector-icons";
 import { useMemo } from "react";
 import { useTheme } from "@/theme/ThemeProvider";
-
-const LINKS = [
-  {
-    icon: "play-circle" as const,
-    label: "Vídeo rápido: 5 minutos de alongamento guiado",
-    url: "https://www.youtube.com/watch?v=ceQYvwG3Htk",
-  },
-  {
-    icon: "sparkles-outline" as const,
-    label: "Respiração para recuperar energia em 2 minutos",
-    url: "https://www.instagram.com/reel/DJzOd-6xXo3/",
-  },
-  {
-    icon: "bulb-outline" as const,
-    label: "Como planejar um bloco de foco curto",
-    url: "https://www.instagram.com/reel/DN0GwYM3okx/?hl=pt",
-  },
-];
+import { useTranslation } from "react-i18next";
 
 export function MotivationLinks() {
   const { colors } = useTheme();
+  const { t } = useTranslation();
   const styles = useMemo(() => createStyles(colors), [colors]);
+
+  const LINKS = [
+    {
+      icon: "play-circle" as const,
+      labelKey: "motivation.videoLabel",
+      url: "https://www.youtube.com/watch?v=ceQYvwG3Htk",
+    },
+    {
+      icon: "sparkles-outline" as const,
+      labelKey: "motivation.breathingLabel",
+      url: "https://www.instagram.com/reel/DJzOd-6xXo3/",
+    },
+    {
+      icon: "bulb-outline" as const,
+      labelKey: "motivation.focusLabel",
+      url: "https://www.instagram.com/reel/DN0GwYM3okx/?hl=pt",
+    },
+  ];
 
   return (
     <View style={styles.section}>
-      <Text style={styles.title}>Motivação e prática</Text>
+      <Text style={styles.title}>{t("motivation.title")}</Text>
       {LINKS.map((link) => (
         <TouchableOpacity
           key={link.url}
@@ -42,7 +44,7 @@ export function MotivationLinks() {
           activeOpacity={0.85}
         >
           <Ionicons name={link.icon} size={22} color={colors.primary} />
-          <Text style={styles.linkText}>{link.label}</Text>
+          <Text style={styles.linkText}>{t(link.labelKey)}</Text>
         </TouchableOpacity>
       ))}
     </View>

@@ -1,21 +1,23 @@
 import type { DailyStats, EnergyEntry, Period } from "@/types";
 import { getLocalDateKey } from "./dateUtils";
 
+type TranslateFunction = (key: string, params?: any) => string;
+
 export const InsightsGenerator = {
-  generateInsights(entries: EnergyEntry[]): string[] {
+  generateInsights(
+    entries: EnergyEntry[],
+    t: TranslateFunction,
+    language: string = "pt"
+  ): string[] {
     if (entries.length < 7) {
-      return [
-        "Continue registrando sua disposição para receber insights personalizados.",
-      ];
+      return [t("insights.keepRegistering")];
     }
 
     const sixMonthsAgo = Date.now() - 6 * 30 * 24 * 60 * 60 * 1000;
     const recentEntries = entries.filter((e) => e.timestamp >= sixMonthsAgo);
 
     if (recentEntries.length < 7) {
-      return [
-        "Continue registrando sua disposição para receber insights personalizados.",
-      ];
+      return [t("insights.keepRegistering")];
     }
 
     const insights: string[] = [];
@@ -26,33 +28,28 @@ export const InsightsGenerator = {
     )[0];
 
     if (bestPeriod) {
-      const periodNames = {
-        morning: "manhã",
-        afternoon: "tarde",
-        night: "noite",
-      };
-      insights.push(
-        `Você tende a ter mais energia pela ${
-          periodNames[bestPeriod[0] as keyof typeof periodNames]
-        }.`
-      );
+      insights.push(t(`insights.bestPeriod.${bestPeriod[0]}`));
     }
 
     const dayAverages = this.calculateDayAverages(recentEntries);
     if (dayAverages.length > 0) {
       const bestDay = dayAverages.sort((a, b) => b.average - a.average)[0];
       const bestDate = new Date(bestDay.date + "T00:00:00");
-      const formattedDate = bestDate.toLocaleDateString("pt-BR", {
+      const locale =
+        language === "pt" ? "pt-BR" : language === "es" ? "es-ES" : "en-US";
+      const formattedDate = bestDate.toLocaleDateString(locale, {
         day: "2-digit",
         month: "2-digit",
       });
-      const dayName = bestDate.toLocaleDateString("pt-BR", {
+      const dayName = bestDate.toLocaleDateString(locale, {
         weekday: "long",
       });
       insights.push(
-        `Seu melhor dia foi ${formattedDate} (${dayName}) com disposição ${bestDay.average.toFixed(
-          1
-        )}.`
+        t("insights.yourBestDay", {
+          date: formattedDate,
+          day: dayName,
+          score: bestDay.average.toFixed(1),
+        })
       );
     }
 
@@ -68,18 +65,16 @@ export const InsightsGenerator = {
         sevenToFourteenDaysAgo.length;
 
       if (recentAvg > olderAvg + 0.5) {
-        insights.push(
-          "Sua energia tem aumentado nos últimos dias. Continue assim!"
-        );
+        insights.push(t("insights.energyIncreasing"));
       } else if (recentAvg < olderAvg - 0.5) {
-        insights.push("Sua energia tem diminuído. Considere descansar mais.");
+        insights.push(t("insights.energyDecreasing"));
       }
     }
 
     return insights.slice(0, 3);
   },
 
-  generateTips(entries: EnergyEntry[]): string[] {
+  generateTips(entries: EnergyEntry[], t: TranslateFunction): string[] {
     const tips: string[] = [];
 
     if (entries.length === 0) {
@@ -193,11 +188,9 @@ export const InsightsGenerator = {
     return tips.slice(0, 3);
   },
 
-  generateHabits(entries: EnergyEntry[]): string[] {
+  generateHabits(entries: EnergyEntry[], t: TranslateFunction): string[] {
     if (entries.length === 0) {
-      return [
-        "Separe 5 minutos para planejar o dia e registrar sua disposição após cada bloco (manhã, tarde, noite).",
-      ];
+      return [t("insights.planYourDay")];
     }
 
     const habits: string[] = [];
@@ -206,62 +199,36 @@ export const InsightsGenerator = {
 
     const lowPeriod = this.findLowestPeriod(entries);
     if (lowPeriod) {
-      const periodMap = {
-        morning: "manhã",
-        afternoon: "tarde",
-        night: "noite",
-      } as const;
-      habits.push(
-        `Reserve 10 minutos na ${periodMap[lowPeriod]} para respiração ou alongamento para recuperar energia.`
-      );
+      habits.push(t(`insights.reserveTime.${lowPeriod}`));
     }
 
     if (averageScore < 6) {
-      habits.push(
-        "Inclua uma caminhada curta entre tarefas para não deixar a energia cair de uma vez.",
-        "Crie um lembrete de água a cada 2 horas até bater 2 litros diários."
-      );
+      habits.push(t("insights.walkBetweenTasks"), t("insights.waterReminder"));
     } else {
-      habits.push(
-        "Proteja um bloco de foco de 25 minutos sem interrupções logo após seu pico de energia.",
-        "Feche o dia anotando 1 coisa que funcionou bem para repetir amanhã."
-      );
+      habits.push(t("insights.focusBlock"), t("insights.endDayNote"));
     }
 
     return habits.slice(0, 3);
   },
 
-  generateActionPlan(entries: EnergyEntry[]): string[] {
+  generateActionPlan(entries: EnergyEntry[], t: TranslateFunction): string[] {
     if (entries.length < 3) {
-      return [
-        "Faça 3 registros em dias diferentes para liberar um plano de ação personalizado.",
-      ];
+      return [t("insights.makeThreeRecords")];
     }
 
     const actions: string[] = [];
     const lowPeriod = this.findLowestPeriod(entries);
     if (lowPeriod) {
-      const periodMap = {
-        morning: "manhã",
-        afternoon: "tarde",
-        night: "noite",
-      } as const;
-      actions.push(
-        `Identificamos que sua energia costuma cair na ${periodMap[lowPeriod]}. Programe um lembrete de pausa leve 1 hora antes desse horário.`
-      );
+      actions.push(t(`insights.lowPeriodAction.${lowPeriod}`));
     }
 
     const lastThree = entries.slice(-3);
     const hasComments = lastThree.some((e) => Boolean(e.comment?.trim()));
     if (!hasComments) {
-      actions.push(
-        "Adicione um detalhe rápido nas notas (sono, estresse, alimentação) para que os insights fiquem mais assertivos."
-      );
+      actions.push(t("insights.addDetailsToNotes"));
     }
 
-    actions.push(
-      "Use o checklist diário para marcar hidratação, refeição equilibrada, movimento e bloco de foco. Isso ajuda a equilibrar os períodos mais baixos."
-    );
+    actions.push(t("insights.useChecklist"));
 
     return actions.slice(0, 3);
   },

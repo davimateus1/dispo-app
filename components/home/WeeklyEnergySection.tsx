@@ -3,6 +3,7 @@ import { LineChart } from "react-native-chart-kit";
 import { useMemo, useState } from "react";
 import { PeriodChart } from "@/components/PeriodChart";
 import { useTheme } from "@/theme/ThemeProvider";
+import { useTranslation } from "react-i18next";
 
 interface WeeklyEnergySectionProps {
   hasWeeklyPoints: boolean;
@@ -22,6 +23,7 @@ export function WeeklyEnergySection({
   chartWidth,
 }: WeeklyEnergySectionProps) {
   const { colors } = useTheme();
+  const { t } = useTranslation();
   const styles = useMemo(() => createStyles(colors), [colors]);
   const [mode, setMode] = useState<"days" | "months">("days");
 
@@ -29,7 +31,7 @@ export function WeeklyEnergySection({
     <View style={{ gap: 16 }}>
       {(hasWeeklyPoints || hasMonthlyPoints) && (
         <View style={styles.chartCard}>
-          <Text style={styles.sectionTitle}>Evolução da disposição</Text>
+          <Text style={styles.sectionTitle}>{t("home.energyEvolution")}</Text>
           <View style={styles.toggleRow}>
             <View style={styles.toggleContainer}>
               <TouchableOpacity
@@ -45,7 +47,7 @@ export function WeeklyEnergySection({
                     mode === "days" && styles.toggleTextActive,
                   ]}
                 >
-                  Dias
+                  {t("home.daysToggle")}
                 </Text>
               </TouchableOpacity>
               <TouchableOpacity
@@ -61,7 +63,7 @@ export function WeeklyEnergySection({
                     mode === "months" && styles.toggleTextActive,
                   ]}
                 >
-                  Meses
+                  {t("home.monthsToggle")}
                 </Text>
               </TouchableOpacity>
             </View>

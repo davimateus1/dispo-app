@@ -9,19 +9,21 @@ import {
   Alert,
 } from "react-native";
 import { useRouter } from "expo-router";
+import { useTranslation } from "react-i18next";
 import { StorageService } from "@/services/storage";
 import { PrimaryButton } from "@/components/PrimaryButton";
 import { useTheme } from "@/theme/ThemeProvider";
 import { useAuth } from "@/hooks/AuthContext";
 
 export default function OnboardingScreen() {
+  const { t } = useTranslation();
   const [loading, setLoading] = useState(false);
   const router = useRouter();
   const { colors } = useTheme();
   const { user } = useAuth();
   const styles = useMemo(() => createStyles(colors), [colors]);
 
-  const userName = user?.displayName || "Usuário";
+  const userName = user?.displayName || t("common.user");
 
   const handleContinue = async () => {
     setLoading(true);
@@ -32,10 +34,7 @@ export default function OnboardingScreen() {
       });
       router.replace("/(tabs)");
     } catch (error) {
-      Alert.alert(
-        "Erro",
-        "Não foi possível salvar seus dados. Tente novamente."
-      );
+      Alert.alert(t("common.error"), t("onboarding.saveError"));
     } finally {
       setLoading(false);
     }
@@ -47,20 +46,16 @@ export default function OnboardingScreen() {
       style={styles.container}
     >
       <View style={styles.content}>
-        <Text style={styles.title}>Bem-vindo, {userName}! 👋</Text>
-        <Text style={styles.description}>
-          O app enviará 3 lembretes diários (manhã, tarde e noite) para você
-          registrar sua disposição.
+        <Text style={styles.title}>
+          {t("onboarding.welcome", { name: userName })}
         </Text>
-        <Text style={styles.description}>
-          Acompanhe seus níveis de energia ao longo do tempo e identifique
-          padrões para melhorar seu bem-estar.
-        </Text>
+        <Text style={styles.description}>{t("onboarding.description1")}</Text>
+        <Text style={styles.description}>{t("onboarding.description2")}</Text>
       </View>
 
       <View style={styles.footer}>
         <PrimaryButton
-          title="Começar"
+          title={t("onboarding.start")}
           onPress={handleContinue}
           loading={loading}
         />
