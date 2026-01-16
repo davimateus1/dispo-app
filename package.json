@@ -8,7 +8,8 @@
     "ios": "expo start --ios",
     "start": "expo start",
     "web": "expo start --web",
-    "build:preview": "npx eas-cli@latest update --channel preview"
+    "build:preview": "npx eas-cli@latest update --channel preview",
+    "build:prod_android": "npx eas build --platform android --profile production"
   },
   "dependencies": {
     "@expo/dom-webview": "latest",

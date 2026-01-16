@@ -21,13 +21,13 @@
     },
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.dispo.app",
+      "bundleIdentifier": "com.disposoapp.official",
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false
       }
     },
     "android": {
-      "package": "com.dispo.app",
+      "package": "com.disposoapp.official",
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#0F2922"
