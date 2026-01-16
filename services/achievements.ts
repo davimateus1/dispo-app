@@ -137,8 +137,13 @@ export const AchievementService = {
     });
 
     const perfectWeek = last7Days.every((date) => {
-      const count = entries.filter((e) => e.date === date).length;
-      return count >= 3;
+      const dayEntries = entries.filter((e) => e.date === date);
+      const periods = new Set(dayEntries.map((e) => e.period));
+      return (
+        periods.has("morning") &&
+        periods.has("afternoon") &&
+        periods.has("night")
+      );
     });
 
     if (perfectWeek) {

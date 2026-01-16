@@ -140,9 +140,12 @@ export default function HomeScreen() {
   const checkNewAchievements = async () => {
     if (entries.length === 0) return;
 
-    const counts: Record<string, number> = {};
+    const periodCounts: Record<string, Set<string>> = {};
     entries.forEach((e) => {
-      counts[e.date] = (counts[e.date] || 0) + 1;
+      if (!periodCounts[e.date]) {
+        periodCounts[e.date] = new Set();
+      }
+      periodCounts[e.date].add(e.period);
     });
 
     const today = new Date();
@@ -151,8 +154,12 @@ export default function HomeScreen() {
       const d = new Date(today);
       d.setDate(today.getDate() - i);
       const key = getLocalDateKey(d);
-      const c = counts[key] || 0;
-      if (c >= 3) streak++;
+      const dayPeriods = periodCounts[key] || new Set();
+      const dayComplete =
+        dayPeriods.has("morning") &&
+        dayPeriods.has("afternoon") &&
+        dayPeriods.has("night");
+      if (dayComplete) streak++;
       else break;
     }
 

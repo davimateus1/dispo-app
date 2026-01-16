@@ -43,18 +43,25 @@ export function EnergyDataProvider({
 
     let streak = 0;
     const today = new Date();
-    const counts: Record<string, number> = {};
+    const periodCounts: Record<string, Set<string>> = {};
 
     updatedEntries.forEach((e) => {
-      counts[e.date] = (counts[e.date] || 0) + 1;
+      if (!periodCounts[e.date]) {
+        periodCounts[e.date] = new Set();
+      }
+      periodCounts[e.date].add(e.period);
     });
 
     for (let i = 0; i < 365; i++) {
       const d = new Date(today);
       d.setDate(today.getDate() - i);
       const key = getLocalDateKey(d);
-      const c = counts[key] || 0;
-      if (c >= 3) streak++;
+      const dayPeriods = periodCounts[key] || new Set();
+      const dayComplete =
+        dayPeriods.has("morning") &&
+        dayPeriods.has("afternoon") &&
+        dayPeriods.has("night");
+      if (dayComplete) streak++;
       else break;
     }
 
