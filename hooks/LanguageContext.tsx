@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
-import { StorageService } from "@/services/storage";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 
 const LANGUAGE_STORAGE_KEY = "user_language";
 
@@ -34,7 +34,7 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
 
   const loadSavedLanguage = async () => {
     try {
-      const savedLanguage = await StorageService.getValue(LANGUAGE_STORAGE_KEY);
+      const savedLanguage = await AsyncStorage.getItem(LANGUAGE_STORAGE_KEY);
       if (savedLanguage && ["pt", "en", "es"].includes(savedLanguage)) {
         await i18n.changeLanguage(savedLanguage);
         setCurrentLanguage(savedLanguage as Language);
@@ -47,7 +47,7 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
   const changeLanguage = async (language: Language) => {
     try {
       await i18n.changeLanguage(language);
-      await StorageService.saveValue(LANGUAGE_STORAGE_KEY, language);
+      await AsyncStorage.setItem(LANGUAGE_STORAGE_KEY, language);
       setCurrentLanguage(language);
     } catch (error) {
       console.error("Error changing language:", error);

@@ -7,7 +7,6 @@ import {
   User,
   UserCredential,
 } from "firebase/auth";
-import AsyncStorage from "@react-native-async-storage/async-storage";
 import { auth } from "@/firebase/config";
 
 export interface RegisterData {
@@ -41,16 +40,6 @@ export class AuthService {
         await updateProfile(userCredential.user, {
           displayName: name,
         });
-
-        // Salva credenciais em AsyncStorage para persistência
-        await AsyncStorage.setItem(
-          "@dispo_auth_user",
-          JSON.stringify({
-            uid: userCredential.user.uid,
-            email: userCredential.user.email,
-            displayName: name,
-          })
-        );
       }
 
       return userCredential;
@@ -70,16 +59,6 @@ export class AuthService {
         password
       );
 
-      // Salva credenciais em AsyncStorage para persistência
-      await AsyncStorage.setItem(
-        "@dispo_auth_user",
-        JSON.stringify({
-          uid: userCredential.user.uid,
-          email: userCredential.user.email,
-          displayName: userCredential.user.displayName,
-        })
-      );
-
       return userCredential;
     } catch (error: any) {
       throw this.handleAuthError(error);
@@ -92,8 +71,6 @@ export class AuthService {
   static async logout(): Promise<void> {
     try {
       await signOut(auth);
-      // Remove dados salvos em AsyncStorage
-      await AsyncStorage.removeItem("@dispo_auth_user");
     } catch (error: any) {
       throw new Error("Erro ao fazer logout. Tente novamente.");
     }
@@ -104,45 +81,6 @@ export class AuthService {
    */
   static getCurrentUser(): User | null {
     return auth.currentUser;
-  }
-
-  /**
-   * Restaura dados do usuário do AsyncStorage
-   */
-  static async getStoredUser(): Promise<any | null> {
-    try {
-      const stored = await AsyncStorage.getItem("@dispo_auth_user");
-      return stored ? JSON.parse(stored) : null;
-    } catch {
-      return null;
-    }
-  }
-
-  /**
-   * Restaura autenticação a partir do token salvo
-   * Chamado na inicialização para recuperar sessão persistida
-   */
-  static async restoreSession(): Promise<User | null> {
-    try {
-      const stored = await AsyncStorage.getItem("@dispo_auth_user");
-      if (!stored) return null;
-
-      const userData = JSON.parse(stored);
-
-      // Se Firebase já tem usuário, retorna
-      const currentUser = auth.currentUser;
-      if (currentUser && currentUser.uid === userData.uid) {
-        return currentUser;
-      }
-
-      // Caso contrário, tenta reautenticar com Firebase
-      // Por enquanto, apenas retorna o usuário armazenado como "virtual"
-      // Numa próxima melhoria, poderíamos usar refresh tokens
-      return currentUser || null;
-    } catch (error) {
-      console.error("Erro ao restaurar sessão:", error);
-      return null;
-    }
   }
 
   /**

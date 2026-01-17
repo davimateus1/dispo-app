@@ -12,26 +12,65 @@ import { useTranslation } from "react-i18next";
 
 export function MotivationLinks() {
   const { colors } = useTheme();
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const styles = useMemo(() => createStyles(colors), [colors]);
 
-  const LINKS = [
-    {
-      icon: "play-circle" as const,
-      labelKey: "motivation.videoLabel",
-      url: "https://www.youtube.com/watch?v=ceQYvwG3Htk",
-    },
-    {
-      icon: "sparkles-outline" as const,
-      labelKey: "motivation.breathingLabel",
-      url: "https://www.instagram.com/reel/DJzOd-6xXo3/",
-    },
-    {
-      icon: "bulb-outline" as const,
-      labelKey: "motivation.focusLabel",
-      url: "https://www.instagram.com/reel/DN0GwYM3okx/?hl=pt",
-    },
-  ];
+  const LINKS_BY_LANGUAGE = {
+    pt: [
+      {
+        icon: "play-circle" as const,
+        labelKey: "motivation.videoLabel",
+        url: "https://www.youtube.com/watch?v=ceQYvwG3Htk",
+      },
+      {
+        icon: "sparkles-outline" as const,
+        labelKey: "motivation.breathingLabel",
+        url: "https://www.instagram.com/reel/DJzOd-6xXo3/",
+      },
+      {
+        icon: "bulb-outline" as const,
+        labelKey: "motivation.focusLabel",
+        url: "https://www.instagram.com/reel/DN0GwYM3okx/?hl=pt",
+      },
+    ],
+    en: [
+      {
+        icon: "play-circle" as const,
+        labelKey: "motivation.videoLabel",
+        url: "https://www.youtube.com/watch?v=Ef6LwAaB3_E",
+      },
+      {
+        icon: "sparkles-outline" as const,
+        labelKey: "motivation.breathingLabel",
+        url: "https://www.youtube.com/watch?v=uNeoLT1axSI",
+      },
+      {
+        icon: "bulb-outline" as const,
+        labelKey: "motivation.focusLabel",
+        url: "https://www.youtube.com/watch?v=_4lHysLTyhY",
+      },
+    ],
+    es: [
+      {
+        icon: "play-circle" as const,
+        labelKey: "motivation.videoLabel",
+        url: "https://www.youtube.com/watch?v=ceQYvwG3Htk",
+      },
+      {
+        icon: "sparkles-outline" as const,
+        labelKey: "motivation.breathingLabel",
+        url: "https://www.instagram.com/reel/DJzOd-6xXo3/",
+      },
+      {
+        icon: "bulb-outline" as const,
+        labelKey: "motivation.focusLabel",
+        url: "https://www.instagram.com/reel/DN0GwYM3okx/?hl=pt",
+      },
+    ],
+  };
+
+  const currentLanguage = i18n.language as keyof typeof LINKS_BY_LANGUAGE;
+  const LINKS = LINKS_BY_LANGUAGE[currentLanguage] || LINKS_BY_LANGUAGE.pt;
 
   return (
     <View style={styles.section}>

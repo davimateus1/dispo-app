@@ -137,9 +137,9 @@ export function StreakBadge({
   useEffect(() => {
     const updateAlerts = async () => {
       try {
-        if (missingToday <= 0) {
-          await NotificationService.clearStreakAlerts();
-        } else {
+        await NotificationService.clearStreakAlerts();
+
+        if (missingToday > 0) {
           await NotificationService.scheduleStreakAlerts(streak, missingToday, {
             title: t("notifications.streakAlert"),
             body: t("notifications.missingRecords", {
@@ -154,7 +154,7 @@ export function StreakBadge({
     };
 
     updateAlerts();
-  }, [streak, missingToday, t]);
+  }, [streak, missingToday]);
 
   const pulseAnim = useRef(new Animated.Value(1)).current;
 
