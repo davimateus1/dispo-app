@@ -173,7 +173,7 @@
     "themeLight": "Modo claro",
     "themeDark": "Modo oscuro",
     "about": "Acerca de Dispo",
-    "aboutSubtitle": "Versión 1.0.0",
+    "aboutSubtitle": "Versión 1.0.1",
     "help": "Ayuda",
     "helpSubtitle": "Preguntas y soporte",
     "privacy": "Privacidad",
@@ -351,7 +351,7 @@
   },
   "about": {
     "title": "Acerca de Dispo",
-    "version": "v1.0.0",
+    "version": "v1.0.1",
     "whatIs": "¿Qué es Dispo?",
     "description": "Dispo es una aplicación completa de monitoreo de energía y bienestar. Registra tu energía en 3 períodos del día (mañana, tarde, noche), completa hábitos saludables, desbloquea logros y recibe insights personalizados impulsados por IA para transformar tu vida diaria.",
     "mainFeatures": "Características Principales",

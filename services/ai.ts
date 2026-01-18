@@ -37,7 +37,7 @@ export const AiService = {
   async getEnergyTips(
     entries: EnergyEntry[],
     language: string = "pt",
-    t?: TFunction
+    t?: TFunction,
   ): Promise<string[]> {
     const now = Date.now();
 
@@ -131,7 +131,7 @@ Formate como lista simples, uma dica por linha, sem numeração ou marcadores.`;
                   },
                 ],
               }),
-            }
+            },
           );
 
           if (response.ok) {
@@ -157,7 +157,7 @@ Formate como lista simples, uma dica por linha, sem numeração ou marcadores.`;
       }
 
       console.warn(
-        "⚠️ Nenhum modelo Gemini disponível, usando insights locais"
+        "⚠️ Nenhum modelo Gemini disponível, usando insights locais",
       );
       return t ? InsightsGenerator.generateTips(entries, t) : [];
     } catch (error) {

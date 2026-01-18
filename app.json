@@ -2,7 +2,7 @@
   "expo": {
     "name": "Dispo",
     "slug": "dispo",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "scheme": "dispo",
     "orientation": "portrait",
     "userInterfaceStyle": "dark",
@@ -21,6 +21,7 @@
     },
     "ios": {
       "supportsTablet": true,
+      "buildNumber": "2",
       "bundleIdentifier": "com.disposoapp.official",
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false
@@ -28,6 +29,7 @@
     },
     "android": {
       "package": "com.disposoapp.official",
+      "versionCode": 2,
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#0F2922"
