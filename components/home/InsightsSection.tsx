@@ -2,6 +2,7 @@ import { View, Text, StyleSheet } from "react-native";
 import { useMemo } from "react";
 import { Ionicons } from "@expo/vector-icons";
 import { useTheme } from "@/theme/ThemeProvider";
+import { useTranslation } from "react-i18next";
 import { InsightCard } from "@/components/InsightCard";
 
 interface InsightsSectionProps {
@@ -20,6 +21,7 @@ export function InsightsSection({
   emptyMessage,
 }: InsightsSectionProps) {
   const { colors } = useTheme();
+  const { t } = useTranslation();
   const styles = useMemo(() => createStyles(colors), [colors]);
 
   if (loading) {
@@ -28,8 +30,8 @@ export function InsightsSection({
         <Text style={styles.title}>{title}</Text>
         <InsightCard
           icon="refresh"
-          title="Gerando dicas..."
-          description="Pedindo sugestoes personalizadas para a IA"
+          title={t("insights.generating")}
+          description={t("insights.generatingDesc")}
         />
       </View>
     );
@@ -49,7 +51,7 @@ export function InsightsSection({
     <View style={styles.section}>
       <Text style={styles.title}>{title}</Text>
       {items.map((item, index) => {
-        const cardTitle = getCardTitle(title, index);
+        const cardTitle = getCardTitle(title, index, t);
 
         return (
           <InsightCard
@@ -64,28 +66,38 @@ export function InsightsSection({
   );
 }
 
-function getCardTitle(sectionTitle: string, index: number): string {
+function getCardTitle(
+  sectionTitle: string,
+  index: number,
+  t: (key: string, params?: any) => string
+): string {
   if (sectionTitle.includes("Insights") || sectionTitle.includes("insights")) {
     const titles = [
-      "Padrão de Energia",
-      "Tendência Semanal",
-      "Observação Importante",
+      t("insights.energyPattern"),
+      t("insights.weeklyTrend"),
+      t("insights.importantNote"),
     ];
-    return titles[index] || `Insight ${index + 1}`;
+    return titles[index] || t("insights.insightNumber", { number: index + 1 });
   }
 
   if (sectionTitle.includes("Hábitos") || sectionTitle.includes("hábitos")) {
-    const titles = ["Hábito Recomendado", "Rotina Sugerida", "Melhoria Diária"];
-    return titles[index] || `Sugestão ${index + 1}`;
+    const titles = [
+      t("insights.recommendedHabit"),
+      t("insights.suggestedRoutine"),
+      t("insights.dailyImprovement"),
+    ];
+    return (
+      titles[index] || t("insights.suggestionNumber", { number: index + 1 })
+    );
   }
 
   if (sectionTitle.includes("IA") || sectionTitle.includes("Dicas")) {
     const titles = [
-      "Dica Personalizada",
-      "Recomendação IA",
-      "Sugestão Inteligente",
+      t("insights.personalizedTip"),
+      t("insights.aiRecommendation"),
+      t("insights.smartSuggestion"),
     ];
-    return titles[index] || `Dica ${index + 1}`;
+    return titles[index] || t("insights.tipNumber", { number: index + 1 });
   }
 
   return `${sectionTitle} ${index + 1}`;

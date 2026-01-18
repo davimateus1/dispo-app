@@ -1,6 +1,7 @@
 import { View, Text, StyleSheet } from "react-native";
 import { useMemo } from "react";
 import { useTheme } from "@/theme/ThemeProvider";
+import { useTranslation } from "react-i18next";
 
 interface PeriodChartProps {
   morning: number;
@@ -10,18 +11,21 @@ interface PeriodChartProps {
 
 export function PeriodChart({ morning, afternoon, night }: PeriodChartProps) {
   const { colors } = useTheme();
+  const { t } = useTranslation();
   const styles = useMemo(() => createStyles(colors), [colors]);
 
   const maxValue = 10;
   const periods = [
-    { label: "Manhã", value: morning, key: "morning" },
-    { label: "Tarde", value: afternoon, key: "afternoon" },
-    { label: "Noite", value: night, key: "night" },
+    { label: t("checkIn.morning"), value: morning, key: "morning" },
+    { label: t("checkIn.afternoon"), value: afternoon, key: "afternoon" },
+    { label: t("checkIn.night"), value: night, key: "night" },
   ];
 
   return (
     <View style={styles.container}>
-      <Text style={styles.title}>Comparação entre manhã, tarde e noite</Text>
+      <Text style={styles.title} numberOfLines={2}>
+        {t("checkIn.periodComparison")}
+      </Text>
       <View style={styles.barsContainer}>
         {periods.map((period) => (
           <View key={period.key} style={styles.barWrapper}>
@@ -52,10 +56,12 @@ const createStyles = (colors: ReturnType<typeof useTheme>["colors"]) =>
       borderColor: colors.border,
     },
     title: {
-      fontSize: 16,
+      fontSize: 15,
       fontWeight: "600",
       color: colors.text,
       marginBottom: 24,
+      flexWrap: "wrap",
+      lineHeight: 20,
     },
     barsContainer: {
       flexDirection: "row",

@@ -12,6 +12,7 @@ import {
 } from "react-native";
 import { useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
+import { useTranslation } from "react-i18next";
 import { PrimaryButton } from "@/components/PrimaryButton";
 import { useAuth } from "@/hooks/AuthContext";
 import { useTheme } from "@/theme/ThemeProvider";
@@ -23,6 +24,7 @@ export default function LoginScreen() {
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
 
+  const { t } = useTranslation();
   const { signIn, user } = useAuth();
   const router = useRouter();
   const { colors } = useTheme();
@@ -50,7 +52,7 @@ export default function LoginScreen() {
 
   const handleLogin = async () => {
     if (!email.trim() || !password.trim()) {
-      Alert.alert("Erro", "Preencha todos os campos");
+      Alert.alert(t("common.error"), t("auth.fillAllFields"));
       return;
     }
 
@@ -58,7 +60,7 @@ export default function LoginScreen() {
     try {
       await signIn(email.trim(), password);
     } catch (error: any) {
-      Alert.alert("Erro no login", error.message);
+      Alert.alert(t("auth.loginError"), error.message);
     } finally {
       setLoading(false);
     }
@@ -76,15 +78,15 @@ export default function LoginScreen() {
         <View style={styles.header}>
           <Ionicons name="flash" size={64} color={colors.primary} />
           <Text style={styles.title}>Dispo</Text>
-          <Text style={styles.subtitle}>Bem-vindo de volta!</Text>
+          <Text style={styles.subtitle}>{t("auth.welcomeBack")}</Text>
         </View>
 
         <View style={styles.form}>
           <View style={styles.inputContainer}>
-            <Text style={styles.label}>E-mail</Text>
+            <Text style={styles.label}>{t("auth.email")}</Text>
             <TextInput
               style={styles.input}
-              placeholder="seu@email.com"
+              placeholder={t("auth.emailPlaceholder")}
               placeholderTextColor={colors.textSecondary}
               value={email}
               onChangeText={setEmail}
@@ -95,7 +97,7 @@ export default function LoginScreen() {
           </View>
 
           <View style={styles.inputContainer}>
-            <Text style={styles.label}>Senha</Text>
+            <Text style={styles.label}>{t("auth.password")}</Text>
             <View style={styles.passwordContainer}>
               <TextInput
                 style={styles.passwordInput}
@@ -121,15 +123,15 @@ export default function LoginScreen() {
           </View>
 
           <PrimaryButton
-            title="Entrar"
+            title={t("auth.login")}
             onPress={handleLogin}
             loading={loading}
           />
 
           <View style={styles.footer}>
-            <Text style={styles.footerText}>Não tem uma conta?</Text>
+            <Text style={styles.footerText}>{t("auth.noAccount")}</Text>
             <Pressable onPress={() => router.push("/register")}>
-              <Text style={styles.linkText}>Criar conta</Text>
+              <Text style={styles.linkText}>{t("auth.createAccount")}</Text>
             </Pressable>
           </View>
         </View>

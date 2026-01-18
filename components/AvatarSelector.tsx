@@ -11,6 +11,7 @@ import { SvgXml } from "react-native-svg";
 import { useMemo } from "react";
 import { Ionicons } from "@expo/vector-icons";
 import { useTheme } from "@/theme/ThemeProvider";
+import { useTranslation } from "react-i18next";
 import { AVATARS } from "@/utils/avatars";
 
 interface AvatarSelectorProps {
@@ -27,6 +28,7 @@ export function AvatarSelector({
   onClose,
 }: AvatarSelectorProps) {
   const { colors } = useTheme();
+  const { t } = useTranslation();
   const styles = useMemo(() => createStyles(colors), [colors]);
   const screenWidth = Dimensions.get("window").width;
   const itemSize = (screenWidth - 48) / 3;
@@ -41,7 +43,7 @@ export function AvatarSelector({
       <View style={styles.overlay}>
         <View style={styles.container}>
           <View style={styles.header}>
-            <Text style={styles.title}>Escolha seu Avatar</Text>
+            <Text style={styles.title}>{t("profile.selectAvatar")}</Text>
             <Pressable onPress={onClose} hitSlop={10}>
               <Ionicons name="close" size={28} color={colors.text} />
             </Pressable>
@@ -88,7 +90,7 @@ export function AvatarSelector({
                     </View>
                   )}
                 </View>
-                <Text style={styles.avatarName}>{item.name}</Text>
+                <Text style={styles.avatarName}>{t(`avatars.${item.id}`)}</Text>
               </Pressable>
             )}
           />

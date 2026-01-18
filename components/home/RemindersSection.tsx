@@ -8,6 +8,7 @@ import {
 import { Ionicons } from "@expo/vector-icons";
 import { useMemo } from "react";
 import { useTheme } from "@/theme/ThemeProvider";
+import { useTranslation } from "react-i18next";
 import type { ReminderItem } from "@/types";
 
 interface RemindersSectionProps {
@@ -28,14 +29,15 @@ export function RemindersSection({
   onRemove,
 }: RemindersSectionProps) {
   const { colors } = useTheme();
+  const { t } = useTranslation();
   const styles = useMemo(() => createStyles(colors), [colors]);
 
   return (
     <View style={styles.section}>
-      <Text style={styles.sectionTitle}>Lembretes rápidos</Text>
+      <Text style={styles.sectionTitle}>{t("reminders.title")}</Text>
       <View style={styles.reminderInputRow}>
         <TextInput
-          placeholder="Ex.: beber água às 15h"
+          placeholder={t("reminders.placeholder")}
           placeholderTextColor={colors.textSecondary}
           style={styles.reminderInput}
           value={reminderText}
@@ -52,9 +54,7 @@ export function RemindersSection({
         </TouchableOpacity>
       </View>
       {reminders.length === 0 ? (
-        <Text style={styles.emptyHint}>
-          Sem lembretes ainda. Crie os que fazem sentido para você.
-        </Text>
+        <Text style={styles.emptyHint}>{t("reminders.empty")}</Text>
       ) : (
         <View style={styles.cardList}>
           {reminders.map((item) => (
@@ -66,9 +66,7 @@ export function RemindersSection({
                 <Ionicons
                   name={item.completed ? "checkbox" : "square-outline"}
                   size={22}
-                  color={
-                    item.completed ? colors.primary : colors.textSecondary
-                  }
+                  color={item.completed ? colors.primary : colors.textSecondary}
                 />
               </TouchableOpacity>
               <Text

@@ -6,6 +6,7 @@ import {
   Alert,
   ScrollView,
   Pressable,
+  Modal,
 } from "react-native";
 import { SvgXml } from "react-native-svg";
 import AsyncStorage from "@react-native-async-storage/async-storage";
@@ -16,6 +17,8 @@ import { StorageService } from "@/services/storage";
 import { FirestoreService } from "@/services/firestore";
 import { useTheme } from "@/theme/ThemeProvider";
 import { useAuth } from "@/hooks/AuthContext";
+import { useLanguage } from "@/hooks/LanguageContext";
+import { useTranslation } from "react-i18next";
 import { Skeleton, SkeletonSection } from "@/components/Skeleton";
 import { AuthService } from "@/services/auth";
 import { AvatarSelector } from "@/components/AvatarSelector";
@@ -25,10 +28,13 @@ export default function ProfileScreen() {
   const router = useRouter();
   const { colors, mode, toggleTheme } = useTheme();
   const { user, signOut } = useAuth();
+  const { t } = useTranslation();
+  const { currentLanguage, changeLanguage, availableLanguages } = useLanguage();
   const [userName, setUserName] = useState("");
   const [isInitialLoad, setIsInitialLoad] = useState(true);
   const [selectedAvatarId, setSelectedAvatarId] = useState("avatar_1");
   const [showAvatarSelector, setShowAvatarSelector] = useState(false);
+  const [showLanguageSelector, setShowLanguageSelector] = useState(false);
   const styles = useMemo(() => createStyles(colors), [colors]);
 
   const selectedAvatar = useMemo(
@@ -86,16 +92,16 @@ export default function ProfileScreen() {
   };
 
   const handleLogout = () => {
-    Alert.alert("Sair", "Tem certeza que deseja sair da sua conta?", [
-      { text: "Cancelar", style: "cancel" },
+    Alert.alert(t("profile.logout"), t("profile.logoutConfirm"), [
+      { text: t("common.cancel"), style: "cancel" },
       {
-        text: "Sair",
+        text: t("profile.logout"),
         style: "destructive",
         onPress: async () => {
           try {
             await signOut();
           } catch {
-            Alert.alert("Erro", "Não foi possível sair da conta.");
+            Alert.alert(t("common.error"), t("profile.logoutError"));
           }
         },
       },
@@ -103,69 +109,62 @@ export default function ProfileScreen() {
   };
 
   const handleClearData = () => {
-    Alert.alert(
-      "Limpar Dados",
-      "Tem certeza que deseja limpar todos os seus dados? Esta ação não pode ser desfeita.",
-      [
-        { text: "Cancelar", style: "cancel" },
-        {
-          text: "Limpar",
-          style: "destructive",
-          onPress: async () => {
-            await StorageService.clearAllData();
-            router.replace("/login");
-          },
+    Alert.alert(t("profile.clearData"), t("profile.clearDataConfirm"), [
+      { text: t("common.cancel"), style: "cancel" },
+      {
+        text: t("profile.clear"),
+        style: "destructive",
+        onPress: async () => {
+          await StorageService.clearAllData();
+          router.replace("/login");
         },
-      ]
-    );
+      },
+    ]);
   };
 
   const handleDeleteAccount = () => {
-    Alert.alert(
-      "Apagar Conta",
-      "Tem certeza que deseja apagar sua conta permanentemente? Todos os seus dados serão deletados e esta ação não pode ser desfeita.",
-      [
-        { text: "Cancelar", style: "cancel" },
-        {
-          text: "Apagar",
-          style: "destructive",
-          onPress: async () => {
-            try {
-              const currentUser = AuthService.getCurrentUser();
-              if (!currentUser) {
-                Alert.alert("Erro", "Usuário não autenticado.");
-                return;
-              }
-
-              await FirestoreService.deleteAllFirestoreData();
-
-              await AsyncStorage.removeItem("@dispo_energy_entries");
-              await AsyncStorage.removeItem("@dispo_theme_mode");
-              await AsyncStorage.removeItem("@dispo_user_data");
-              await AsyncStorage.removeItem("@dispo_auth_user");
-
-              await currentUser.delete();
-
-              await signOut();
-
-              router.replace("/login");
-            } catch (error: any) {
-              if (error.code === "auth/requires-recent-login") {
-                Alert.alert(
-                  "Reauthenticação Necessária",
-                  "Por segurança, faça login novamente antes de apagar sua conta."
-                );
-              } else {
-                Alert.alert("Erro", "Não foi possível apagar sua conta.");
-              }
+    Alert.alert(t("profile.deleteAccount"), t("profile.deleteAccountConfirm"), [
+      { text: t("common.cancel"), style: "cancel" },
+      {
+        text: t("profile.delete"),
+        style: "destructive",
+        onPress: async () => {
+          try {
+            const currentUser = AuthService.getCurrentUser();
+            if (!currentUser) {
+              Alert.alert(t("common.error"), t("profile.userNotAuthenticated"));
+              return;
             }
-          },
+
+            await FirestoreService.deleteAllFirestoreData();
+
+            await AsyncStorage.removeItem("@dispo_energy_entries");
+            await AsyncStorage.removeItem("@dispo_theme_mode");
+            await AsyncStorage.removeItem("@dispo_user_data");
+            await AsyncStorage.removeItem("@dispo_auth_user");
+
+            await currentUser.delete();
+
+            await signOut();
+
+            router.replace("/login");
+          } catch (error: any) {
+            if (error.code === "auth/requires-recent-login") {
+              Alert.alert(
+                t("profile.reauthRequired"),
+                t("profile.reauthRequiredMessage")
+              );
+            } else {
+              Alert.alert(t("common.error"), t("profile.deleteAccountError"));
+            }
+          }
         },
-      ]
-    );
+      },
+    ]);
   };
 
-  const themeLabel = mode === "dark" ? "Modo escuro" : "Modo claro";
+  const themeLabel =
+    mode === "dark" ? t("profile.themeDark") : t("profile.themeLight");
 
   return (
     <View style={styles.container}>
@@ -210,7 +209,7 @@ export default function ProfileScreen() {
             </View>
 
             <View style={styles.section}>
-              <Text style={styles.sectionTitle}>Configurações</Text>
+              <Text style={styles.sectionTitle}>{t("profile.settings")}</Text>
 
               <TouchableOpacity
                 style={styles.option}
@@ -223,9 +222,11 @@ export default function ProfileScreen() {
                   color={colors.primary}
                 />
                 <View style={styles.optionText}>
-                  <Text style={styles.optionTitle}>Conquistas</Text>
+                  <Text style={styles.optionTitle}>
+                    {t("profile.achievements")}
+                  </Text>
                   <Text style={styles.optionSubtitle}>
-                    Veja suas conquistas
+                    {t("profile.achievementsSubtitle")}
                   </Text>
                 </View>
                 <Ionicons
@@ -246,9 +247,11 @@ export default function ProfileScreen() {
                   color={colors.primary}
                 />
                 <View style={styles.optionText}>
-                  <Text style={styles.optionTitle}>Notificações</Text>
+                  <Text style={styles.optionTitle}>
+                    {t("profile.notifications")}
+                  </Text>
                   <Text style={styles.optionSubtitle}>
-                    Gerenciar lembretes diários
+                    {t("profile.notificationsSubtitle")}
                   </Text>
                 </View>
                 <Ionicons
@@ -269,8 +272,36 @@ export default function ProfileScreen() {
                   color={colors.primary}
                 />
                 <View style={styles.optionText}>
-                  <Text style={styles.optionTitle}>Tema</Text>
+                  <Text style={styles.optionTitle}>{t("profile.theme")}</Text>
                   <Text style={styles.optionSubtitle}>{themeLabel}</Text>
+                </View>
+                <Ionicons
+                  name="chevron-forward"
+                  size={24}
+                  color={colors.textSecondary}
+                />
+              </TouchableOpacity>
+
+              <TouchableOpacity
+                style={styles.option}
+                activeOpacity={0.7}
+                onPress={() => setShowLanguageSelector(true)}
+              >
+                <Ionicons
+                  name="language-outline"
+                  size={24}
+                  color={colors.primary}
+                />
+                <View style={styles.optionText}>
+                  <Text style={styles.optionTitle}>
+                    {t("profile.language")}
+                  </Text>
+                  <Text style={styles.optionSubtitle}>
+                    {
+                      availableLanguages.find((l) => l.code === currentLanguage)
+                        ?.nativeName
+                    }
+                  </Text>
                 </View>
                 <Ionicons
                   name="chevron-forward"
@@ -281,7 +312,9 @@ export default function ProfileScreen() {
             </View>
 
             <View style={styles.section}>
-              <Text style={styles.sectionTitle}>Sobre</Text>
+              <Text style={styles.sectionTitle}>
+                {t("profile.aboutSection")}
+              </Text>
 
               <TouchableOpacity
                 style={styles.option}
@@ -294,8 +327,10 @@ export default function ProfileScreen() {
                   color={colors.primary}
                 />
                 <View style={styles.optionText}>
-                  <Text style={styles.optionTitle}>Sobre o Dispo</Text>
-                  <Text style={styles.optionSubtitle}>Versão 1.0.0</Text>
+                  <Text style={styles.optionTitle}>{t("profile.about")}</Text>
+                  <Text style={styles.optionSubtitle}>
+                    {t("profile.aboutSubtitle")}
+                  </Text>
                 </View>
                 <Ionicons
                   name="chevron-forward"
@@ -315,8 +350,10 @@ export default function ProfileScreen() {
                   color={colors.primary}
                 />
                 <View style={styles.optionText}>
-                  <Text style={styles.optionTitle}>Ajuda</Text>
-                  <Text style={styles.optionSubtitle}>Dúvidas e suporte</Text>
+                  <Text style={styles.optionTitle}>{t("profile.help")}</Text>
+                  <Text style={styles.optionSubtitle}>
+                    {t("profile.helpSubtitle")}
+                  </Text>
                 </View>
                 <Ionicons
                   name="chevron-forward"
@@ -327,7 +364,7 @@ export default function ProfileScreen() {
             </View>
 
             <View style={styles.section}>
-              <Text style={styles.sectionTitle}>Conta</Text>
+              <Text style={styles.sectionTitle}>{t("profile.account")}</Text>
 
               <TouchableOpacity
                 style={styles.option}
@@ -341,10 +378,10 @@ export default function ProfileScreen() {
                 />
                 <View style={styles.optionText}>
                   <Text style={[styles.optionTitle, { color: colors.warning }]}>
-                    Limpar Dados
+                    {t("profile.clearData")}
                   </Text>
                   <Text style={styles.optionSubtitle}>
-                    Zerar registros e configurações
+                    {t("profile.clearDataSubtitle")}
                   </Text>
                 </View>
                 <Ionicons
@@ -366,10 +403,10 @@ export default function ProfileScreen() {
                 />
                 <View style={styles.optionText}>
                   <Text style={[styles.optionTitle, { color: colors.error }]}>
-                    Apagar Conta
+                    {t("profile.deleteAccount")}
                   </Text>
                   <Text style={styles.optionSubtitle}>
-                    Deletar permanentemente
+                    {t("profile.deleteAccountSubtitle")}
                   </Text>
                 </View>
                 <Ionicons
@@ -391,10 +428,10 @@ export default function ProfileScreen() {
                 />
                 <View style={styles.optionText}>
                   <Text style={[styles.optionTitle, { color: colors.error }]}>
-                    Sair da conta
+                    {t("profile.logoutButton")}
                   </Text>
                   <Text style={styles.optionSubtitle}>
-                    {user?.email || "Desconectar"}
+                    {user?.email || t("profile.disconnect")}
                   </Text>
                 </View>
                 <Ionicons
@@ -414,6 +451,51 @@ export default function ProfileScreen() {
         onSelectAvatar={handleAvatarSelect}
         onClose={() => setShowAvatarSelector(false)}
       />
+
+      <Modal
+        visible={showLanguageSelector}
+        transparent
+        animationType="slide"
+        onRequestClose={() => setShowLanguageSelector(false)}
+      >
+        <Pressable
+          style={styles.modalOverlay}
+          onPress={() => setShowLanguageSelector(false)}
+        >
+          <View style={styles.languageModal}>
+            <View style={styles.modalHeader}>
+              <Text style={styles.modalTitle}>
+                {t("profile.languageSelector")}
+              </Text>
+              <Pressable onPress={() => setShowLanguageSelector(false)}>
+                <Ionicons name="close" size={24} color={colors.text} />
+              </Pressable>
+            </View>
+
+            {availableLanguages.map((lang) => (
+              <TouchableOpacity
+                key={lang.code}
+                style={[
+                  styles.languageOption,
+                  currentLanguage === lang.code && styles.languageOptionActive,
+                ]}
+                onPress={() => {
+                  changeLanguage(lang.code);
+                  setShowLanguageSelector(false);
+                }}
+              >
+                <View style={styles.languageInfo}>
+                  <Text style={styles.languageName}>{lang.nativeName}</Text>
+                  <Text style={styles.languageCode}>{lang.name}</Text>
+                </View>
+                {currentLanguage === lang.code && (
+                  <Ionicons name="checkmark" size={24} color={colors.primary} />
+                )}
+              </TouchableOpacity>
+            ))}
+          </View>
+        </Pressable>
+      </Modal>
     </View>
   );
 }
@@ -505,6 +587,54 @@ const createStyles = (colors: ReturnType<typeof useTheme>["colors"]) =>
       marginBottom: 2,
     },
     optionSubtitle: {
+      fontSize: 14,
+      color: colors.textSecondary,
+    },
+    modalOverlay: {
+      flex: 1,
+      backgroundColor: "rgba(0, 0, 0, 0.5)",
+      justifyContent: "flex-end",
+    },
+    languageModal: {
+      backgroundColor: colors.cardBackground,
+      borderTopLeftRadius: 20,
+      borderTopRightRadius: 20,
+      padding: 20,
+      paddingBottom: 40,
+    },
+    modalHeader: {
+      flexDirection: "row",
+      justifyContent: "space-between",
+      alignItems: "center",
+      marginBottom: 20,
+    },
+    modalTitle: {
+      fontSize: 20,
+      fontWeight: "700",
+      color: colors.text,
+    },
+    languageOption: {
+      flexDirection: "row",
+      justifyContent: "space-between",
+      alignItems: "center",
+      paddingVertical: 16,
+      paddingHorizontal: 12,
+      borderRadius: 12,
+      marginBottom: 8,
+    },
+    languageOptionActive: {
+      backgroundColor: colors.surface,
+    },
+    languageInfo: {
+      flex: 1,
+    },
+    languageName: {
+      fontSize: 16,
+      fontWeight: "600",
+      color: colors.text,
+      marginBottom: 4,
+    },
+    languageCode: {
       fontSize: 14,
       color: colors.textSecondary,
     },

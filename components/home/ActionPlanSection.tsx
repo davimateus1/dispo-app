@@ -1,6 +1,7 @@
 import { View, Text, StyleSheet } from "react-native";
 import { useMemo } from "react";
 import { useTheme } from "@/theme/ThemeProvider";
+import { useTranslation } from "react-i18next";
 import { InsightCard } from "@/components/InsightCard";
 
 interface ActionPlanSectionProps {
@@ -9,18 +10,19 @@ interface ActionPlanSectionProps {
 
 export function ActionPlanSection({ items }: ActionPlanSectionProps) {
   const { colors } = useTheme();
+  const { t } = useTranslation();
   const styles = useMemo(() => createStyles(colors), [colors]);
 
   if (!items.length) return null;
 
   return (
     <View style={styles.section}>
-      <Text style={styles.title}>Plano de ação automático</Text>
+      <Text style={styles.title}>{t("home.actionPlanTitle")}</Text>
       {items.map((item, index) => (
         <InsightCard
           key={index}
           icon="trending-up"
-          title="Ação sugerida"
+          title={t("home.actionSuggested")}
           description={item}
         />
       ))}

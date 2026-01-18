@@ -2,6 +2,7 @@ import { View, Text, StyleSheet } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useMemo } from "react";
 import { useTheme } from "@/theme/ThemeProvider";
+import { useTranslation } from "react-i18next";
 
 interface WeekMonthSummaryProps {
   weeklyBestDays: string[];
@@ -15,6 +16,7 @@ export function WeekMonthSummary({
   monthlyBestDays,
 }: WeekMonthSummaryProps) {
   const { colors } = useTheme();
+  const { t } = useTranslation();
   const styles = useMemo(() => createStyles(colors), [colors]);
 
   const hasWeekly = weeklyBestDays.length > 0 || weeklyLowDays.length > 0;
@@ -24,28 +26,32 @@ export function WeekMonthSummary({
 
   const listJoin = (items: string[]) =>
     items.length > 1
-      ? items.slice(0, -1).join(", ") + " e " + items.slice(-1)[0]
+      ? items.slice(0, -1).join(", ") +
+        " " +
+        t("summary.join") +
+        " " +
+        items.slice(-1)[0]
       : items[0];
 
   return (
     <View style={styles.card}>
       <View style={styles.headerRow}>
         <Ionicons name="analytics" size={20} color={colors.primary} />
-        <Text style={styles.title}>Resumo da sua energia</Text>
+        <Text style={styles.title}>{t("summary.title")}</Text>
       </View>
 
       {hasWeekly && (
         <View style={styles.block}>
-          <Text style={styles.blockTitle}>Nesta semana</Text>
+          <Text style={styles.blockTitle}>{t("summary.thisWeek")}</Text>
           {weeklyBestDays.length > 0 && (
             <Text style={styles.text}>
-              Seus melhores dias:{" "}
+              {t("summary.bestDays")}{" "}
               <Text style={styles.highlight}>{listJoin(weeklyBestDays)}</Text>
             </Text>
           )}
           {weeklyLowDays.length > 0 && (
             <Text style={styles.text}>
-              Dias mais desafiadores:{" "}
+              {t("summary.challengingDays")}{" "}
               <Text style={styles.dim}>{listJoin(weeklyLowDays)}</Text>
             </Text>
           )}
@@ -54,14 +60,12 @@ export function WeekMonthSummary({
 
       {hasMonthly && (
         <View style={styles.block}>
-          <Text style={styles.blockTitle}>Nos últimos meses</Text>
+          <Text style={styles.blockTitle}>{t("summary.recentMonths")}</Text>
           <Text style={styles.text}>
-            Você tende a manter melhor disposição em{" "}
+            {t("summary.betterDisposition")}{" "}
             <Text style={styles.highlight}>{listJoin(monthlyBestDays)}</Text>.
           </Text>
-          <Text style={styles.tip}>
-            Dica: siga os insights e as dicas por IA para evoluir continuamente.
-          </Text>
+          <Text style={styles.tip}>{t("summary.tip")}</Text>
         </View>
       )}
     </View>

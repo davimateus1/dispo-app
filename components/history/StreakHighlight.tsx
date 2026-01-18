@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef } from "react";
 import { Animated, View, Text, StyleSheet } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
+import { useTranslation } from "react-i18next";
 import { useTheme } from "@/theme/ThemeProvider";
 import { getStreakColor, getStreakVisuals } from "@/utils/streakUtils";
 
@@ -17,6 +18,7 @@ export function StreakHighlight({
 }: Props) {
   const attentionColorAnim = useRef(new Animated.Value(0)).current;
   const { colors } = useTheme();
+  const { t } = useTranslation();
   const styles = useMemo(() => createStyles(colors), [colors]);
   const visuals = getStreakVisuals(streak, colors);
   const cardColor = getStreakColor(streak, colors);
@@ -80,11 +82,13 @@ export function StreakHighlight({
       <View style={styles.content}>
         <Text style={styles.value}>{streak}</Text>
         <Text style={styles.label}>
-          {streak === 1 ? "dia consecutivo" : "dias consecutivos"}
+          {streak === 1 ? t("history.singleDay") : t("history.multipleDays")}
         </Text>
         {needsAttention && (
           <Text style={styles.warningText}>
-            Faltam {missingToday} registro{missingToday === 1 ? "" : "s"} hoje
+            {missingToday === 1
+              ? t("history.missingRecords", { count: missingToday })
+              : t("history.missingRecordsPlural", { count: missingToday })}
           </Text>
         )}
       </View>

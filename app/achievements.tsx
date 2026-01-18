@@ -2,6 +2,7 @@ import { View, Text, StyleSheet, ScrollView, Pressable } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import { useState, useEffect, useMemo } from "react";
+import { useTranslation } from "react-i18next";
 import { useTheme } from "@/theme/ThemeProvider";
 import {
   AchievementService,
@@ -11,6 +12,7 @@ import type { Achievement } from "@/types";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 export default function AchievementsScreen() {
+  const { t } = useTranslation();
   const router = useRouter();
   const { colors } = useTheme();
   const [unlockedAchievements, setUnlockedAchievements] = useState<
@@ -86,12 +88,15 @@ export default function AchievementsScreen() {
             <Ionicons name="trophy" size={32} color={colors.primary} />
             <View style={styles.progressTextContainer}>
               <Text style={[styles.progressCount, { color: colors.text }]}>
-                {unlockedCount} de {totalCount}
+                {t("achievements.progressCount", {
+                  count: unlockedCount,
+                  total: totalCount,
+                })}
               </Text>
               <Text
                 style={[styles.progressLabel, { color: colors.textSecondary }]}
               >
-                Conquistas Desbloqueadas
+                {t("achievements.unlockedAchievements")}
               </Text>
             </View>
           </View>
@@ -156,7 +161,7 @@ export default function AchievementsScreen() {
                     },
                   ]}
                 >
-                  {achievement.name}
+                  {t(`achievements.${achievement.id}.name`)}
                 </Text>
                 <Text
                   style={[
@@ -164,13 +169,13 @@ export default function AchievementsScreen() {
                     { color: colors.textSecondary },
                   ]}
                 >
-                  {achievement.description}
+                  {t(`achievements.${achievement.id}.description`)}
                 </Text>
                 {isUnlocked && achievement.unlockedAt && (
                   <Text
                     style={[styles.unlockedDate, { color: colors.primary }]}
                   >
-                    ✓ Desbloqueado
+                    ✓ {t("achievements.unlocked")}
                   </Text>
                 )}
                 {!isUnlocked && (
@@ -186,7 +191,7 @@ export default function AchievementsScreen() {
                         { color: colors.textSecondary },
                       ]}
                     >
-                      Bloqueado
+                      {t("achievements.locked")}
                     </Text>
                   </View>
                 )}

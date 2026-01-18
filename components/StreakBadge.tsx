@@ -9,6 +9,7 @@ import {
   Dimensions,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
+import { useTranslation } from "react-i18next";
 import { useEnergyDataContext } from "@/hooks/EnergyDataContext";
 import { getStreakColor, getStreakVisuals } from "@/utils/streakUtils";
 import type { EnergyEntry } from "@/types";
@@ -71,6 +72,7 @@ export function StreakBadge({
 }: { overrideStreak?: number } = {}) {
   const { entries } = useEnergyDataContext();
   const { colors } = useTheme();
+  const { t, i18n } = useTranslation();
   const attentionColorAnim = useRef(new Animated.Value(0)).current;
   const {
     streak: computedStreak,
@@ -133,11 +135,25 @@ export function StreakBadge({
   });
 
   useEffect(() => {
-    if (missingToday <= 0) {
-      NotificationService.clearStreakAlerts();
-    } else {
-      NotificationService.scheduleStreakAlerts(streak, missingToday);
-    }
+    const updateAlerts = async () => {
+      try {
+        await NotificationService.clearStreakAlerts();
+
+        if (missingToday > 0) {
+          await NotificationService.scheduleStreakAlerts(streak, missingToday, {
+            title: t("notifications.streakAlert"),
+            body: t("notifications.missingRecords", {
+              count: missingToday,
+              streak,
+            }),
+          });
+        }
+      } catch (error) {
+        console.warn("Error scheduling streak alerts:", error);
+      }
+    };
+
+    updateAlerts();
   }, [streak, missingToday]);
 
   const pulseAnim = useRef(new Animated.Value(1)).current;
@@ -216,13 +232,18 @@ export function StreakBadge({
 
   const styles = useMemo(() => createStyles(colors), [colors]);
 
+  if (!i18n.isInitialized) {
+    return null;
+  }
+
   const messages = {
-    excellent: "Parabéns!\nVocê já garantiu o 🔥 hoje.",
-    keep: `Faltam ${missingToday} ${
-      missingToday === 1 ? "registro" : "registros"
-    } hoje\npara manter a ofensiva!`,
+    excellent: t("streak.congratulations") + "\n" + t("streak.fireSecured"),
+    keep: t("streak.missingToday", {
+      count: missingToday,
+      type: missingToday === 1 ? t("streak.record") : t("streak.records"),
+    }),
     milestone: isMilestone
-      ? `Você atingiu ${streak} dias!\nMilestone desbloqueado!`
+      ? t("streak.milestoneUnlocked", { count: streak })
       : null,
   };
 
@@ -365,21 +386,23 @@ export function StreakBadge({
                   />
                   <Text style={styles.tierBadgeText}>
                     {streak >= 100
-                      ? "LENDÁRIO"
+                      ? t("streak.legendary").toUpperCase()
                       : streak >= 50
-                      ? "ÉPICO"
+                      ? t("streak.epic").toUpperCase()
                       : streak >= 25
-                      ? "RARO"
+                      ? t("streak.rare").toUpperCase()
                       : streak >= 10
-                      ? "INCOMUM"
-                      : "COMUM"}
+                      ? t("streak.uncommon").toUpperCase()
+                      : t("streak.common").toUpperCase()}
                   </Text>
                 </View>
               </View>
             )}
 
             <Text style={[styles.modalTitle, { color: flameColor }]}>
-              Ofensiva: {streak} dia{streak !== 1 ? "s" : ""}
+              {streak !== 1
+                ? t("streak.streakLabelPlural", { count: streak })
+                : t("streak.streakLabel", { count: streak })}
             </Text>
 
             {isMilestone && (
@@ -398,7 +421,7 @@ export function StreakBadge({
                   color={flameColor}
                 />
                 <Text style={[styles.milestoneText, { color: flameColor }]}>
-                  Milestone desbloqueado!
+                  {t("streak.milestoneUnlocked")}
                 </Text>
               </View>
             )}
@@ -411,7 +434,10 @@ export function StreakBadge({
             {missingToday > 0 && (
               <View style={styles.progressSection}>
                 <Text style={{ color: colors.textSecondary, fontSize: 12 }}>
-                  Progresso de hoje: {todayCount}/{REQUIRED_PER_DAY}
+                  {t("streak.todayProgress", {
+                    current: todayCount,
+                    total: REQUIRED_PER_DAY,
+                  })}
                 </Text>
                 <View
                   style={[
@@ -445,7 +471,7 @@ export function StreakBadge({
                     {streak}
                   </Text>
                   <Text style={{ color: colors.textSecondary, fontSize: 11 }}>
-                    Dias
+                    {t("streak.daysLabel")}
                   </Text>
                 </View>
                 <View style={styles.statItem}>
@@ -491,8 +517,8 @@ export function StreakBadge({
                 />
                 <Text style={styles.ctaText}>
                   {missingToday > 0
-                    ? "Vou registrar agora!"
-                    : "Continuar assim!"}
+                    ? t("streak.registerNow")
+                    : t("streak.keepItUp")}
                 </Text>
               </View>
             </Pressable>

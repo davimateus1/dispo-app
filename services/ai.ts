@@ -1,10 +1,11 @@
 import Constants from "expo-constants";
 import type { EnergyEntry } from "@/types";
+import type { TFunction } from "i18next";
 import { InsightsGenerator } from "@/utils/insights";
 
 const CACHE_DURATION = 1000 * 60 * 60 * 2;
 
-let cachedTips: string[] | null = null;
+let cachedTips: { tips: string[]; language: string } | null = null;
 let cacheTimestamp = 0;
 let lastFailedAt = 0;
 const RETRY_DELAY = 1000 * 60 * 5;
@@ -33,20 +34,31 @@ const buildUserMessage = (entries: EnergyEntry[]) => {
 };
 
 export const AiService = {
-  async getEnergyTips(entries: EnergyEntry[]): Promise<string[]> {
+  async getEnergyTips(
+    entries: EnergyEntry[],
+    language: string = "pt",
+    t?: TFunction,
+  ): Promise<string[]> {
     const now = Date.now();
 
-    if (cachedTips && now - cacheTimestamp < CACHE_DURATION) {
-      return cachedTips;
+    if (
+      cachedTips &&
+      cachedTips.language === language &&
+      now - cacheTimestamp < CACHE_DURATION
+    ) {
+      return cachedTips.tips;
     }
 
     if (now - lastFailedAt < RETRY_DELAY) {
-      return cachedTips || InsightsGenerator.generateTips(entries);
+      return (
+        cachedTips?.tips ||
+        (t ? InsightsGenerator.generateTips(entries, t) : [])
+      );
     }
 
     const apiKey = getApiKey();
     if (!apiKey) {
-      return InsightsGenerator.generateTips(entries);
+      return t ? InsightsGenerator.generateTips(entries, t) : [];
     }
 
     try {
@@ -56,13 +68,22 @@ export const AiService = {
         "gemini-flash-latest",
       ];
 
-      const prompt = `Você é um coach de bem-estar brasileiro. 
+      const languageInstructions = {
+        pt: "Você é um coach de bem-estar brasileiro. Use português claro e direto.",
+        en: "You are a wellness coach. Use clear and direct English.",
+        es: "Eres un coach de bienestar. Usa español claro y directo.",
+      };
+
+      const instruction =
+        languageInstructions[language as keyof typeof languageInstructions] ||
+        languageInstructions.pt;
+
+      const prompt = `${instruction}
 
 ${buildUserMessage(entries)}
 
 Baseado no histórico acima, gere até 3 dicas personalizadas, curtas e acionáveis para melhorar os níveis de energia. 
 Considere horários, variações e notas do usuário.
-Use português claro e direto.
 Formate como lista simples, uma dica por linha, sem numeração ou marcadores.`;
 
       let lastError: any = null;
@@ -79,7 +100,7 @@ Formate como lista simples, uma dica por linha, sem numeração ou marcadores.`;
             const tips = sanitizeTips(content).slice(0, 3);
 
             if (tips.length > 0) {
-              cachedTips = tips;
+              cachedTips = { tips, language };
               cacheTimestamp = now;
               lastFailedAt = 0;
               console.log(`✅ Dicas geradas (SDK) com modelo: ${modelName}`);
@@ -110,7 +131,7 @@ Formate como lista simples, uma dica por linha, sem numeração ou marcadores.`;
                   },
                 ],
               }),
-            }
+            },
           );
 
           if (response.ok) {
@@ -120,7 +141,7 @@ Formate como lista simples, uma dica por linha, sem numeração ou marcadores.`;
             const tips = sanitizeTips(content).slice(0, 3);
 
             if (tips.length > 0) {
-              cachedTips = tips;
+              cachedTips = { tips, language };
               cacheTimestamp = now;
               lastFailedAt = 0;
               console.log(`✅ Dicas geradas (REST) com modelo: ${modelName}`);
@@ -136,12 +157,15 @@ Formate como lista simples, uma dica por linha, sem numeração ou marcadores.`;
       }
 
       console.warn(
-        "⚠️ Nenhum modelo Gemini disponível, usando insights locais"
+        "⚠️ Nenhum modelo Gemini disponível, usando insights locais",
       );
-      return InsightsGenerator.generateTips(entries);
+      return t ? InsightsGenerator.generateTips(entries, t) : [];
     } catch (error) {
       console.error("❌ Erro ao gerar dicas com Gemini:", error);
-      return cachedTips || InsightsGenerator.generateTips(entries);
+      return (
+        cachedTips?.tips ||
+        (t ? InsightsGenerator.generateTips(entries, t) : [])
+      );
     }
   },
 };

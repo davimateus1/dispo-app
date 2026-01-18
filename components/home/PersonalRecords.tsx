@@ -2,8 +2,10 @@ import { View, Text, StyleSheet } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useMemo } from "react";
 import { useTheme } from "@/theme/ThemeProvider";
+import { useTranslation } from "react-i18next";
 import { InsightsGenerator } from "@/utils/insights";
 import type { EnergyEntry } from "@/types";
+import i18n from "@/config/i18n";
 
 interface PersonalRecordsProps {
   entries: EnergyEntry[];
@@ -11,6 +13,7 @@ interface PersonalRecordsProps {
 
 export function PersonalRecords({ entries }: PersonalRecordsProps) {
   const { colors } = useTheme();
+  const { t } = useTranslation();
   const styles = useMemo(() => createStyles(colors), [colors]);
 
   const records = useMemo(
@@ -20,9 +23,16 @@ export function PersonalRecords({ entries }: PersonalRecordsProps) {
 
   if (!records.bestDay) return null;
 
+  const getLocale = () => {
+    const lang = i18n.language;
+    if (lang === "pt") return "pt-BR";
+    if (lang === "es") return "es-ES";
+    return "en-US";
+  };
+
   const formatDate = (dateStr: string) => {
     const date = new Date(dateStr + "T00:00:00");
-    return date.toLocaleDateString("pt-BR", {
+    return date.toLocaleDateString(getLocale(), {
       weekday: "short",
       day: "numeric",
       month: "short",
@@ -32,14 +42,17 @@ export function PersonalRecords({ entries }: PersonalRecordsProps) {
   const formatMonth = (monthStr: string) => {
     const [year, month] = monthStr.split("-");
     const date = new Date(parseInt(year), parseInt(month) - 1, 1);
-    return date.toLocaleDateString("pt-BR", { month: "long", year: "numeric" });
+    return date.toLocaleDateString(getLocale(), {
+      month: "long",
+      year: "numeric",
+    });
   };
 
   return (
     <View style={styles.card}>
       <View style={styles.header}>
         <Ionicons name="medal" size={20} color={colors.warning} />
-        <Text style={styles.title}>Seus Recordes</Text>
+        <Text style={styles.title}>{t("records.title")}</Text>
       </View>
 
       <View style={styles.recordItem}>
@@ -47,9 +60,10 @@ export function PersonalRecords({ entries }: PersonalRecordsProps) {
           <Ionicons name="star" size={24} color={colors.primary} />
         </View>
         <View style={styles.recordInfo}>
-          <Text style={styles.recordLabel}>Melhor Dia</Text>
+          <Text style={styles.recordLabel}>{t("records.bestDay")}</Text>
           <Text style={styles.recordValue}>
-            {records.bestDay.score} pts • {formatDate(records.bestDay.date)}
+            {records.bestDay.score} {t("records.points")} •{" "}
+            {formatDate(records.bestDay.date)}
           </Text>
         </View>
       </View>
@@ -60,10 +74,10 @@ export function PersonalRecords({ entries }: PersonalRecordsProps) {
             <Ionicons name="flame" size={24} color={colors.warning} />
           </View>
           <View style={styles.recordInfo}>
-            <Text style={styles.recordLabel}>Melhor Semana</Text>
+            <Text style={styles.recordLabel}>{t("records.bestWeek")}</Text>
             <Text style={styles.recordValue}>
-              {records.bestWeek.avg} pts • a partir de{" "}
-              {formatDate(records.bestWeek.date)}
+              {records.bestWeek.avg} {t("records.points")} •{" "}
+              {t("records.startingFrom")} {formatDate(records.bestWeek.date)}
             </Text>
           </View>
         </View>
@@ -75,9 +89,9 @@ export function PersonalRecords({ entries }: PersonalRecordsProps) {
             <Ionicons name="calendar" size={24} color={colors.primary} />
           </View>
           <View style={styles.recordInfo}>
-            <Text style={styles.recordLabel}>Melhor Mês</Text>
+            <Text style={styles.recordLabel}>{t("records.bestMonth")}</Text>
             <Text style={styles.recordValue}>
-              {records.bestMonth.avg} pts •{" "}
+              {records.bestMonth.avg} {t("records.points")} •{" "}
               {formatMonth(records.bestMonth.month)}
             </Text>
           </View>

@@ -1,6 +1,7 @@
 import { useMemo } from "react";
 import { View, Text, StyleSheet } from "react-native";
 import { useTheme } from "@/theme/ThemeProvider";
+import { useTranslation } from "react-i18next";
 
 type Trend = {
   direction: "up" | "down" | "stable";
@@ -13,6 +14,7 @@ type Props = {
 
 export function TrendCard({ trend }: Props) {
   const { colors } = useTheme();
+  const { t } = useTranslation();
   const styles = useMemo(() => createStyles(colors), [colors]);
 
   if (!trend) return null;
@@ -21,14 +23,16 @@ export function TrendCard({ trend }: Props) {
     trend.direction === "up" ? "📈" : trend.direction === "down" ? "📉" : "➡️";
   const trendText =
     trend.direction === "up"
-      ? `Melhorando! +${trend.difference} vs semana passada`
+      ? t("trend.improving", { difference: trend.difference })
       : trend.direction === "down"
-      ? `Caindo ${trend.difference} vs semana passada`
-      : "Estável vs semana passada";
+      ? t("trend.declining", { difference: trend.difference })
+      : t("trend.stable");
 
   return (
     <View style={styles.card}>
-      <Text style={styles.title}>{trendIcon} Tendência</Text>
+      <Text style={styles.title}>
+        {trendIcon} {t("trend.title")}
+      </Text>
       <Text style={styles.label}>{trendText}</Text>
     </View>
   );

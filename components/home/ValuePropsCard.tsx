@@ -1,25 +1,19 @@
 import { View, Text, StyleSheet } from "react-native";
 import { useMemo } from "react";
 import { useTheme } from "@/theme/ThemeProvider";
+import { useTranslation } from "react-i18next";
 
 export function ValuePropsCard() {
   const { colors } = useTheme();
+  const { t } = useTranslation();
   const styles = useMemo(() => createStyles(colors), [colors]);
 
   return (
     <View style={styles.card}>
-      <Text style={styles.title}>Por que usar o Dispo</Text>
-      <Text style={styles.description}>
-        • Entenda em que período do dia sua energia cai e receba um plano
-        simples de correção.
-      </Text>
-      <Text style={styles.description}>
-        • Checklist diário de hábitos (água, refeição, movimento, foco) no mesmo
-        lugar.
-      </Text>
-      <Text style={styles.description}>
-        • Lembretes personalizados e links motivacionais para manter o ritmo.
-      </Text>
+      <Text style={styles.title}>{t("home.whyUseDispo")}</Text>
+      <Text style={styles.description}>• {t("home.valueProp1")}</Text>
+      <Text style={styles.description}>• {t("home.valueProp2")}</Text>
+      <Text style={styles.description}>• {t("home.valueProp3")}</Text>
     </View>
   );
 }

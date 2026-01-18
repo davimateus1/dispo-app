@@ -1,6 +1,7 @@
 import { useMemo } from "react";
 import { View, Text, StyleSheet } from "react-native";
 import { useTheme } from "@/theme/ThemeProvider";
+import { useTranslation } from "react-i18next";
 import type { Period } from "@/types";
 
 type Props = {
@@ -11,19 +12,22 @@ type Props = {
 
 export function BestPeriodCard({ period, average, getPeriodLabel }: Props) {
   const { colors } = useTheme();
+  const { t } = useTranslation();
   const styles = useMemo(() => createStyles(colors), [colors]);
 
   if (average === 0) return null;
 
   return (
     <View style={styles.card}>
-      <Text style={styles.title}>Melhor Momento</Text>
+      <Text style={styles.title}>{t("trend.bestMoment")}</Text>
       <View style={styles.content}>
         <Text style={styles.label}>
-          Sua melhor hora é à{" "}
+          {t("trend.bestTime")}{" "}
           <Text style={styles.highlight}>{getPeriodLabel(period)}</Text>
         </Text>
-        <Text style={styles.subtext}>Disposição média: {average}</Text>
+        <Text style={styles.subtext}>
+          {t("trend.averageDisposition", { average })}
+        </Text>
       </View>
     </View>
   );
