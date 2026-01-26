@@ -14,6 +14,8 @@ import { useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { useTranslation } from "react-i18next";
 import { PrimaryButton } from "@/components/PrimaryButton";
+import { Checkbox } from "@/components/Checkbox";
+import { TermsModal } from "@/components/TermsModal";
 import { useAuth } from "@/hooks/AuthContext";
 import { useTheme } from "@/theme/ThemeProvider";
 
@@ -25,6 +27,8 @@ export default function RegisterScreen() {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [acceptedTerms, setAcceptedTerms] = useState(false);
+  const [showTermsModal, setShowTermsModal] = useState(false);
 
   const { t } = useTranslation();
   const { signUp } = useAuth();
@@ -40,6 +44,14 @@ export default function RegisterScreen() {
       !confirmPassword.trim()
     ) {
       Alert.alert(t("common.error"), t("auth.fillAllFields"));
+      return;
+    }
+
+    if (!acceptedTerms) {
+      Alert.alert(
+        "Atenção",
+        "Você precisa aceitar a Política de Privacidade para criar uma conta.",
+      );
       return;
     }
 
@@ -164,10 +176,40 @@ export default function RegisterScreen() {
             </View>
           </View>
 
+          <Checkbox
+            checked={acceptedTerms}
+            onPress={() => setAcceptedTerms((v) => !v)}
+            label={
+              <Text style={{ color: colors.text }}>
+                {t("auth.acceptTermsPrefix", "I agree with the") + " "}
+                <Text
+                  style={{
+                    color: colors.primary,
+                    textDecorationLine: "underline",
+                  }}
+                  onPress={() => setShowTermsModal(true)}
+                >
+                  {t("auth.acceptTermsLink", "Privacy Policy and Terms of Use")}
+                </Text>
+              </Text>
+            }
+            containerStyle={{ marginBottom: 8 }}
+            color={colors.primary}
+            backgroundColor={colors.cardBackground}
+            checkedColor={colors.primary}
+            checkmarkColor={colors.onPrimary}
+            textColor={colors.text}
+          />
+
           <PrimaryButton
             title={t("auth.createAccount")}
             onPress={handleRegister}
             loading={loading}
+            disabled={!acceptedTerms}
+          />
+          <TermsModal
+            visible={showTermsModal}
+            onClose={() => setShowTermsModal(false)}
           />
 
           <View style={styles.footer}>
