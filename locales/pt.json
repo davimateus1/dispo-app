@@ -1,5 +1,71 @@
 {
   "common": {
+    "terms": {
+      "title": "POLÍTICA DE PRIVACIDADE DO DISPO",
+      "date": "Dispo - 12 de Janeiro de 2026",
+      "sections": [
+        {
+          "title": "1. INTRODUÇÃO",
+          "text": "Bem-vindo ao Dispo! Este aplicativo foi desenvolvido para ajudar você a rastrear e compreender seus níveis de energia pessoal ao longo do dia. Valorizamos sua privacidade e nos comprometemos a proteger suas informações pessoais. Esta Política de Privacidade explica como coletamos, usamos, armazenamos e protegemos seus dados quando você utiliza o aplicativo Dispo."
+        },
+        {
+          "title": "2. INFORMAÇÕES QUE COLETAMOS",
+          "text": "O Dispo coleta as seguintes informações: • Informações de Conta: Email, nome e senha (criptografada) • Dados de Energia: Níveis de energia que você registra diariamente • Hábitos e Metas: Listas de tarefas, metas pessoais e hábitos que você cria • Configurações: Preferências do aplicativo, avatar selecionado, tema escolhido • Conquistas: Progresso e conquistas desbloqueadas • Identificadores Únicos: ID do usuário gerado pelo Firebase para autenticação • Dados de Uso: Informações sobre como você utiliza o app (frequência, recursos utilizados)"
+        },
+        {
+          "title": "3. COMO USAMOS SUAS INFORMAÇÕES",
+          "text": "Utilizamos seus dados exclusivamente para: • Autenticar e gerenciar sua conta de forma segura • Sincronizar suas informações entre diferentes dispositivos • Gerar gráficos, insights e análises personalizadas sobre seus níveis de energia • Exibir seu progresso e conquistas • Enviar notificações e lembretes (se você habilitar) • Melhorar a experiência do usuário e funcionalidades do app • Garantir a segurança e prevenir fraudes"
+        },
+        {
+          "title": "4. COMPARTILHAMENTO DE DADOS",
+          "text": "Sua privacidade é nossa prioridade: • NÃO vendemos seus dados pessoais para terceiros • NÃO alugamos suas informações • NÃO compartilhamos seus dados com empresas de marketing ou publicidade • NÃO utilizamos seus dados para propaganda direcionada Exceções: Podemos compartilhar informações apenas quando: • Exigido por lei ou ordem judicial • Necessário para proteger nossos direitos legais • Com seu consentimento explícito"
+        },
+        {
+          "title": "5. ARMAZENAMENTO E SEGURANÇA",
+          "text": "Seus dados são protegidos com os seguintes mecanismos: • Armazenamento em Nuvem: Firebase (Google Cloud Platform) • Criptografia: Todas as conexões utilizam HTTPS/SSL • Autenticação Segura: Senhas criptografadas e não armazenadas em texto simples • Acesso Restrito: Apenas você pode acessar seus dados através de autenticação • Backup Automático: Sincronização segura entre dispositivos • Localização: Servidores localizados em centros de dados certificados do Google"
+        },
+        {
+          "title": "6. RETENÇÃO DE DADOS",
+          "text": "Seus dados permanecem armazenados enquanto sua conta estiver ativa. Você pode solicitar a exclusão completa a qualquer momento. Após exclusão da conta: • Todos os dados pessoais são removidos permanentemente em até 30 dias • Dados anônimos agregados podem ser mantidos para estatísticas gerais"
+        },
+        {
+          "title": "7. SEUS DIREITOS",
+          "text": "De acordo com a LGPD (Lei Geral de Proteção de Dados), você tem direito a: • Acessar: Visualizar todos os seus dados a qualquer momento • Corrigir: Editar informações incorretas ou desatualizadas • Excluir: Solicitar remoção completa da conta e dados • Exportar: Baixar uma cópia de todas as suas informações • Revogar: Cancelar permissões concedidas anteriormente • Oposição: Opor-se ao processamento de determinados dados Para exercer esses direitos, entre em contato conosco através do email fornecido ao final desta política."
+        },
+        {
+          "title": "8. SERVIÇOS DE TERCEIROS",
+          "text": "O Dispo utiliza os seguintes serviços de terceiros: • Firebase Authentication: Gerenciamento seguro de contas e autenticação • Firebase Firestore: Armazenamento de dados em nuvem • Google Cloud Platform: Infraestrutura de servidores • Expo Notifications: Envio de notificações push (opcional) Estes serviços seguem suas próprias políticas de privacidade e são certificados em segurança."
+        },
+        {
+          "title": "9. COOKIES E TECNOLOGIAS SIMILARES",
+          "text": "O Dispo utiliza armazenamento local (AsyncStorage) para: • Manter sua sessão ativa • Salvar preferências do app • Melhorar a performance Não utilizamos cookies de rastreamento ou publicidade."
+        },
+        {
+          "title": "10. PRIVACIDADE DE CRIANÇAS",
+          "text": "O Dispo não é destinado a menores de 13 anos. Não coletamos intencionalmente informações de crianças. Se você acredita que coletamos dados de uma criança inadvertidamente, entre em contato imediatamente."
+        },
+        {
+          "title": "11. ALTERAÇÕES NESTA POLÍTICA",
+          "text": "Podemos atualizar esta Política de Privacidade periodicamente. Quando houver mudanças significativas: • A data de 'Última atualização' será modificada • Você será notificado por email ou notificação no app • As alterações entrarão em vigor 7 dias após a notificação Recomendamos revisar esta política regularmente."
+        },
+        {
+          "title": "12. TRANSFERÊNCIAS INTERNACIONAIS",
+          "text": "Seus dados podem ser armazenados em servidores localizados em diferentes países, sempre garantindo o mesmo nível de proteção e segurança conforme as leis brasileiras e internacionais."
+        },
+        {
+          "title": "13. CONFORMIDADE LEGAL",
+          "text": "Esta Política está em conformidade com: • LGPD - Lei Geral de Proteção de Dados (Brasil) • Políticas de Dados do Usuário do Google Play • Termos de Serviço do Firebase/Google Cloud"
+        },
+        {
+          "title": "14. CONTATO",
+          "text": "Para dúvidas, solicitações ou reclamações sobre privacidade e proteção de dados: Email: davimateusga@gmail.com Responsável: Davi Mateus Gomes de Almeida Responderemos sua solicitação em até 5 dias úteis."
+        },
+        {
+          "title": "15. CONSENTIMENTO",
+          "text": "Ao utilizar o Dispo, você concorda com esta Política de Privacidade e com o processamento de seus dados conforme descrito. © 2026 Dispo. Todos os direitos reservados."
+        }
+      ]
+    },
     "appName": "Dispo",
     "ok": "OK",
     "cancel": "Cancelar",
@@ -50,7 +116,9 @@
     "passwordMinLength": "A senha deve ter pelo menos 6 caracteres",
     "passwordsDontMatch": "As senhas não coincidem",
     "fillAllFields": "Preencha todos os campos",
-    "reauthRequired": "Por segurança, faça login novamente antes de apagar sua conta."
+    "reauthRequired": "Por segurança, faça login novamente antes de apagar sua conta.",
+    "acceptTermsPrefix": "Eu concordo com a",
+    "acceptTermsLink": "Política de Privacidade e Termos de Uso"
   },
   "home": {
     "welcome": "Bem-vindo",
