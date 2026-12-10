@@ -12,7 +12,9 @@
     "build:prod_android": "npx eas build --platform android --profile production",
     "legal:build": "node scripts/build-legal-pages.mjs",
     "deploy:firebase": "node scripts/build-legal-pages.mjs && npx firebase-tools@latest deploy --only firestore:rules,hosting",
-    "brand:assets": "python scripts/generate-brand-assets.py"
+    "brand:assets": "python scripts/generate-brand-assets.py",
+    "test": "tsx utils/patterns.check.ts && tsx utils/streak.check.ts",
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "@expo/metro-runtime": "~58.0.19",
@@ -57,6 +59,7 @@
     "@types/node": "25.0.3",
     "@types/react": "~19.3.0",
     "@types/react-dom": "~19.3.0",
+    "tsx": "^4.23.15",
     "typescript": "~6.0.3"
   }
 }

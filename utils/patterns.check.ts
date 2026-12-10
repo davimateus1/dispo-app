@@ -1,6 +1,6 @@
-// Self-check: node --experimental-strip-types utils/patterns.check.ts
+// Self-check: yarn test
 import assert from "node:assert/strict";
-import { habitImpacts, weekdayAverages, periodAverages } from "./patterns.ts";
+import { habitImpacts, weekdayAverages, periodAverages } from "./patterns";
 
 const day = (n: number) => `2026-11-${String(n).padStart(2, "0")}`;
 const entry = (d: number, score: number, period = "morning") =>
