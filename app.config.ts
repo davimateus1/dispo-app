@@ -16,11 +16,30 @@ export default ({ config }: ConfigContext): ExpoConfig => {
   );
   plugins.push("expo-apple-authentication");
 
+  // React Native Firebase (App Check) needs the native Firebase config files.
+  // Provide them as EAS file secrets or local files; without them the app
+  // still builds and simply runs without App Check.
+  const googleServicesFile = process.env.GOOGLE_SERVICES_JSON;
+  const googleServiceInfoPlist = process.env.GOOGLE_SERVICE_INFO_PLIST;
+  const nativeFirebase = !!(googleServicesFile || googleServiceInfoPlist);
+  if (nativeFirebase) {
+    plugins.push("@react-native-firebase/app", "@react-native-firebase/app-check");
+    plugins.push(["expo-build-properties", { ios: { useFrameworks: "static" } }]);
+  }
+
   return {
     ...config,
     name: config.name ?? "Dispo",
     slug: config.slug ?? "dispo",
-    ios: { ...config.ios, usesAppleSignIn: true },
+    ios: {
+      ...config.ios,
+      usesAppleSignIn: true,
+      ...(googleServiceInfoPlist && { googleServicesFile: googleServiceInfoPlist }),
+    },
+    android: {
+      ...config.android,
+      ...(googleServicesFile && { googleServicesFile }),
+    },
     plugins,
   };
 };
