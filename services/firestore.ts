@@ -32,6 +32,11 @@ const DEFAULT_SETTINGS: UserSettings = {
   nightTime: "20:00",
 };
 
+// Cache local por usuário: o logout não apaga o cache, então sem o uid
+// os registros de uma conta apareceriam (e seriam reenviados) em outra.
+export const entriesKey = () =>
+  `@dispo_energy_entries:${AuthService.getCurrentUser()?.uid ?? "guest"}`;
+
 /**
  * Serviço de Storage usando Firebase Firestore
  * Todos os dados são salvos por usuário autenticado
@@ -182,38 +187,35 @@ export const FirestoreService = {
   async saveEnergyEntry(entry: EnergyEntry): Promise<void> {
     // Salva em AsyncStorage primeiro (sempre disponível)
     try {
-      const localData = await AsyncStorage.getItem("@dispo_energy_entries");
+      const localData = await AsyncStorage.getItem(entriesKey());
       const entries: EnergyEntry[] = localData ? JSON.parse(localData) : [];
       entries.push(entry);
       await AsyncStorage.setItem(
-        "@dispo_energy_entries",
+        entriesKey(),
         JSON.stringify(entries)
       );
     } catch (error) {
       console.error("Erro ao salvar entry localmente:", error);
     }
 
-    // Tenta salvar no Firestore se usuário autenticado
     const user = AuthService.getCurrentUser();
-    if (user) {
-      try {
-        const entriesRef = collection(
-          firestore,
-          "users",
-          user.uid,
-          "energyEntries"
-        );
-        const { comment, ...rest } = entry;
-        await addDoc(entriesRef, {
-          ...rest,
-          comment: comment ?? null,
-          createdAt: serverTimestamp(),
-        });
-      } catch (error) {
-        console.log("Erro ao salvar entry no Firestore:", error);
-        // Já salvou localmente, então não falha
-      }
-    }
+    if (user) this.pushEntry(user.uid, entry);
+  },
+
+  /**
+   * Envia a entry usando o próprio id como id do doc (idempotente).
+   * Sem await: offline o SDK só resolve quando o servidor confirma, o que
+   * travaria o check-in. Se o app fechar antes, getEnergyEntries reenvia.
+   */
+  pushEntry(uid: string, entry: EnergyEntry): void {
+    const { comment, ...rest } = entry;
+    setDoc(doc(firestore, "users", uid, "energyEntries", entry.id), {
+      ...rest,
+      comment: comment ?? null,
+      createdAt: serverTimestamp(),
+    }).catch((error) =>
+      console.log("Erro ao salvar entry no Firestore:", error)
+    );
   },
 
   /**
@@ -225,7 +227,7 @@ export const FirestoreService = {
 
       if (!user) {
         // Se não há usuário autenticado, tenta AsyncStorage
-        const localData = await AsyncStorage.getItem("@dispo_energy_entries");
+        const localData = await AsyncStorage.getItem(entriesKey());
         return localData ? JSON.parse(localData) : [];
       }
 
@@ -253,20 +255,27 @@ export const FirestoreService = {
         });
       });
 
-      // Cache em AsyncStorage para acesso offline
-      if (entries.length > 0) {
-        await AsyncStorage.setItem(
-          "@dispo_energy_entries",
-          JSON.stringify(entries)
-        );
-      }
+      // Entries locais que nunca chegaram ao servidor: reenvia e mantém.
+      const localData = await AsyncStorage.getItem(entriesKey());
+      const local: EnergyEntry[] = localData ? JSON.parse(localData) : [];
+      const serverIds = new Set(entries.map((e) => e.id));
+      const unsynced = local.filter((e) => !serverIds.has(e.id));
+      unsynced.forEach((e) => this.pushEntry(userId, e));
+      const merged = [...unsynced, ...entries].sort(
+        (a, b) => b.timestamp - a.timestamp
+      );
 
-      return entries;
+      await AsyncStorage.setItem(
+        entriesKey(),
+        JSON.stringify(merged)
+      );
+
+      return merged;
     } catch (error) {
       console.error("Erro ao carregar entries do Firestore:", error);
       // Fallback para AsyncStorage
       try {
-        const localData = await AsyncStorage.getItem("@dispo_energy_entries");
+        const localData = await AsyncStorage.getItem(entriesKey());
         return localData ? JSON.parse(localData) : [];
       } catch {
         return [];
@@ -311,6 +320,23 @@ export const FirestoreService = {
         movement: false,
         focusBlock: false,
       };
+    }
+  },
+
+  /**
+   * Todos os checklists de hábitos salvos (um doc por dia)
+   */
+  async getHabitHistory(): Promise<HabitChecklist[]> {
+    const user = AuthService.getCurrentUser();
+    if (!user) return [];
+    try {
+      const snap = await getDocs(
+        collection(firestore, "users", user.uid, "habits")
+      );
+      return snap.docs.map((d) => d.data() as HabitChecklist);
+    } catch (error) {
+      console.log("Erro ao carregar histórico de hábitos:", error);
+      return [];
     }
   },
 
@@ -454,7 +480,7 @@ export const FirestoreService = {
       const user = AuthService.getCurrentUser();
       if (!user) {
         // Se não tem usuário, apenas limpa AsyncStorage
-        await AsyncStorage.removeItem("@dispo_energy_entries");
+        await AsyncStorage.removeItem(entriesKey());
         await AsyncStorage.removeItem("@dispo_theme_mode");
         clearUser && (await AsyncStorage.removeItem("@dispo_user_data"));
         return;
@@ -497,7 +523,7 @@ export const FirestoreService = {
       await batch.commit();
 
       // Limpa AsyncStorage (mantém credenciais do usuário)
-      await AsyncStorage.removeItem("@dispo_energy_entries");
+      await AsyncStorage.removeItem(entriesKey());
       await AsyncStorage.removeItem("@dispo_theme_mode");
       await AsyncStorage.removeItem("@dispo_user_data");
 

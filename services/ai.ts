@@ -1,171 +1,141 @@
-import Constants from "expo-constants";
-import type { EnergyEntry } from "@/types";
-import type { TFunction } from "i18next";
-import { InsightsGenerator } from "@/utils/insights";
+import {
+  getAI,
+  getGenerativeModel,
+  GoogleAIBackend,
+  Schema,
+} from "firebase/ai";
+import type { EnergyEntry, HabitChecklist } from "@/types";
+import app from "@/firebase/config";
+import {
+  habitImpacts,
+  periodAverages,
+  weekdayAverages,
+} from "@/utils/patterns";
 
-const CACHE_DURATION = 1000 * 60 * 60 * 2;
+// Gemini via Firebase AI Logic: requests go through the Firebase project,
+// so no Gemini API key ships inside the APK.
+// ponytail: no App Check yet, anyone with the Firebase config can spend quota; add App Check (Play Integrity) before scaling.
+const ai = getAI(app, { backend: new GoogleAIBackend() });
+const MODELS = ["gemini-2.5-flash", "gemini-flash-latest"];
 
-let cachedTips: { tips: string[]; language: string } | null = null;
-let cacheTimestamp = 0;
-let lastFailedAt = 0;
+export interface CoachReport {
+  headline: string;
+  patterns: string[];
+  plan: { morning: string; afternoon: string; night: string };
+}
+
+const reportSchema = Schema.object({
+  properties: {
+    headline: Schema.string(),
+    patterns: Schema.array({ items: Schema.string() }),
+    plan: Schema.object({
+      properties: {
+        morning: Schema.string(),
+        afternoon: Schema.string(),
+        night: Schema.string(),
+      },
+    }),
+  },
+});
+
+const LANGUAGES: Record<string, string> = {
+  pt: "Brazilian Portuguese",
+  en: "English",
+  es: "Spanish",
+};
+const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+const MIN_ENTRIES = 7;
 const RETRY_DELAY = 1000 * 60 * 5;
 
-const getApiKey = () =>
-  Constants.expoConfig?.extra?.geminiKey ?? process.env.EXPO_PUBLIC_GEMINI_KEY;
+let cache: { key: string; report: CoachReport } | null = null;
+let lastFailedAt = 0;
 
-const sanitizeTips = (content: string) => {
-  return content
-    .split(/\n+/)
-    .map((line) => line.replace(/^[-*]\s*/, "").trim())
-    .filter(Boolean);
-};
+function buildPrompt(
+  entries: EnergyEntry[],
+  habits: HabitChecklist[],
+  language: string,
+  goal?: number
+) {
+  const periods = periodAverages(entries);
+  const weekdays = weekdayAverages(entries)
+    .map((avg, i) => (avg === null ? null : `${WEEKDAYS[i]} ${avg}`))
+    .filter(Boolean)
+    .join(", ");
+  const impacts = habitImpacts(entries, habits)
+    .map(
+      (h) =>
+        `${h.habit}: ${h.withAvg} on ${h.daysWith} days with it vs ${h.withoutAvg} on ${h.daysWithout} days without (delta ${h.delta})`
+    )
+    .join("\n");
+  const recent = [...entries]
+    .sort((a, b) => a.timestamp - b.timestamp)
+    .slice(-21)
+    .map(
+      (e) =>
+        `${e.date} ${e.period}: ${e.score}${e.comment ? ` — "${e.comment.trim()}"` : ""}`
+    )
+    .join("\n");
 
-const buildUserMessage = (entries: EnergyEntry[]) => {
-  if (!entries.length) return "Sem registros ainda.";
+  return `You are the coach inside Dispo, an app where people log their energy (0-10) in the morning, afternoon and night, and tick daily habits.
+Write in ${LANGUAGES[language] ?? LANGUAGES.pt}. Be warm, specific and brief. Address the user directly.
 
-  const recent = entries.slice(-14).map((entry) => {
-    const date = entry.date;
-    return `${date} | periodo: ${entry.period} | nota: ${
-      entry.score
-    } | notas: ${entry.comment?.trim() || "sem notas"}`;
-  });
+The statistics below were computed by the app and are correct. Use them; do not recompute or invent numbers.
+Only claim a pattern the data supports. With little data, say what to keep logging instead of guessing.
+You are not a doctor: never diagnose. If energy stays very low for many days, gently suggest talking to a health professional.
 
-  return `Historico recente:\n${recent.join("\n")}`;
-};
+Average energy by period: morning ${periods.morning ?? "n/a"}, afternoon ${periods.afternoon ?? "n/a"}, night ${periods.night ?? "n/a"}
+Average energy by weekday: ${weekdays || "not enough data"}
+Habit impact (energy on days with vs without the habit):
+${impacts || "not enough habit data yet"}
+${goal ? `User's energy goal: ${goal}` : ""}
+
+Recent check-ins (with the user's notes):
+${recent}
+
+Return JSON:
+- headline: one sentence (max 120 chars) with the single most useful insight right now.
+- patterns: 2 to 3 short findings, each citing the numbers above.
+- plan: one concrete, small action for each period of tomorrow (morning, afternoon, night), based on the patterns.`;
+}
 
 export const AiService = {
-  async getEnergyTips(
+  /** Structured coach report, or null when AI is unavailable / data is too thin. */
+  async getCoachReport(
     entries: EnergyEntry[],
+    habits: HabitChecklist[],
     language: string = "pt",
-    t?: TFunction,
-  ): Promise<string[]> {
-    const now = Date.now();
+    goal?: number
+  ): Promise<CoachReport | null> {
+    if (entries.length < MIN_ENTRIES) return null;
 
-    if (
-      cachedTips &&
-      cachedTips.language === language &&
-      now - cacheTimestamp < CACHE_DURATION
-    ) {
-      return cachedTips.tips;
-    }
+    const last = entries.reduce((m, e) => Math.max(m, e.timestamp), 0);
+    const key = `${language}|${entries.length}|${last}|${habits.length}|${goal}`;
+    if (cache?.key === key) return cache.report;
+    if (Date.now() - lastFailedAt < RETRY_DELAY) return cache?.report ?? null;
 
-    if (now - lastFailedAt < RETRY_DELAY) {
-      return (
-        cachedTips?.tips ||
-        (t ? InsightsGenerator.generateTips(entries, t) : [])
-      );
-    }
+    const prompt = buildPrompt(entries, habits, language, goal);
 
-    const apiKey = getApiKey();
-    if (!apiKey) {
-      return t ? InsightsGenerator.generateTips(entries, t) : [];
-    }
-
-    try {
-      const modelsToTry = [
-        "gemini-2.5-flash",
-        "gemini-2.0-flash",
-        "gemini-flash-latest",
-      ];
-
-      const languageInstructions = {
-        pt: "Você é um coach de bem-estar brasileiro. Use português claro e direto.",
-        en: "You are a wellness coach. Use clear and direct English.",
-        es: "Eres un coach de bienestar. Usa español claro y directo.",
-      };
-
-      const instruction =
-        languageInstructions[language as keyof typeof languageInstructions] ||
-        languageInstructions.pt;
-
-      const prompt = `${instruction}
-
-${buildUserMessage(entries)}
-
-Baseado no histórico acima, gere até 3 dicas personalizadas, curtas e acionáveis para melhorar os níveis de energia. 
-Considere horários, variações e notas do usuário.
-Formate como lista simples, uma dica por linha, sem numeração ou marcadores.`;
-
-      let lastError: any = null;
-
+    for (const model of MODELS) {
       try {
-        const { GoogleGenerativeAI } = await import("@google/generative-ai");
-        const genAI = new GoogleGenerativeAI(apiKey);
-
-        for (const modelName of modelsToTry) {
-          try {
-            const model = genAI.getGenerativeModel({ model: modelName });
-            const result = await model.generateContent(prompt);
-            const content = result?.response?.text?.() || "";
-            const tips = sanitizeTips(content).slice(0, 3);
-
-            if (tips.length > 0) {
-              cachedTips = { tips, language };
-              cacheTimestamp = now;
-              lastFailedAt = 0;
-              console.log(`✅ Dicas geradas (SDK) com modelo: ${modelName}`);
-              return tips;
-            }
-          } catch (sdkError) {
-            lastError = sdkError;
-            continue;
-          }
+        const result = await getGenerativeModel(ai, {
+          model,
+          generationConfig: {
+            responseMimeType: "application/json",
+            responseSchema: reportSchema,
+          },
+        }).generateContent(prompt);
+        const report = JSON.parse(result.response.text()) as CoachReport;
+        if (report.headline && report.patterns?.length && report.plan) {
+          cache = { key, report };
+          lastFailedAt = 0;
+          return report;
         }
-      } catch (importError) {
-        lastError = importError;
+      } catch (error) {
+        console.warn(`Gemini (${model}) falhou:`, error);
       }
-
-      for (const modelName of modelsToTry) {
-        try {
-          const response = await fetch(
-            `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${apiKey}`,
-            {
-              method: "POST",
-              headers: {
-                "Content-Type": "application/json",
-              },
-              body: JSON.stringify({
-                contents: [
-                  {
-                    parts: [{ text: prompt }],
-                  },
-                ],
-              }),
-            },
-          );
-
-          if (response.ok) {
-            const data = await response.json();
-            const content =
-              data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
-            const tips = sanitizeTips(content).slice(0, 3);
-
-            if (tips.length > 0) {
-              cachedTips = { tips, language };
-              cacheTimestamp = now;
-              lastFailedAt = 0;
-              console.log(`✅ Dicas geradas (REST) com modelo: ${modelName}`);
-              return tips;
-            }
-          } else {
-            lastError = new Error(`${modelName}: ${response.status}`);
-          }
-        } catch (restError) {
-          lastError = restError;
-          continue;
-        }
-      }
-
-      console.warn(
-        "⚠️ Nenhum modelo Gemini disponível, usando insights locais",
-      );
-      return t ? InsightsGenerator.generateTips(entries, t) : [];
-    } catch (error) {
-      console.error("❌ Erro ao gerar dicas com Gemini:", error);
-      return (
-        cachedTips?.tips ||
-        (t ? InsightsGenerator.generateTips(entries, t) : [])
-      );
     }
+
+    lastFailedAt = Date.now();
+    return cache?.report ?? null;
   },
 };

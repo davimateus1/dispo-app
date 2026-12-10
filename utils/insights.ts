@@ -75,114 +75,36 @@ export const InsightsGenerator = {
   },
 
   generateTips(entries: EnergyEntry[], t: TranslateFunction): string[] {
+    if (entries.length === 0) return [t("home.aiTipsEmpty")];
+
+    const avg = (xs: EnergyEntry[]) =>
+      xs.length ? xs.reduce((sum, e) => sum + e.score, 0) / xs.length : null;
+    const byPeriod = (p: Period) => avg(entries.filter((e) => e.period === p));
+
     const tips: string[] = [];
+    const overall = avg(entries)!;
+    const recent = avg(entries.slice(-7))!;
+    const last = entries[entries.length - 1];
+    const morning = byPeriod("morning");
+    const afternoon = byPeriod("afternoon");
+    const night = byPeriod("night");
 
-    if (entries.length === 0) {
-      return [
-        "Comece registrando sua disposição para receber dicas personalizadas.",
-      ];
+    if (recent < 5 && last.score < 4) {
+      tips.push(t("insights.tips.lowNow"), t("insights.tips.hydrateNow"));
     }
-
-    const averageScore =
-      entries.reduce((sum, e) => sum + e.score, 0) / entries.length;
-
-    const recentEntries = entries.slice(-7);
-    const lastEntry = entries[entries.length - 1];
-
-    if (recentEntries.length > 0) {
-      const recentAvg =
-        recentEntries.reduce((sum, e) => sum + e.score, 0) /
-        recentEntries.length;
-      if (recentAvg < 5 && lastEntry.score < 4) {
-        tips.push(
-          "🌙 Sua energia está baixa. Considere uma pausa: respire fundo por 2 minutos."
-        );
-        tips.push(
-          "💧 Você pode estar desidratado. Beba um copo de água agora."
-        );
-      }
+    // Period tips only when that period actually has data.
+    if (morning !== null && night !== null && night < morning - 1) {
+      tips.push(t("insights.tips.nightDrop"));
     }
+    if (morning !== null && morning < 5) tips.push(t("insights.tips.weakMorning"));
+    if (afternoon !== null && afternoon < 4) tips.push(t("insights.tips.hardAfternoon"));
 
-    const periodScores = {
-      morning: entries.filter((e) => e.period === "morning"),
-      afternoon: entries.filter((e) => e.period === "afternoon"),
-      night: entries.filter((e) => e.period === "night"),
-    };
-
-    const morningAvg =
-      periodScores.morning.length > 0
-        ? periodScores.morning.reduce((sum, e) => sum + e.score, 0) /
-          periodScores.morning.length
-        : 0;
-    const afternoonAvg =
-      periodScores.afternoon.length > 0
-        ? periodScores.afternoon.reduce((sum, e) => sum + e.score, 0) /
-          periodScores.afternoon.length
-        : 0;
-    const nightAvg =
-      periodScores.night.length > 0
-        ? periodScores.night.reduce((sum, e) => sum + e.score, 0) /
-          periodScores.night.length
-        : 0;
-
-    if (nightAvg < morningAvg - 1) {
-      tips.push(
-        "🌙 À noite sua energia cai. Tente reduzir cafeína após 15h e dormir 15min mais cedo."
-      );
-    }
-
-    if (morningAvg < 5) {
-      tips.push(
-        "☀️ Sua manhã é fraca. Tente beber água morna ao acordar e se expor ao sol."
-      );
-    }
-
-    if (afternoonAvg < 4 && afternoonAvg > 0) {
-      tips.push(
-        "⚡ Seu fim de tarde é difícil. Um lanche com proteína às 15h pode ajudar."
-      );
-    }
-
-    if (averageScore < 5) {
-      tips.push(
-        "🏃 Movimento ajuda: 10 minutos de caminhada leve podem aumentar sua disposição em 2-3 pontos."
-      );
-      tips.push(
-        "😴 Você pode estar precisando de mais sono. Tente 8 horas por noite."
-      );
-    } else if (averageScore < 7) {
-      tips.push(
-        "✨ Você está equilibrado! Mantenha sua rotina e adicione movimentação leve."
-      );
-      tips.push(
-        "🎯 Seu pico de energia é o melhor momento para tarefas importantes."
-      );
+    if (overall < 5) {
+      tips.push(t("insights.tips.move"), t("insights.tips.sleep"));
+    } else if (overall < 7) {
+      tips.push(t("insights.tips.balanced"), t("insights.tips.usePeak"));
     } else {
-      tips.push(
-        "⚡ Excelente energia! Use seu pico para colaborar e motivar outras pessoas."
-      );
-      tips.push("📈 Identifique o que funcionou hoje e repita amanhã.");
-    }
-
-    const comments = entries.filter((e) => e.comment && e.comment.trim());
-    if (comments.length > 0) {
-      const hasWaterMention = comments.some((c) =>
-        c.comment?.toLowerCase().includes("água")
-      );
-      const hasExerciseMention = comments.some((c) =>
-        c.comment?.toLowerCase().includes("exercício|caminhada|movimento")
-      );
-
-      if (!hasWaterMention && averageScore < 6) {
-        tips.push(
-          "💧 Teste beber 2-3L de água por dia e veja o impacto na sua energia."
-        );
-      }
-      if (!hasExerciseMention && averageScore < 6) {
-        tips.push(
-          "🚶 Adicione 15-20 min de movimento (caminha, yoga, dança) em seu dia."
-        );
-      }
+      tips.push(t("insights.tips.great"), t("insights.tips.repeat"));
     }
 
     return tips.slice(0, 3);
@@ -209,28 +131,6 @@ export const InsightsGenerator = {
     }
 
     return habits.slice(0, 3);
-  },
-
-  generateActionPlan(entries: EnergyEntry[], t: TranslateFunction): string[] {
-    if (entries.length < 3) {
-      return [t("insights.makeThreeRecords")];
-    }
-
-    const actions: string[] = [];
-    const lowPeriod = this.findLowestPeriod(entries);
-    if (lowPeriod) {
-      actions.push(t(`insights.lowPeriodAction.${lowPeriod}`));
-    }
-
-    const lastThree = entries.slice(-3);
-    const hasComments = lastThree.some((e) => Boolean(e.comment?.trim()));
-    if (!hasComments) {
-      actions.push(t("insights.addDetailsToNotes"));
-    }
-
-    actions.push(t("insights.useChecklist"));
-
-    return actions.slice(0, 3);
   },
 
   findLowestPeriod(entries: EnergyEntry[]): Period | null {
@@ -283,7 +183,7 @@ export const InsightsGenerator = {
       .filter(([_, scores]) => scores.length > 0)
       .map(([date, scores]) => ({
         date,
-        average: scores.reduce((a, b) => a + b, 0) / 3,
+        average: scores.reduce((a, b) => a + b, 0) / scores.length,
       }));
   },
 
@@ -306,7 +206,7 @@ export const InsightsGenerator = {
 
     const weekMap: Record<string, number[]> = {};
     dailyStats.forEach((dayStats) => {
-      const d = new Date(dayStats.date);
+      const d = new Date(dayStats.date + "T00:00:00");
       const weekStart = new Date(d);
       weekStart.setDate(d.getDate() - d.getDay());
       const weekKey = getLocalDateKey(weekStart);
@@ -424,7 +324,7 @@ export const InsightsGenerator = {
     };
 
     entries.forEach((e) => {
-      const wd = new Date(e.date).getDay();
+      const wd = new Date(e.date + "T00:00:00").getDay();
       weekdayMap[wd].push(e.score);
     });
 

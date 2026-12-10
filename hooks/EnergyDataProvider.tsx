@@ -5,7 +5,8 @@ import {
   EnergyDataContext,
   type IEnergyDataContext,
 } from "./EnergyDataContext";
-import { getTodayKey, getLocalDateKey } from "@/utils/dateUtils";
+import { getTodayKey } from "@/utils/dateUtils";
+import { calculateStreak } from "@/utils/streakUtils";
 import { AchievementService } from "@/services/achievements";
 
 export function EnergyDataProvider({
@@ -38,51 +39,26 @@ export function EnergyDataProvider({
     };
     await StorageService.saveEnergyEntry(newEntry);
     await loadEntries();
-
-    const updatedEntries = await StorageService.getEnergyEntries();
-
-    let streak = 0;
-    const today = new Date();
-    const periodCounts: Record<string, Set<string>> = {};
-
-    updatedEntries.forEach((e) => {
-      if (!periodCounts[e.date]) {
-        periodCounts[e.date] = new Set();
-      }
-      periodCounts[e.date].add(e.period);
-    });
-
-    for (let i = 0; i < 365; i++) {
-      const d = new Date(today);
-      d.setDate(today.getDate() - i);
-      const key = getLocalDateKey(d);
-      const dayPeriods = periodCounts[key] || new Set();
-      const dayComplete =
-        dayPeriods.has("morning") &&
-        dayPeriods.has("afternoon") &&
-        dayPeriods.has("night");
-      if (dayComplete) streak++;
-      else break;
-    }
-
-    const achievementIds = AchievementService.checkAchievements(
-      updatedEntries,
-      streak
-    );
-
-    for (const achId of achievementIds) {
-      await AchievementService.unlockAchievement(achId);
-    }
   };
+
+  // Single place that unlocks achievements, whatever screen is mounted.
+  useEffect(() => {
+    if (entries.length === 0) return;
+    const ids = AchievementService.checkAchievements(
+      entries,
+      calculateStreak(entries)
+    );
+    (async () => {
+      for (const id of ids) await AchievementService.unlockAchievement(id);
+    })().catch((e) => console.warn("Erro ao verificar conquistas:", e));
+  }, [entries]);
 
   const getTodayAverage = () => {
     const today = getTodayKey();
     const todayEntries = entries.filter((e) => e.date === today);
-    const totalPeriods = 3;
-
     if (todayEntries.length === 0) return null;
-
-    return todayEntries.reduce((sum, e) => sum + e.score, 0) / totalPeriods;
+    // Mean of what was logged; missing periods are not zeros.
+    return todayEntries.reduce((sum, e) => sum + e.score, 0) / todayEntries.length;
   };
 
   const getPeriodComparison = (): {

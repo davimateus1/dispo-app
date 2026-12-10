@@ -7,7 +7,11 @@ import {
   User,
   UserCredential,
 } from "firebase/auth";
-import { auth } from "@/firebase/config";
+import { doc, serverTimestamp, setDoc } from "firebase/firestore";
+import { auth, firestore } from "@/firebase/config";
+
+// Bump together with common.terms.date in locales when the terms text changes.
+export const TERMS_VERSION = "2026-12-09";
 
 export interface RegisterData {
   name: string;
@@ -40,6 +44,12 @@ export class AuthService {
         await updateProfile(userCredential.user, {
           displayName: name,
         });
+        // LGPD: keep proof of when and which version of the terms was accepted.
+        await setDoc(
+          doc(firestore, "users", userCredential.user.uid),
+          { termsVersion: TERMS_VERSION, termsAcceptedAt: serverTimestamp() },
+          { merge: true }
+        );
       }
 
       return userCredential;
