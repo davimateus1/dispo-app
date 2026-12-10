@@ -27,3 +27,6 @@ GoogleService-Info.plist
 *.tsbuildinfo
 # expo
 .expo/
+
+# Firebase deploy cache
+.firebase/
