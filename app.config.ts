@@ -27,6 +27,14 @@ export default ({ config }: ConfigContext): ExpoConfig => {
     plugins.push(["expo-build-properties", { ios: { useFrameworks: "static" } }]);
   }
 
+  // Sentry: uploads source maps at build time when org/project are set.
+  if (process.env.SENTRY_ORG && process.env.SENTRY_PROJECT) {
+    plugins.push([
+      "@sentry/react-native/expo",
+      { organization: process.env.SENTRY_ORG, project: process.env.SENTRY_PROJECT },
+    ]);
+  }
+
   return {
     ...config,
     name: config.name ?? "Dispo",

@@ -8,11 +8,12 @@ import { LanguageProvider } from "@/hooks/LanguageContext";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { useTranslation } from "react-i18next";
 import "@/config/i18n";
+import { withMonitoring } from "@/config/monitoring";
 import { DialogHost } from "@/components/Dialog";
 import { ToastHost } from "@/components/Toast";
 import { TourProvider } from "@/components/tour/Tour";
 
-export default function RootLayout() {
+function RootLayout() {
   return (
     <ThemeProvider>
       <LanguageProvider>
@@ -27,6 +28,8 @@ export default function RootLayout() {
     </ThemeProvider>
   );
 }
+
+export default withMonitoring(RootLayout);
 
 function RootLayoutContent() {
   const { colors } = useTheme();
