@@ -8,6 +8,7 @@ import {
 import { getTodayKey } from "@/utils/dateUtils";
 import { calculateStreak } from "@/utils/streakUtils";
 import { AchievementService } from "@/services/achievements";
+import { useAuth } from "@/hooks/AuthContext";
 import { tierFor } from "@/utils/streakTiers";
 import { showCelebration } from "@/components/streak/Celebration";
 
@@ -30,9 +31,11 @@ export function EnergyDataProvider({
     }
   }, []);
 
+  // Reload whenever the signed-in user changes (session restore, login, logout).
+  const { user } = useAuth();
   useEffect(() => {
     loadEntries();
-  }, [loadEntries]);
+  }, [loadEntries, user?.uid]);
 
   const addEntry = async (entry: Omit<EnergyEntry, "id" | "timestamp">) => {
     const newEntry: EnergyEntry = {
