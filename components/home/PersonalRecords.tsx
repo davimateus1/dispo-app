@@ -2,7 +2,7 @@ import { View, Text, StyleSheet } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useMemo } from "react";
 import { useTheme } from "@/theme/ThemeProvider";
-import { cardElevation, type ThemeMode } from "@/theme/colors";
+import { cardElevation, tint, type ThemeMode } from "@/theme/colors";
 import { useTranslation } from "react-i18next";
 import { InsightsGenerator } from "@/utils/insights";
 import type { EnergyEntry } from "@/types";
@@ -57,8 +57,8 @@ export function PersonalRecords({ entries }: PersonalRecordsProps) {
       </View>
 
       <View style={styles.recordItem}>
-        <View style={styles.recordIcon}>
-          <Ionicons name="star" size={24} color={colors.primary} />
+        <View style={[styles.recordIcon, { backgroundColor: tint(colors.morning, 0.16) }]}>
+          <Ionicons name="star" size={22} color={colors.morning} />
         </View>
         <View style={styles.recordInfo}>
           <Text style={styles.recordLabel}>{t("records.bestDay")}</Text>
@@ -71,8 +71,8 @@ export function PersonalRecords({ entries }: PersonalRecordsProps) {
 
       {records.bestWeek && (
         <View style={styles.recordItem}>
-          <View style={styles.recordIcon}>
-            <Ionicons name="flame" size={24} color={colors.warning} />
+          <View style={[styles.recordIcon, { backgroundColor: tint(colors.afternoon, 0.16) }]}>
+            <Ionicons name="flame" size={22} color={colors.afternoon} />
           </View>
           <View style={styles.recordInfo}>
             <Text style={styles.recordLabel}>{t("records.bestWeek")}</Text>
@@ -86,8 +86,8 @@ export function PersonalRecords({ entries }: PersonalRecordsProps) {
 
       {records.bestMonth && (
         <View style={styles.recordItem}>
-          <View style={styles.recordIcon}>
-            <Ionicons name="calendar" size={24} color={colors.primary} />
+          <View style={[styles.recordIcon, { backgroundColor: tint(colors.success, 0.16) }]}>
+            <Ionicons name="calendar" size={22} color={colors.success} />
           </View>
           <View style={styles.recordInfo}>
             <Text style={styles.recordLabel}>{t("records.bestMonth")}</Text>

@@ -229,7 +229,12 @@
     "daysToggle": "Days",
     "monthsToggle": "Months",
     "actionPlanTitle": "Automatic action plan",
-    "actionSuggested": "Suggested action"
+    "actionSuggested": "Suggested action",
+    "sectionCoach": "Your coach",
+    "sectionToday": "Today",
+    "sectionProgress": "Your progress",
+    "sectionIdeas": "Ideas for you",
+    "weeklyLink": "Weekly summary"
   },
   "checkIn": {
     "done": "Done",
@@ -306,7 +311,8 @@
     "singleDay": "consecutive day",
     "multipleDays": "consecutive days",
     "missingRecords": "Missing {{count}} record",
-    "missingRecordsPlural": "Missing {{count}} records"
+    "missingRecordsPlural": "Missing {{count}} records",
+    "entriesTitle": "Your check-ins"
   },
   "profile": {
     "exportData": "Export my data",
@@ -527,7 +533,8 @@
     "namePlaceholder": "E.g. Read 10 pages",
     "add": "Add habit",
     "remove": "Remove {{name}}",
-    "limit": "You've reached the limit of {{count}} custom habits."
+    "limit": "You've reached the limit of {{count}} custom habits.",
+    "sectionTitle": "Wellness checklist"
   },
   "help": {
     "title": "Help",
@@ -796,7 +803,8 @@
     "send": "Send",
     "error": "I couldn't answer right now. Please try again in a moment.",
     "cta": "Talk to the coach",
-    "ctaSub": "Ask about your energy and routine"
+    "ctaSub": "Ask about your energy and routine",
+    "panelSub": "Based on your check-ins and habits"
   },
   "weekly": {
     "title": "Weekly summary",

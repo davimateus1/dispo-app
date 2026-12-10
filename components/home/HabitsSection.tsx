@@ -90,7 +90,7 @@ export function HabitsSection({ habits, onToggleHabit, custom, onToggleCustom, o
   return (
     <View style={styles.section}>
       <View style={styles.header}>
-        <Text style={[styles.sectionTitle, { flex: 1 }]}>{t("habits.wellnessChecklist")}</Text>
+        <Text style={[styles.sectionTitle, { flex: 1 }]}>{t("habits.sectionTitle")}</Text>
         <Pressable onPress={() => setManage(true)} hitSlop={8} accessibilityRole="button" style={styles.manage}>
           <Ionicons name="add-circle-outline" size={18} color={colors.primary} />
           <Text style={styles.manageText}>{t("habits.customize")}</Text>
@@ -240,7 +240,7 @@ const createStyles = (colors: ReturnType<typeof useTheme>["colors"], mode: Theme
       justifyContent: "center",
     },
     sectionTitle: {
-      fontSize: 18,
+      fontSize: 16,
       fontWeight: "800",
       color: colors.text,
     },

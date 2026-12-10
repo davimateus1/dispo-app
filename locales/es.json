@@ -229,7 +229,12 @@
     "daysToggle": "Días",
     "monthsToggle": "Meses",
     "actionPlanTitle": "Plan de acción automático",
-    "actionSuggested": "Acción sugerida"
+    "actionSuggested": "Acción sugerida",
+    "sectionCoach": "Tu coach",
+    "sectionToday": "Hoy",
+    "sectionProgress": "Tu evolución",
+    "sectionIdeas": "Ideas para ti",
+    "weeklyLink": "Resumen semanal"
   },
   "checkIn": {
     "done": "Hecho",
@@ -306,7 +311,8 @@
     "singleDay": "día consecutivo",
     "multipleDays": "días consecutivos",
     "missingRecords": "Faltan {{count}} registro",
-    "missingRecordsPlural": "Faltan {{count}} registros"
+    "missingRecordsPlural": "Faltan {{count}} registros",
+    "entriesTitle": "Tus registros"
   },
   "profile": {
     "exportData": "Exportar mis datos",
@@ -527,7 +533,8 @@
     "namePlaceholder": "Ej.: Leer 10 páginas",
     "add": "Añadir hábito",
     "remove": "Eliminar {{name}}",
-    "limit": "Llegaste al límite de {{count}} hábitos personalizados."
+    "limit": "Llegaste al límite de {{count}} hábitos personalizados.",
+    "sectionTitle": "Checklist de bienestar"
   },
   "help": {
     "title": "Ayuda",
@@ -796,7 +803,8 @@
     "send": "Enviar",
     "error": "No pude responder ahora. Inténtalo de nuevo en un momento.",
     "cta": "Habla con el coach",
-    "ctaSub": "Pregunta sobre tu energía y tu rutina"
+    "ctaSub": "Pregunta sobre tu energía y tu rutina",
+    "panelSub": "Basado en tus registros y hábitos"
   },
   "weekly": {
     "title": "Resumen semanal",

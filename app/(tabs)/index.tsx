@@ -18,18 +18,19 @@ import { AiService, type CoachReport } from "@/services/ai";
 import { habitImpacts } from "@/utils/patterns";
 import { PrimaryButton } from "@/components/PrimaryButton";
 import { HomeHero } from "@/components/home/HomeHero";
-import { CoachCard } from "@/components/home/CoachCard";
+import { CoachPanel } from "@/components/home/CoachPanel";
+import { SectionHeader } from "@/components/home/SectionHeader";
+import { IdeasCard } from "@/components/home/IdeasCard";
 import { useTour, useTourTarget, shouldShowTour } from "@/components/tour/Tour";
 import { Sheet } from "@/components/Sheet";
 import { showToast } from "@/components/Toast";
 import { Ionicons } from "@expo/vector-icons";
-import { HomeSkeleton, CardSkeleton } from "@/components/Skeleton";
+import { HomeSkeleton } from "@/components/Skeleton";
 import type { HabitChecklist, UserSettings } from "@/types";
 import { useTheme } from "@/theme/ThemeProvider";
 import { showDialog } from "@/components/Dialog";
 import { WeeklyEnergySection } from "@/components/home/WeeklyEnergySection";
 import { HabitsSection } from "@/components/home/HabitsSection";
-import { InsightsSection } from "@/components/home/InsightsSection";
 import { WeekMonthSummary } from "@/components/home/WeekMonthSummary";
 import { PersonalRecords } from "@/components/home/PersonalRecords";
 import { EnergyGoal } from "@/components/home/EnergyGoal";
@@ -414,82 +415,28 @@ export default function HomeScreen() {
             </Appear>
 
             <Appear index={2}>
+              <SectionHeader title={t("home.sectionCoach")} />
+            </Appear>
+            <Appear index={2}>
               <View ref={coachTarget} collapsable={false}>
-              {report ? (
-                <CoachCard report={report} />
-              ) : aiLoading ? (
-                <CardSkeleton />
-              ) : (
-                <InsightsSection
-                  title={t("home.aiTips")}
-                  icon="chatbox-ellipses-outline"
-                  items={localCoachItems}
+                <CoachPanel
+                  report={report}
+                  tips={localCoachItems}
                   loading={aiLoading}
-                  emptyMessage={t("home.aiTipsEmpty")}
+                  onChat={() => router.push("/coach")}
                 />
-              )}
-              <Pressable
-                onPress={() => router.push("/coach")}
-                accessibilityRole="button"
-                style={({ pressed }) => [styles.askCoach, pressed && { opacity: 0.8 }]}
-              >
-                <View style={styles.askCoachIcon}>
-                  <Ionicons name="chatbubbles-outline" size={20} color={colors.primary} />
-                </View>
-                <View style={{ flex: 1 }}>
-                  <Text style={styles.askCoachTitle}>{t("coach.cta")}</Text>
-                  <Text style={styles.askCoachSub}>{t("coach.ctaSub")}</Text>
-                </View>
-                <Ionicons name="chevron-forward" size={20} color={colors.textSecondary} />
-              </Pressable>
               </View>
             </Appear>
 
             <Appear index={3}>
-              <WeeklyEnergySection
-                days={{ labels: chartLabels, values: weeklySeries }}
-                months={{ labels: monthLabels, values: monthlySeries }}
-                periodData={periodData}
-              />
-              <Pressable
-                onPress={() => router.push("/weekly")}
-                accessibilityRole="button"
-                style={({ pressed }) => [styles.askCoach, pressed && { opacity: 0.8 }]}
-              >
-                <View style={styles.askCoachIcon}>
-                  <Ionicons name="calendar-outline" size={20} color={colors.primary} />
-                </View>
-                <View style={{ flex: 1 }}>
-                  <Text style={styles.askCoachTitle}>{t("weekly.title")}</Text>
-                  <Text style={styles.askCoachSub}>{t("weekly.ctaSub")}</Text>
-                </View>
-                <Ionicons name="chevron-forward" size={20} color={colors.textSecondary} />
-              </Pressable>
+              <SectionHeader title={t("home.sectionToday")} />
             </Appear>
-
-            <Appear index={4}>
-              <WeekMonthSummary
-                weeklyBestDays={weeklyBestDays}
-                weeklyLowDays={weeklyLowDays}
-                monthlyBestDays={monthlyBestDays}
-              />
-            </Appear>
-
-            <Appear index={5}>
+            <Appear index={3}>
               {settings && (
-                <EnergyGoal
-                  entries={entries}
-                  settings={settings}
-                  onPress={handleOpenGoalModal}
-                />
+                <EnergyGoal entries={entries} settings={settings} onPress={handleOpenGoalModal} />
               )}
             </Appear>
-
-            <Appear index={6}>
-              <PersonalRecords entries={entries} />
-            </Appear>
-
-            <Appear index={7}>
+            <Appear index={4}>
               <HabitsSection
                 habits={habits}
                 onToggleHabit={toggleHabit}
@@ -499,21 +446,45 @@ export default function HomeScreen() {
               />
             </Appear>
 
-            <Appear index={8}>
-              <InsightsSection
-                title={t("home.autoInsights")}
-                icon="bulb"
-                items={insights}
+            <Appear index={5}>
+              <SectionHeader
+                title={t("home.sectionProgress")}
+                action={{
+                  label: t("home.weeklyLink"),
+                  icon: "calendar-outline",
+                  tone: colors.afternoon,
+                  onPress: () => router.push("/weekly"),
+                }}
               />
+            </Appear>
+            <Appear index={5}>
+              <WeeklyEnergySection
+                days={{ labels: chartLabels, values: weeklySeries }}
+                months={{ labels: monthLabels, values: monthlySeries }}
+                periodData={periodData}
+              />
+            </Appear>
+            <Appear index={6}>
+              <WeekMonthSummary
+                weeklyBestDays={weeklyBestDays}
+                weeklyLowDays={weeklyLowDays}
+                monthlyBestDays={monthlyBestDays}
+              />
+            </Appear>
+            <Appear index={6}>
+              <PersonalRecords entries={entries} />
             </Appear>
 
-            <Appear index={9}>
-              <InsightsSection
-                title={t("home.habitSuggestions")}
-                icon="leaf"
-                items={habitIdeas}
-              />
-            </Appear>
+            {(insights.length > 0 || habitIdeas.length > 0) && (
+              <>
+                <Appear index={7}>
+                  <SectionHeader title={t("home.sectionIdeas")} />
+                </Appear>
+                <Appear index={7}>
+                  <IdeasCard insights={insights} habits={habitIdeas} />
+                </Appear>
+              </>
+            )}
           </>
         )}
       </ScrollView>
@@ -566,27 +537,6 @@ const createStyles = (colors: ReturnType<typeof useTheme>["colors"]) =>
   StyleSheet.create({
     container: { flex: 1, backgroundColor: colors.background },
     content: { padding: 24, paddingBottom: 48, gap: 20 },
-    askCoach: {
-      flexDirection: "row",
-      alignItems: "center",
-      gap: 12,
-      marginTop: 12,
-      padding: 14,
-      borderRadius: 16,
-      borderWidth: 1.5,
-      borderColor: colors.primary + "33",
-      backgroundColor: colors.primary + "0D",
-    },
-    askCoachIcon: {
-      width: 40,
-      height: 40,
-      borderRadius: 12,
-      backgroundColor: colors.primary + "1F",
-      alignItems: "center",
-      justifyContent: "center",
-    },
-    askCoachTitle: { fontSize: 15, fontWeight: "700", color: colors.text },
-    askCoachSub: { fontSize: 13, color: colors.textSecondary, marginTop: 1 },
     goalHint: { fontSize: 15, color: colors.textSecondary, lineHeight: 21, textAlign: "center" },
     stepper: {
       flexDirection: "row",

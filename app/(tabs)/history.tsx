@@ -381,6 +381,14 @@ export default function HistoryScreen() {
 
               <TrendChart data={chartData} />
 
+              {/* Separates the overview above from the user's own check-ins below. */}
+              <View style={styles.listHeader}>
+                <Text style={styles.listTitle} accessibilityRole="header">
+                  {t("history.entriesTitle")}
+                </Text>
+                <Text style={styles.listCount}>{filteredEntries.length}</Text>
+              </View>
+
               {filteredEntries.length === 0 && (
                 <View style={styles.noResults}>
                   <Text style={styles.noResultsText}>
@@ -472,6 +480,27 @@ export default function HistoryScreen() {
 
 const createStyles = (colors: ReturnType<typeof useTheme>["colors"]) =>
   StyleSheet.create({
+    listHeader: {
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "space-between",
+      marginTop: 16,
+      marginBottom: 12,
+      paddingTop: 20,
+      borderTopWidth: StyleSheet.hairlineWidth,
+      borderTopColor: colors.border,
+    },
+    listTitle: { fontSize: 20, fontWeight: "800", color: colors.text },
+    listCount: {
+      fontSize: 13,
+      fontWeight: "800",
+      color: colors.primary,
+      backgroundColor: colors.primary + "1A",
+      paddingHorizontal: 10,
+      paddingVertical: 4,
+      borderRadius: 999,
+      overflow: "hidden",
+    },
     container: { flex: 1, backgroundColor: colors.background },
     header: {
       flexDirection: "row",
