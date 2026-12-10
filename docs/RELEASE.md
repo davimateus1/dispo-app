@@ -6,9 +6,10 @@ Pacote Android / bundle iOS: `com.disposoapp.official`.
 
 ## 1. Segurança primeiro
 
-- [ ] **Revogar a chave antiga do Gemini** que ficou no histórico do git:
-      Google Cloud Console > APIs e serviços > Credenciais > a chave antiga > *Excluir*.
-      O app não usa mais chave no código (usa Firebase AI Logic).
+- [x] Clientes OAuth antigos (Android/iOS/Web) apagados do projeto `dispo-app-483912` — travavam o SHA-1.
+- [ ] **No dia em que a 2.0 for publicada:** apagar a **"Gemini Dispo API Key"** no projeto
+      `dispo-app-483912` (Google Cloud > Credenciais). Ela está dentro do APK 1.0.1; apagar antes
+      desliga as dicas de IA de quem ainda está na 1.0.1. A 2.0 não usa chave (Firebase AI Logic).
 
 ## 2. Firebase Console
 
@@ -16,20 +17,22 @@ Pacote Android / bundle iOS: `com.disposoapp.official`.
       gratuito (Spark). **Decisão antes de publicar:** no Spark o Google pode usar os prompts (notas e
       comentários) para melhorar os produtos dele → ou migre para o **Blaze** com alerta de orçamento
       (custo perto de zero; prompts não usados para treino), ou ajuste os termos para dizer isso.
-- [ ] **Authentication > Sign-in method:** ativar **Google** e **Apple** (e-mail/senha já está ativo).
+- [x] **Authentication > Sign-in method:** Google ativo. Falta **Apple** (só ao publicar no iOS).
 - [ ] **Configurações do projeto > Seus apps:**
-  - App Android `com.disposoapp.official` → baixe `google-services.json` para a raiz do projeto.
+  - [x] App Android `com.disposoapp.official` registrado; `google-services.json` na raiz e no EAS.
   - App iOS `com.disposoapp.official` → baixe `GoogleService-Info.plist` para a raiz.
   - Ambos ficam fora do git (já estão no `.gitignore`).
 - [ ] **Impressões digitais SHA-1/SHA-256 do Android** (sem isso o login com Google falha com `DEVELOPER_ERROR`):
-  - `npx eas-cli credentials -p android` → copie SHA-1 e SHA-256 do keystore do EAS;
-  - Play Console > Integridade do app > Assinatura de apps → copie o SHA-1/SHA-256 da **chave de assinatura do app**;
+  - [x] SHA-1 e SHA-256 do keystore do EAS cadastrados (builds de desenvolvimento/preview);
+  - [ ] **Antes da produção:** Play Console > Integridade do app > Assinatura de apps → copie o SHA-1/SHA-256
+    da **chave de assinatura do app** (a Play reassina o app; sem isso o Google falha só na versão da loja);
   - cole **todas** em Firebase > Configurações do projeto > App Android > *Adicionar impressão digital*;
   - baixe o `google-services.json` de novo depois disso.
 
 ## 3. Publicar regras do Firestore e páginas legais
 
 ```sh
+# [x] feito em 10/12/2026 (regras equivalentes às que estavam no ar)
 npx firebase-tools login          # abre o navegador, entre com a conta dona do projeto
 npx firebase-tools use dispo-app-e25d2
 yarn deploy:firebase              # regras + https://dispo-app-e25d2.web.app/{privacy,delete-account}
