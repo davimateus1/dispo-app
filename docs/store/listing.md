@@ -45,7 +45,7 @@ Relatório do coach todo dia, chat sem limite, o plano do dia nas notificações
 🔒 SEUS DADOS SÃO SEUS
 Sem anúncios. Exporte tudo em um toque ou exclua sua conta e seus dados a qualquer momento, direto no app.
 
-Entre com Google, Apple ou e-mail. Tema claro e escuro. Em português, inglês e espanhol.
+Entre com Google ou e-mail. Tema claro e escuro. Em português, inglês e espanhol.
 
 O Dispo é uma ferramenta de bem-estar e autoconhecimento. Não substitui orientação médica.
 
@@ -88,7 +88,7 @@ A daily coach report, unlimited chat, your plan in the reminders, streak protect
 🔒 YOUR DATA IS YOURS
 No ads. Export everything in one tap, or delete your account and data at any time, right in the app.
 
-Sign in with Google, Apple or email. Light and dark themes. In English, Portuguese and Spanish.
+Sign in with Google or email. Light and dark themes. In English, Portuguese and Spanish.
 
 Dispo is a wellness and self-awareness tool. It is not a substitute for medical advice.
 
