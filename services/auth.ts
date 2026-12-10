@@ -19,7 +19,7 @@ import { auth, firestore } from "@/firebase/config";
 import i18n from "@/config/i18n";
 
 // Bump together with common.terms.date in locales when the terms text changes.
-export const TERMS_VERSION = "2026-12-09";
+export const TERMS_VERSION = "2026-12-10";
 
 export interface RegisterData {
   name: string;
@@ -156,6 +156,19 @@ export class AuthService {
     } catch (error: any) {
       throw this.handleAuthError(error);
     }
+  }
+
+  /** True when the signed-in user accepted an older version of the terms. */
+  static async needsTermsUpdate(): Promise<boolean> {
+    const user = auth.currentUser;
+    if (!user) return false;
+    const snap = await getDoc(doc(firestore, "users", user.uid));
+    const accepted = snap.data()?.termsVersion;
+    return !!accepted && accepted < TERMS_VERSION;
+  }
+
+  static async acceptCurrentTerms(): Promise<void> {
+    if (auth.currentUser) await recordConsent(auth.currentUser.uid);
   }
 
   static getCurrentUser(): User | null {

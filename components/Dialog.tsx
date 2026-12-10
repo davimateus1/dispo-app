@@ -76,7 +76,7 @@ export function DialogHost() {
                 ? colors.surface
                 : b.style === "destructive"
                 ? colors.error
-                : colors.primary;
+                : colors.button[0];
               return (
                 <Pressable
                   key={b.text}
@@ -92,8 +92,7 @@ export function DialogHost() {
                   <Text
                     style={[
                       styles.buttonText,
-                      { color: isCancel ? colors.text : colors.onPrimary },
-                      b.style === "destructive" && { color: "#FFFFFF" },
+                      { color: isCancel ? colors.text : "#FFFFFF" },
                     ]}
                   >
                     {b.text}

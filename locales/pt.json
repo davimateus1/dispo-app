@@ -1,4 +1,10 @@
 {
+  "termsUpdate": {
+    "title": "Atualizamos nossos termos",
+    "message": "Incluímos o login com Google/Apple, a verificação de segurança do app e os relatórios de erros. Ao continuar, você concorda com a nova versão.",
+    "read": "Ler termos",
+    "accept": "Concordo"
+  },
   "tour": {
     "hero": {
       "title": "Seu dia em 3 momentos",
@@ -38,7 +44,7 @@
     "saveError": "Não foi possível salvar. Tente novamente.",
     "terms": {
       "title": "POLÍTICA DE PRIVACIDADE E TERMOS DE USO DO DISPO",
-      "date": "Última atualização: 9 de dezembro de 2026",
+      "date": "Última atualização: 10 de dezembro de 2026",
       "sections": [
         {
           "title": "1. INTRODUÇÃO",
@@ -46,7 +52,7 @@
         },
         {
           "title": "2. INFORMAÇÕES QUE COLETAMOS",
-          "text": "• Conta: nome, e-mail e senha (a senha é gerenciada pelo Firebase Authentication e nunca fica visível para nós) • Registros de energia: nota de 0 a 10, período do dia, data e as anotações opcionais que você escrever • Hábitos, lembretes e metas que você cria • Configurações: tema, idioma, avatar e horários de notificação • Conquistas e progresso • Identificador único da conta gerado pelo Firebase. Não coletamos localização, contatos, fotos nem dados de navegação, e não usamos ferramentas de análise de uso ou publicidade."
+          "text": "• Conta: nome, e-mail e senha, ou os dados básicos da sua conta Google/Apple se você entrar por elas (a senha é gerenciada pelo Firebase Authentication e nunca fica visível para nós) • Registros de energia: nota de 0 a 10, período do dia, data e as anotações opcionais que você escrever • Hábitos, lembretes e metas que você cria • Configurações: tema, idioma, avatar e horários de notificação • Conquistas e progresso • Identificador único da conta gerado pelo Firebase. Não coletamos localização, contatos, fotos nem dados de navegação, e não usamos ferramentas de análise de uso ou publicidade."
         },
         {
           "title": "3. COMO USAMOS SUAS INFORMAÇÕES",
@@ -78,7 +84,7 @@
         },
         {
           "title": "10. SERVIÇOS DE TERCEIROS",
-          "text": "• Firebase Authentication e Cloud Firestore (Google): contas e armazenamento • Google Gemini API: geração de dicas por IA • Expo: atualizações do aplicativo e notificações locais. Cada serviço possui sua própria política de privacidade."
+          "text": "• Firebase Authentication e Cloud Firestore (Google): contas e armazenamento • Login com Google e Sign in with Apple (opcionais): autenticação da sua conta • Firebase App Check: verificação de que as requisições vêm do app oficial • Sentry: relatórios de erros técnicos (rastreamento de falhas e dados do aparelho, sem nome, e-mail ou conteúdo dos seus registros) • Google Gemini API: geração de dicas por IA • Expo: atualizações do aplicativo e notificações locais. Cada serviço possui sua própria política de privacidade."
         },
         {
           "title": "11. ARMAZENAMENTO LOCAL",

@@ -5,12 +5,15 @@ import { useTheme } from "@/theme/ThemeProvider";
 import { Logo } from "@/components/Logo";
 import { StreakBadge } from "@/components/StreakBadge";
 import { TabBar } from "@/components/TabBar";
+import { TermsUpdateNotice } from "@/components/TermsUpdateNotice";
 
 export default function TabsLayout() {
   const { t } = useTranslation();
   const { colors } = useTheme();
 
   return (
+    <>
+    <TermsUpdateNotice />
     <Tabs
       tabBar={(props) => <TabBar {...props} />}
       screenOptions={{
@@ -53,5 +56,6 @@ export default function TabsLayout() {
         }}
       />
     </Tabs>
+    </>
   );
 }

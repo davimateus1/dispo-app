@@ -1,4 +1,10 @@
 {
+  "termsUpdate": {
+    "title": "Actualizamos nuestros términos",
+    "message": "Incluimos el inicio de sesión con Google/Apple, la verificación de seguridad de la app y los informes de errores. Al continuar, aceptas la nueva versión.",
+    "read": "Leer términos",
+    "accept": "Acepto"
+  },
   "tour": {
     "hero": {
       "title": "Tu día en 3 momentos",
@@ -38,7 +44,7 @@
     "saveError": "No se pudo guardar. Inténtalo de nuevo.",
     "terms": {
       "title": "POLÍTICA DE PRIVACIDAD Y TÉRMINOS DE USO DE DISPO",
-      "date": "Última actualización: 9 de diciembre de 2026",
+      "date": "Última actualización: 10 de diciembre de 2026",
       "sections": [
         {
           "title": "1. INTRODUCCIÓN",
@@ -46,7 +52,7 @@
         },
         {
           "title": "2. INFORMACIÓN QUE RECOPILAMOS",
-          "text": "• Cuenta: nombre, correo y contraseña (la contraseña la gestiona Firebase Authentication y nunca es visible para nosotros) • Registros de energía: nota de 0 a 10, periodo del día, fecha y las notas opcionales que escribas • Hábitos, recordatorios y metas que creas • Configuración: tema, idioma, avatar y horarios de notificación • Logros y progreso • Identificador único de la cuenta generado por Firebase. No recopilamos ubicación, contactos, fotos ni datos de navegación, y no usamos herramientas de análisis de uso ni de publicidad."
+          "text": "• Cuenta: nombre, correo y contraseña, o los datos básicos de tu cuenta Google/Apple si inicias sesión con ellas (la contraseña la gestiona Firebase Authentication y nunca es visible para nosotros) • Registros de energía: nota de 0 a 10, periodo del día, fecha y las notas opcionales que escribas • Hábitos, recordatorios y metas que creas • Configuración: tema, idioma, avatar y horarios de notificación • Logros y progreso • Identificador único de la cuenta generado por Firebase. No recopilamos ubicación, contactos, fotos ni datos de navegación, y no usamos herramientas de análisis de uso ni de publicidad."
         },
         {
           "title": "3. CÓMO USAMOS TU INFORMACIÓN",
@@ -78,7 +84,7 @@
         },
         {
           "title": "10. SERVICIOS DE TERCEROS",
-          "text": "• Firebase Authentication y Cloud Firestore (Google): cuentas y almacenamiento • Google Gemini API: consejos generados por IA • Expo: actualizaciones de la app y notificaciones locales. Cada servicio tiene su propia política de privacidad."
+          "text": "• Firebase Authentication y Cloud Firestore (Google): cuentas y almacenamiento • Inicio de sesión con Google y Sign in with Apple (opcionales): autenticación de tu cuenta • Firebase App Check: verifica que las solicitudes provienen de la app oficial • Sentry: informes de errores técnicos (trazas de fallos y datos del dispositivo, sin tu nombre, correo ni el contenido de tus registros) • Google Gemini API: consejos generados por IA • Expo: actualizaciones de la app y notificaciones locales. Cada servicio tiene su propia política de privacidad."
         },
         {
           "title": "11. ALMACENAMIENTO LOCAL",
