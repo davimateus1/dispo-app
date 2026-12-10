@@ -15,6 +15,7 @@ import { DialogHost } from "@/components/Dialog";
 import { ToastHost } from "@/components/Toast";
 import { TourProvider } from "@/components/tour/Tour";
 import { CelebrationHost } from "@/components/streak/Celebration";
+import { AppHeader } from "@/components/AppHeader";
 
 function RootLayout() {
   return (
@@ -73,6 +74,7 @@ function RootLayoutContent() {
     <TourProvider>
     <Stack
       screenOptions={{
+        header: ({ route, options }) => <AppHeader route={route} options={options} />,
         headerStyle: {
           backgroundColor: colors.background,
         },
@@ -93,46 +95,40 @@ function RootLayoutContent() {
         name="notifications-settings"
         options={{
           title: t("notifications.title"),
-          headerTitleStyle: { fontSize: 18, fontWeight: "600" },
         }}
       />
       <Stack.Screen
         name="coach"
         options={{
           title: t("coach.title"),
-          headerTitleStyle: { fontSize: 18, fontWeight: "600" },
         }}
       />
       <Stack.Screen
         name="weekly"
         options={{
           title: t("weekly.title"),
-          headerTitleStyle: { fontSize: 18, fontWeight: "600" },
         }}
       />
       <Stack.Screen
         name="plus"
-        options={{ title: "Dispo+", headerTitleStyle: { fontSize: 18, fontWeight: "600" } }}
+        options={{ title: "Dispo+" }}
       />
       <Stack.Screen
         name="about"
         options={{
           title: t("profile.about"),
-          headerTitleStyle: { fontSize: 18, fontWeight: "600" },
         }}
       />
       <Stack.Screen
         name="help"
         options={{
           title: t("profile.help"),
-          headerTitleStyle: { fontSize: 18, fontWeight: "600" },
         }}
       />
       <Stack.Screen
         name="achievements"
         options={{
           title: t("achievements.title"),
-          headerTitleStyle: { fontSize: 18, fontWeight: "600" },
         }}
       />
     </Stack>

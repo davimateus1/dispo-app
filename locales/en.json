@@ -864,5 +864,15 @@
     "profileActive": "Subscription active",
     "perYear": "/year",
     "perMonth": "/month"
+  },
+  "header": {
+    "back": "Back",
+    "coach": "Based on your check-ins and habits",
+    "weekly": "Your last 7 days",
+    "achievements": "Every milestone of your journey",
+    "notifications": "Reminders at your pace",
+    "plus": "Your full coach",
+    "about": "Version, privacy and terms",
+    "help": "Frequently asked questions"
   }
 }

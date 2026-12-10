@@ -864,5 +864,15 @@
     "profileActive": "Assinatura ativa",
     "perYear": "/ano",
     "perMonth": "/mês"
+  },
+  "header": {
+    "back": "Voltar",
+    "coach": "Baseado nos seus registros e hábitos",
+    "weekly": "Seus últimos 7 dias",
+    "achievements": "Cada marco da sua jornada",
+    "notifications": "Lembretes no seu ritmo",
+    "plus": "Seu coach completo",
+    "about": "Versão, privacidade e termos",
+    "help": "Perguntas frequentes"
   }
 }

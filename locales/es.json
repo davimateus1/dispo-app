@@ -864,5 +864,15 @@
     "profileActive": "Suscripción activa",
     "perYear": "/año",
     "perMonth": "/mes"
+  },
+  "header": {
+    "back": "Volver",
+    "coach": "Basado en tus registros y hábitos",
+    "weekly": "Tus últimos 7 días",
+    "achievements": "Cada logro de tu camino",
+    "notifications": "Recordatorios a tu ritmo",
+    "plus": "Tu coach completo",
+    "about": "Versión, privacidad y términos",
+    "help": "Preguntas frecuentes"
   }
 }

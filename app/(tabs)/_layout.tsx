@@ -25,6 +25,9 @@ export default function TabsLayout() {
         },
         headerTintColor: colors.text,
         headerShadowVisible: false,
+        // Tab titles: large and bold, same weight as the pushed-screen header.
+        headerTitleAlign: "left",
+        headerTitleStyle: { fontSize: 28, fontWeight: "800", color: colors.text },
       }}
     >
       <Tabs.Screen
