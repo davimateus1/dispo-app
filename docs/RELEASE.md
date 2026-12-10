@@ -1,0 +1,95 @@
+# Lançar o Dispo 2.0 — o que falta fazer (só você pode)
+
+O código está pronto. Faltam contas, chaves e cliques em consoles. Siga na ordem; cada passo diz
+**onde** clicar e **o que** devolver para o app. Projeto Firebase: `dispo-app-e25d2`.
+Pacote Android / bundle iOS: `com.disposoapp.official`.
+
+## 1. Segurança primeiro
+
+- [ ] **Revogar a chave antiga do Gemini** que ficou no histórico do git:
+      Google Cloud Console > APIs e serviços > Credenciais > a chave antiga > *Excluir*.
+      O app não usa mais chave no código (usa Firebase AI Logic).
+
+## 2. Firebase Console
+
+- [ ] **Plano Blaze** (pago por uso) — necessário para AI Logic em produção e para o Gemini não usar os
+      dados para treino (no nível gratuito da Gemini Developer API o Google pode usar os prompts).
+- [ ] **AI Logic:** Build > AI Logic > *Get started* > **Gemini Developer API**.
+- [ ] **Authentication > Sign-in method:** ativar **Google** e **Apple** (e-mail/senha já está ativo).
+- [ ] **Configurações do projeto > Seus apps:**
+  - App Android `com.disposoapp.official` → baixe `google-services.json` para a raiz do projeto.
+  - App iOS `com.disposoapp.official` → baixe `GoogleService-Info.plist` para a raiz.
+  - Ambos ficam fora do git (já estão no `.gitignore`).
+- [ ] **Impressões digitais SHA-1/SHA-256 do Android** (sem isso o login com Google falha com `DEVELOPER_ERROR`):
+  - `npx eas-cli credentials -p android` → copie SHA-1 e SHA-256 do keystore do EAS;
+  - Play Console > Integridade do app > Assinatura de apps → copie o SHA-1/SHA-256 da **chave de assinatura do app**;
+  - cole **todas** em Firebase > Configurações do projeto > App Android > *Adicionar impressão digital*;
+  - baixe o `google-services.json` de novo depois disso.
+
+## 3. Publicar regras do Firestore e páginas legais
+
+```sh
+npx firebase-tools login          # abre o navegador, entre com a conta dona do projeto
+npx firebase-tools use dispo-app-e25d2
+yarn deploy:firebase              # regras + https://dispo-app-e25d2.web.app/{privacy,delete-account}
+```
+
+Antes de publicar, compare com as regras atuais em Firestore > Regras: as novas (`firestore.rules`)
+deixam cada usuário ler/escrever **somente** `users/{seu uid}/**` e negam todo o resto.
+
+## 4. Chaves → `.env` e EAS
+
+Copie `.env.example` para `.env` e preencha. Para os builds, crie as mesmas variáveis no EAS:
+
+```sh
+npx eas-cli login
+npx eas-cli env:create --environment production --name EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID --value ... --visibility plaintext
+npx eas-cli env:create --environment production --name GOOGLE_SERVICES_JSON --type file --value ./google-services.json
+# repita para cada variável e para os ambientes development/preview
+```
+
+| Variável | Onde pegar |
+|---|---|
+| `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID` | Google Cloud > Credenciais > "Web client (auto created by Google Service)" — aparece depois de ativar Google no Firebase |
+| `EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID` | `CLIENT_ID` dentro do `GoogleService-Info.plist` |
+| `GOOGLE_IOS_URL_SCHEME` | `REVERSED_CLIENT_ID` dentro do `GoogleService-Info.plist` |
+| `GOOGLE_SERVICES_JSON` / `GOOGLE_SERVICE_INFO_PLIST` | Os arquivos do passo 2 (variáveis do tipo *file* no EAS) |
+| `EXPO_PUBLIC_APP_CHECK` | `on` — só depois do passo 5 |
+| `EXPO_PUBLIC_APP_CHECK_DEBUG_TOKEN` | Só no ambiente development (passo 5) |
+| `EXPO_PUBLIC_SENTRY_DSN`, `SENTRY_ORG`, `SENTRY_PROJECT` | sentry.io > novo projeto React Native (opcional; sem DSN o Sentry fica desligado) |
+| `SENTRY_AUTH_TOKEN` | sentry.io > Settings > Auth Tokens — **só como segredo no EAS** (`--visibility secret`) |
+
+## 5. App Check (depois que um build com `google-services.json` rodar)
+
+- [ ] Firebase > App Check > App Android > **Play Integrity** > registrar (usa o SHA-256 do passo 2).
+- [ ] App iOS > **App Attest** (ou DeviceCheck) > registrar.
+- [ ] Para builds de desenvolvimento: *Gerenciar tokens de depuração* > adicionar um token e colocá-lo em
+      `EXPO_PUBLIC_APP_CHECK_DEBUG_TOKEN` (ambiente development).
+- [ ] Acompanhe as métricas de App Check por alguns dias; só então clique **Aplicar (Enforce)** em
+      Firestore, Authentication e AI Logic. Aplicar antes quebra quem ainda está na versão 1.x.
+
+## 6. Build e teste no aparelho
+
+```sh
+yarn build:dev        # APK de desenvolvimento — testar login com Google, App Check e coach
+yarn build:preview    # APK igual ao de produção, para teste final
+yarn build:prod_android
+```
+
+Checklist no aparelho: login com e-mail, Google; check-in; coach de IA responde; tour na primeira
+abertura; exportar dados; excluir conta (com uma conta descartável).
+
+## 7. Play Console
+
+- [ ] **Ficha da loja:** textos em `docs/store/listing.md`, imagens em `docs/store/`.
+- [ ] **Segurança dos dados:** respostas em `docs/store/data-safety.md`.
+- [ ] **Política de privacidade:** `https://dispo-app-e25d2.web.app/privacy`
+- [ ] **Exclusão de conta:** `https://dispo-app-e25d2.web.app/delete-account`
+- [ ] **Acesso ao app:** crie uma conta de teste só para a revisão da Google e informe e-mail/senha.
+- [ ] Subir o `.aab` do `build:prod_android` em *Teste interno* primeiro, depois *Produção*.
+
+## 8. iOS (quando for publicar na App Store)
+
+- Conta Apple Developer; em Certificates, Identifiers & Profiles ative **Sign In with Apple** no App ID.
+- Firebase > Authentication > Apple: preencha Services ID / Team ID / Key só se for usar Apple fora do iOS.
+- `npx eas-cli build -p ios --profile production` e `npx eas-cli submit -p ios`.
