@@ -76,15 +76,13 @@ export function StreakHighlight({
         },
       ]}
     >
-      {streak < 10 && (
-        // Base tier wears the brand gradient; milestone tiers keep their color.
-        <LinearGradient
-          colors={heroGradient(mode)}
-          start={{ x: 0, y: 0 }}
-          end={{ x: 1, y: 1 }}
-          style={[StyleSheet.absoluteFill, { borderRadius: 20 }]}
+      {/* Brand gradient at every tier; the flame icon carries the tier. */}
+      <LinearGradient
+        colors={heroGradient(mode)}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 1 }}
+        style={[StyleSheet.absoluteFill, { borderRadius: 20 }]}
         />
-      )}
       <View style={styles.iconWrapper}>
         <View style={styles.flameBox}>
           <Flame palette={tierFor(streak).flame} size={30} />
