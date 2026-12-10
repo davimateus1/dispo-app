@@ -31,6 +31,9 @@ import { useAuth } from "@/hooks/AuthContext";
 import { StorageService } from "@/services/storage";
 import { AiService, type ChatMessage } from "@/services/ai";
 import type { HabitChecklist, UserSettings } from "@/types";
+import { usePremium } from "@/hooks/PremiumContext";
+import { PrimaryButton } from "@/components/PrimaryButton";
+import { useRouter } from "expo-router";
 
 type Bubble = ChatMessage & { error?: boolean };
 
@@ -110,6 +113,23 @@ export default function CoachScreen() {
   };
 
   const empty = messages.length === 0;
+  const { isPremium } = usePremium();
+  const router = useRouter();
+
+  if (!isPremium) {
+    return (
+      <View style={[styles.container, styles.locked]}>
+        <View style={[styles.lockIcon, { backgroundColor: tint(colors.primary) }]}>
+          <Ionicons name="chatbubbles-outline" size={32} color={colors.primary} />
+        </View>
+        <Text style={styles.lockTitle}>{t("plus.chatLockedTitle")}</Text>
+        <Text style={styles.lockText}>{t("plus.chatLockedText")}</Text>
+        <View style={{ alignSelf: "stretch" }}>
+          <PrimaryButton title={t("plus.seePlans")} onPress={() => router.push("/plus")} />
+        </View>
+      </View>
+    );
+  }
 
   return (
     <KeyboardAvoidingView
@@ -202,6 +222,10 @@ export default function CoachScreen() {
 const createStyles = (colors: ReturnType<typeof useTheme>["colors"], mode: ThemeMode) =>
   StyleSheet.create({
     container: { flex: 1, backgroundColor: colors.background },
+    locked: { alignItems: "center", justifyContent: "center", padding: 32, gap: 12 },
+    lockIcon: { width: 72, height: 72, borderRadius: 22, alignItems: "center", justifyContent: "center", marginBottom: 8 },
+    lockTitle: { fontSize: 22, fontWeight: "800", color: colors.text, textAlign: "center" },
+    lockText: { fontSize: 15, lineHeight: 22, color: colors.textSecondary, textAlign: "center", marginBottom: 12 },
     list: { padding: 16, gap: 10, flexGrow: 1 },
     bubble: { maxWidth: "86%", borderRadius: 20, paddingHorizontal: 16, paddingVertical: 12 },
     coach: {

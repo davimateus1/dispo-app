@@ -5,6 +5,7 @@ import { NotificationService } from "@/services/notifications";
 import { ThemeProvider, useTheme } from "@/theme/ThemeProvider";
 import { EnergyDataProvider } from "@/hooks/EnergyDataProvider";
 import { AuthProvider } from "@/hooks/AuthContext";
+import { PremiumProvider } from "@/hooks/PremiumContext";
 import { LanguageProvider } from "@/hooks/LanguageContext";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { useTranslation } from "react-i18next";
@@ -20,11 +21,13 @@ function RootLayout() {
     <ThemeProvider>
       <LanguageProvider>
         <AuthProvider>
-          <EnergyDataProvider>
-            <SafeAreaProvider>
-              <RootLayoutContent />
-            </SafeAreaProvider>
-          </EnergyDataProvider>
+          <PremiumProvider>
+            <EnergyDataProvider>
+              <SafeAreaProvider>
+                <RootLayoutContent />
+              </SafeAreaProvider>
+            </EnergyDataProvider>
+          </PremiumProvider>
         </AuthProvider>
       </LanguageProvider>
     </ThemeProvider>
@@ -106,6 +109,10 @@ function RootLayoutContent() {
           title: t("weekly.title"),
           headerTitleStyle: { fontSize: 18, fontWeight: "600" },
         }}
+      />
+      <Stack.Screen
+        name="plus"
+        options={{ title: "Dispo+", headerTitleStyle: { fontSize: 18, fontWeight: "600" } }}
       />
       <Stack.Screen
         name="about"

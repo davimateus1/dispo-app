@@ -90,7 +90,24 @@ no Expo Go o toque não reabre o app, por isso só dá para validar no build.
 - [ ] **Acesso ao app:** crie uma conta de teste só para a revisão da Google e informe e-mail/senha.
 - [ ] Subir o `.aab` do `build:prod_android` em *Teste interno* primeiro, depois *Produção*.
 
-## 8. iOS (quando for publicar na App Store)
+## 8. Dispo+ (quando decidir monetizar — opcional para a 2.0)
+
+Sem as chaves do RevenueCat o app sai **sem monetização**: nada fica bloqueado e o paywall não aparece.
+Para ligar:
+
+- [ ] **Termos:** adicionar a seção de assinatura (renovação automática, cobrança pela loja, cancelamento,
+      teste grátis) e subir `TERMS_VERSION` — isso mostra o aviso de novos termos para todos.
+- [ ] Play Console > Monetizar > Assinaturas: criar `dispo_plus` com planos mensal e anual (anual com
+      teste grátis de 7 dias). Preço de partida do roadmap: R$ 9,90/mês ou R$ 59,90/ano.
+- [ ] RevenueCat: projeto novo, app Android ligado à Play (conta de serviço), entitlement **`plus`**,
+      offering *current* com os pacotes `$rc_monthly` e `$rc_annual`.
+- [ ] Colocar `EXPO_PUBLIC_REVENUECAT_ANDROID_KEY` (e iOS) no `.env` e no EAS.
+- [ ] Atualizar o Data Safety: **Compras** (histórico de compras) → coletado, gerenciamento de conta.
+- [ ] Testar com um *license tester* da Play: compra, restaurar, cancelar.
+
+O que o Dispo+ libera hoje: chat com o coach e proteção de ofensiva. Exportar dados continua grátis (LGPD).
+
+## 9. iOS (quando for publicar na App Store)
 
 - Conta Apple Developer; em Certificates, Identifiers & Profiles ative **Sign In with Apple** no App ID.
 - Firebase > Authentication > Apple: preencha Services ID / Team ID / Key só se for usar Apple fora do iOS.

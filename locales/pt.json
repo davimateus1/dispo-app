@@ -815,5 +815,39 @@
     "notificationTitle": "Seu resumo da semana 📊",
     "notificationBody": "Média de {{average}} em {{days}} dias. Veja seus padrões e a meta para a próxima semana.",
     "notificationEmpty": "Comece a registrar sua energia para receber seu resumo semanal."
+  },
+  "plus": {
+    "subtitle": "Seu coach completo: converse sobre sua rotina e nunca perca a ofensiva por um dia ruim.",
+    "active": "Você é Dispo+. Obrigado por apoiar o app!",
+    "b": {
+      "chat": "Chat com o coach",
+      "chatDesc": "Pergunte o que quiser sobre sua energia e rotina.",
+      "freeze": "Proteção de ofensiva",
+      "freezeDesc": "1 dia por semana sem perder a sequência.",
+      "coach": "Coach sempre atualizado",
+      "coachDesc": "Plano de ação com base nos seus padrões.",
+      "support": "Apoie um app independente",
+      "supportDesc": "Sem anúncios, sem venda de dados."
+    },
+    "annual": "Anual",
+    "monthly": "Mensal",
+    "trial": "7 dias grátis",
+    "cta": "Começar Dispo+",
+    "restore": "Restaurar compras",
+    "restored": "Assinatura restaurada",
+    "nothingToRestore": "Nenhuma assinatura encontrada",
+    "welcome": "Bem-vindo ao Dispo+!",
+    "purchaseError": "Não foi possível concluir. Nenhuma cobrança foi feita.",
+    "unavailable": "Os planos não estão disponíveis agora. Tente mais tarde.",
+    "legal": "A assinatura renova automaticamente pela loja até ser cancelada, com cobrança na conta da loja. Cancele quando quiser nas configurações de assinaturas da loja.",
+    "terms": "Termos e Política de Privacidade",
+    "chatLockedTitle": "Converse com seu coach",
+    "chatLockedText": "O chat com o coach faz parte do Dispo+. Pergunte por que suas tardes rendem menos, que hábito mais te ajuda e muito mais.",
+    "seePlans": "Ver planos",
+    "profile": "Dispo+",
+    "profileFree": "Conheça os benefícios",
+    "profileActive": "Assinatura ativa",
+    "perYear": "/ano",
+    "perMonth": "/mês"
   }
 }

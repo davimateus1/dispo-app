@@ -815,5 +815,39 @@
     "notificationTitle": "Your weekly summary 📊",
     "notificationBody": "Average {{average}} over {{days}} days. See your patterns and next week's goal.",
     "notificationEmpty": "Start logging your energy to get your weekly summary."
+  },
+  "plus": {
+    "subtitle": "Your full coach: talk about your routine and never lose your streak to one bad day.",
+    "active": "You're Dispo+. Thanks for supporting the app!",
+    "b": {
+      "chat": "Chat with the coach",
+      "chatDesc": "Ask anything about your energy and routine.",
+      "freeze": "Streak protection",
+      "freezeDesc": "1 day a week without losing your streak.",
+      "coach": "Always up-to-date coach",
+      "coachDesc": "An action plan based on your patterns.",
+      "support": "Support an independent app",
+      "supportDesc": "No ads, no data selling."
+    },
+    "annual": "Yearly",
+    "monthly": "Monthly",
+    "trial": "7-day free trial",
+    "cta": "Start Dispo+",
+    "restore": "Restore purchases",
+    "restored": "Subscription restored",
+    "nothingToRestore": "No subscription found",
+    "welcome": "Welcome to Dispo+!",
+    "purchaseError": "Couldn't complete it. You weren't charged.",
+    "unavailable": "Plans aren't available right now. Please try again later.",
+    "legal": "The subscription renews automatically through the store until cancelled and is charged to your store account. Cancel anytime in the store's subscription settings.",
+    "terms": "Terms and Privacy Policy",
+    "chatLockedTitle": "Talk to your coach",
+    "chatLockedText": "Coach chat is part of Dispo+. Ask why your afternoons are weaker, which habit helps you most and more.",
+    "seePlans": "See plans",
+    "profile": "Dispo+",
+    "profileFree": "See the benefits",
+    "profileActive": "Subscription active",
+    "perYear": "/year",
+    "perMonth": "/month"
   }
 }

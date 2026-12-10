@@ -9,6 +9,7 @@ import { getTodayKey } from "@/utils/dateUtils";
 import { calculateStreak } from "@/utils/streakUtils";
 import { AchievementService } from "@/services/achievements";
 import { useAuth } from "@/hooks/AuthContext";
+import { usePremium } from "@/hooks/PremiumContext";
 import { tierFor } from "@/utils/streakTiers";
 import { showCelebration } from "@/components/streak/Celebration";
 import { showToast } from "@/components/Toast";
@@ -33,6 +34,7 @@ export function EnergyDataProvider({
   const [entries, setEntries] = useState<EnergyEntry[]>([]);
   const [loading, setLoading] = useState(true);
   const [frozenDays, setFrozenDays] = useState<string[]>([]);
+  const { isPremium } = usePremium(); // Dispo+ benefit (everyone, while monetization is off)
   const applying = useRef<string | null>(null); // two loads can race on start; apply once
 
   const loadEntries = useCallback(async () => {
@@ -40,7 +42,7 @@ export function EnergyDataProvider({
     try {
       const [data, frozen] = await Promise.all([StorageService.getEnergyEntries(), loadFrozen()]);
       // Streak protection: if yesterday's gap is about to end a streak, spend the weekly protection.
-      const day = data.length ? freezeCandidate(data, frozen) : null;
+      const day = data.length && isPremium ? freezeCandidate(data, frozen) : null;
       if (day) {
         frozen.push(day);
         if (applying.current !== day) {
@@ -55,7 +57,7 @@ export function EnergyDataProvider({
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [isPremium]);
 
   // Reload whenever the signed-in user changes (session restore, login, logout).
   const { user } = useAuth();
