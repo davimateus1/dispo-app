@@ -6,6 +6,7 @@ import {
   ActivityIndicator,
   ScrollView,
   Pressable,
+  TextInput,
 } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useRouter } from "expo-router";
@@ -27,6 +28,7 @@ import { AuthService } from "@/services/auth";
 import { AvatarSelector } from "@/components/AvatarSelector";
 import { AvatarArt } from "@/components/AvatarArt";
 import { Sheet } from "@/components/Sheet";
+import { PrimaryButton } from "@/components/PrimaryButton";
 import { FocusPicker } from "@/components/FocusPicker";
 import { usePremium } from "@/hooks/PremiumContext";
 import type { Focus } from "@/types";
@@ -48,6 +50,11 @@ export default function ProfileScreen() {
   const [showAvatarSelector, setShowAvatarSelector] = useState(false);
   const [showLanguageSelector, setShowLanguageSelector] = useState(false);
   const [exporting, setExporting] = useState(false);
+  // Account deletion: identity is confirmed first, nothing is deleted before that.
+  const [reauthOpen, setReauthOpen] = useState(false);
+  const [password, setPassword] = useState("");
+  const [reauthError, setReauthError] = useState("");
+  const [deleting, setDeleting] = useState(false);
   const [focus, setFocus] = useState<Focus>();
   const [showFocus, setShowFocus] = useState(false);
   const premium = usePremium();
@@ -168,41 +175,55 @@ export default function ProfileScreen() {
     ]);
   };
 
+  // Runs only after the identity was confirmed: deleting data first and then failing
+  // the account deletion used to leave users with an account and no data.
+  const performDelete = async () => {
+    const currentUser = AuthService.getCurrentUser();
+    if (!currentUser) return;
+    setDeleting(true);
+    try {
+      await FirestoreService.deleteAllFirestoreData();
+      await AsyncStorage.multiRemove([
+        entriesKey(),
+        pendingKey(),
+        "@dispo_theme_mode",
+        "@dispo_user_data",
+        "@dispo_auth_user",
+      ]);
+      await currentUser.delete();
+      await signOut();
+      setReauthOpen(false);
+      showToast(t("profile.accountDeleted"));
+      router.replace("/login");
+    } catch {
+      showDialog(t("common.error"), t("profile.deleteAccountError"));
+    } finally {
+      setDeleting(false);
+    }
+  };
+
+  const confirmIdentity = async (pwd?: string) => {
+    setReauthError("");
+    try {
+      if (await AuthService.reauthenticate(pwd)) await performDelete();
+    } catch (e: any) {
+      setReauthError(e?.message ?? t("profile.deleteAccountError"));
+    }
+  };
+
   const handleDeleteAccount = () => {
     showDialog(t("profile.deleteAccount"), t("profile.deleteAccountConfirm"), [
       { text: t("common.cancel"), style: "cancel" },
       {
         text: t("profile.delete"),
         style: "destructive",
-        onPress: async () => {
-          try {
-            const currentUser = AuthService.getCurrentUser();
-            if (!currentUser) {
-              showDialog(t("common.error"), t("profile.userNotAuthenticated"));
-              return;
-            }
-
-            await FirestoreService.deleteAllFirestoreData();
-
-            await AsyncStorage.multiRemove([entriesKey(), pendingKey()]);
-            await AsyncStorage.removeItem("@dispo_theme_mode");
-            await AsyncStorage.removeItem("@dispo_user_data");
-            await AsyncStorage.removeItem("@dispo_auth_user");
-
-            await currentUser.delete();
-
-            await signOut();
-
-            router.replace("/login");
-          } catch (error: any) {
-            if (error.code === "auth/requires-recent-login") {
-              showDialog(
-                t("profile.reauthRequired"),
-                t("profile.reauthRequiredMessage")
-              );
-            } else {
-              showDialog(t("common.error"), t("profile.deleteAccountError"));
-            }
+        onPress: () => {
+          if (AuthService.signInMethod() === "password") {
+            setPassword("");
+            setReauthError("");
+            setReauthOpen(true);
+          } else {
+            confirmIdentity().catch(() => {});
           }
         },
       },
@@ -602,6 +623,33 @@ export default function ProfileScreen() {
         onClose={() => setShowAvatarSelector(false)}
       />
 
+      <Sheet
+        visible={reauthOpen}
+        title={t("profile.reauthTitle")}
+        onClose={() => !deleting && setReauthOpen(false)}
+        footer={
+          <PrimaryButton
+            title={t("profile.reauthConfirm")}
+            onPress={() => confirmIdentity(password)}
+            loading={deleting}
+            disabled={!password}
+          />
+        }
+      >
+        <Text style={[styles.optionSubtitle, { marginBottom: 14 }]}>{t("profile.reauthHint")}</Text>
+        <TextInput
+          value={password}
+          onChangeText={setPassword}
+          placeholder={t("auth.password")}
+          placeholderTextColor={colors.textSecondary}
+          secureTextEntry
+          autoFocus
+          style={styles.reauthInput}
+          onSubmitEditing={() => password && confirmIdentity(password)}
+        />
+        {!!reauthError && <Text style={styles.reauthError}>{reauthError}</Text>}
+      </Sheet>
+
       <Sheet visible={showFocus} title={t("focus.title")} onClose={() => setShowFocus(false)}>
         <Text style={[styles.optionSubtitle, { marginBottom: 14 }]}>{t("focus.hintShort")}</Text>
         <FocusPicker value={focus} onChange={saveFocus} />
@@ -652,6 +700,15 @@ export default function ProfileScreen() {
 
 const createStyles = (colors: ReturnType<typeof useTheme>["colors"], mode: ThemeMode) =>
   StyleSheet.create({
+    reauthInput: {
+      minHeight: 52,
+      borderRadius: 14,
+      paddingHorizontal: 16,
+      fontSize: 16,
+      color: colors.text,
+      backgroundColor: colors.surface,
+    },
+    reauthError: { color: colors.error, fontSize: 13, fontWeight: "600", marginTop: 8 },
     container: {
       flex: 1,
       backgroundColor: colors.background,

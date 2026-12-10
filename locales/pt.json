@@ -355,11 +355,13 @@
     "disconnect": "Desconectar",
     "clear": "Limpar",
     "delete": "Apagar",
-    "reauthRequired": "Reauthenticação Necessária",
-    "reauthRequiredMessage": "Por segurança, faça login novamente antes de apagar sua conta.",
     "userNotAuthenticated": "Usuário não autenticado.",
     "account": "Conta",
-    "aboutSection": "Sobre"
+    "aboutSection": "Sobre",
+    "reauthTitle": "Confirme que é você",
+    "reauthHint": "Digite sua senha para apagar a conta e todos os seus dados. Isso não pode ser desfeito.",
+    "reauthConfirm": "Confirmar e apagar conta",
+    "accountDeleted": "Sua conta e seus dados foram apagados"
   },
   "achievements": {
     "title": "Conquistas",
@@ -455,7 +457,7 @@
     "missingToday": "Faltam {{count}} {{type}} hoje\npara manter a ofensiva!",
     "record": "registro",
     "records": "registros",
-    "milestoneUnlocked": "Milestone desbloqueado!",
+    "milestoneUnlocked": "Novo marco desbloqueado!",
     "streakLabel": "Ofensiva: {{count}} dia",
     "streakLabelPlural": "Ofensiva: {{count}} dias",
     "daysLabel": "Dias",
@@ -550,7 +552,7 @@
   "help": {
     "title": "Ajuda",
     "intro": "Encontre respostas para as perguntas mais frequentes sobre o Dispo.",
-    "faq1Q": "Como funciona o sistema de ofensiva (streak)?",
+    "faq1Q": "Como funciona a ofensiva?",
     "faq1A": "Registre sua disposição nos 3 períodos do dia (manhã, tarde e noite) para o dia contar na ofensiva. Se um dia ficar incompleto, a sequência recomeça — a menos que a proteção de ofensiva seja usada: ela salva 1 dia por semana automaticamente. Toque na chama no topo da Home para ver seu nível, a jornada e o progresso de hoje.",
     "faq2Q": "Quais são as 15 conquistas disponíveis?",
     "faq2A": "Temos conquistas para diferentes marcos: Primeiro Passo (1º registro), Primeira Semana (7 dias de ofensiva), Ofensiva Inicial (30 dias), Lenda em Ascensão (100 dias), Ano Completo (365 dias), Dia de Ouro (pontuação 9+), Pontuação Perfeita (10 pts), Semana Perfeita (3+ registros/dia por 7 dias), Semana Energizada (média 8+), Consistência (3 períodos por 30 dias), Madrugador, Coruja Noturna, Mestre dos Hábitos e Retorno Triunfal.",
@@ -595,7 +597,7 @@
     "energyTracking": "⚡ Registro de Energia",
     "energyTrackingDesc": "Avalie sua disposição 3x ao dia (escala 0-10) com comentários opcionais",
     "streakSystem": "🔥 Sistema de Ofensiva",
-    "streakSystemDesc": "Mantenha sequência de dias com 3+ registros. Acompanhe seu streak em tempo real",
+    "streakSystemDesc": "Mantenha a sequência registrando os 3 períodos do dia. Acompanhe sua ofensiva em tempo real.",
     "achievements": "🏆 15 Conquistas",
     "achievementsDesc": "Desbloqueie badges como 'Primeira Semana', 'Dia de Ouro', 'Madrugador' e mais",
     "wellnessChecklist": "✅ Checklist de Bem-estar",
@@ -638,7 +640,7 @@
     "aiDataDesc": "Quando você registra sua energia, seus registros recentes e estatísticas de hábitos são enviados ao Google Gemini para gerar as dicas do coach. Seu nome e e-mail não são enviados.",
     "dataEncryption": "Todos os dados são criptografados em trânsito. Você controla seu acesso através de autenticação segura.",
     "contactFeedback": "Contato & Feedback",
-    "feedbackText": "Gostaria de enviar feedback ou sugerir uma feature? Envie um email para: feedback@dispo.app"
+    "feedbackText": "Quer mandar uma sugestão ou ideia de funcionalidade? Escreva para: davimateusga@gmail.com"
   },
   "reminders": {
     "title": "Lembretes rápidos",

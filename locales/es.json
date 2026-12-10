@@ -355,11 +355,13 @@
     "disconnect": "Desconectar",
     "clear": "Limpiar",
     "delete": "Eliminar",
-    "reauthRequired": "Reautenticación Necesaria",
-    "reauthRequiredMessage": "Por seguridad, inicia sesión nuevamente antes de eliminar tu cuenta.",
     "userNotAuthenticated": "Usuario no autenticado.",
     "account": "Cuenta",
-    "aboutSection": "Acerca de"
+    "aboutSection": "Acerca de",
+    "reauthTitle": "Confirma que eres tú",
+    "reauthHint": "Escribe tu contraseña para eliminar tu cuenta y todos tus datos. No se puede deshacer.",
+    "reauthConfirm": "Confirmar y eliminar cuenta",
+    "accountDeleted": "Tu cuenta y tus datos fueron eliminados"
   },
   "achievements": {
     "title": "Logros",
@@ -638,7 +640,7 @@
     "aiDataDesc": "Cuando registras tu energía, tus registros recientes y estadísticas de hábitos se envían a Google Gemini para generar los consejos del coach. Tu nombre y correo no se envían.",
     "dataEncryption": "Todos los datos se cifran en tránsito. Controlas el acceso a través de autenticación segura.",
     "contactFeedback": "Contacto y Comentarios",
-    "feedbackText": "¿Te gustaría enviar comentarios o sugerir una función? Envía un correo a: feedback@dispo.app"
+    "feedbackText": "¿Quieres enviar una sugerencia o idea? Escribe a: davimateusga@gmail.com"
   },
   "reminders": {
     "title": "Recordatorios rápidos",

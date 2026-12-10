@@ -355,11 +355,13 @@
     "disconnect": "Disconnect",
     "clear": "Clear",
     "delete": "Delete",
-    "reauthRequired": "Reauthentication Required",
-    "reauthRequiredMessage": "For security, please login again before deleting your account.",
     "userNotAuthenticated": "User not authenticated.",
     "account": "Account",
-    "aboutSection": "About"
+    "aboutSection": "About",
+    "reauthTitle": "Confirm it's you",
+    "reauthHint": "Enter your password to delete your account and all your data. This can't be undone.",
+    "reauthConfirm": "Confirm and delete account",
+    "accountDeleted": "Your account and data were deleted"
   },
   "achievements": {
     "title": "Achievements",
@@ -638,7 +640,7 @@
     "aiDataDesc": "When you log your energy, your recent entries and habit statistics are sent to Google Gemini to generate the coach tips. Your name and email are never sent.",
     "dataEncryption": "All data is encrypted in transit. You control access through secure authentication.",
     "contactFeedback": "Contact & Feedback",
-    "feedbackText": "Would you like to send feedback or suggest a feature? Send an email to: feedback@dispo.app"
+    "feedbackText": "Want to send feedback or suggest a feature? Email: davimateusga@gmail.com"
   },
   "reminders": {
     "title": "Quick reminders",

@@ -2,6 +2,8 @@ import { Platform } from "react-native";
 import Constants from "expo-constants";
 import {
   createUserWithEmailAndPassword,
+  EmailAuthProvider,
+  reauthenticateWithCredential,
   getAdditionalUserInfo,
   GoogleAuthProvider,
   OAuthProvider,
@@ -113,6 +115,57 @@ export class AuthService {
       return { user: result.user, isNewUser: !!getAdditionalUserInfo(result)?.isNewUser };
     } catch (error: any) {
       if (isErrorWithCode(error) && error.code === statusCodes.IN_PROGRESS) return null;
+      throw this.handleAuthError(error);
+    }
+  }
+
+  /** How the current user signs in: decides how to confirm identity before deleting the account. */
+  static signInMethod(): "password" | "google" | "apple" | null {
+    const ids = auth.currentUser?.providerData.map((p) => p.providerId) ?? [];
+    if (ids.includes("password")) return "password";
+    if (ids.includes("google.com")) return "google";
+    if (ids.includes("apple.com")) return "apple";
+    return null;
+  }
+
+  /**
+   * Confirms the user's identity again (Firebase requires a recent sign-in to delete an account).
+   * Returns false if the user cancelled. Throws with a translated message on a wrong password etc.
+   */
+  static async reauthenticate(password?: string): Promise<boolean> {
+    const user = auth.currentUser;
+    if (!user) return false;
+    try {
+      const method = this.signInMethod();
+      if (method === "password") {
+        if (!password || !user.email) return false;
+        await reauthenticateWithCredential(user, EmailAuthProvider.credential(user.email, password));
+        return true;
+      }
+      if (method === "google") {
+        const { GoogleSignin, isSuccessResponse } = await import("@react-native-google-signin/google-signin");
+        GoogleSignin.configure({ webClientId: googleWebClientId, iosClientId: googleIosClientId });
+        const response = await GoogleSignin.signIn();
+        if (!isSuccessResponse(response) || !response.data.idToken) return false;
+        await reauthenticateWithCredential(user, GoogleAuthProvider.credential(response.data.idToken));
+        return true;
+      }
+      if (method === "apple") {
+        const AppleAuthentication = await import("expo-apple-authentication");
+        const Crypto = await import("expo-crypto");
+        const rawNonce = Crypto.randomUUID();
+        const hashedNonce = await Crypto.digestStringAsync(Crypto.CryptoDigestAlgorithm.SHA256, rawNonce);
+        const apple = await AppleAuthentication.signInAsync({ nonce: hashedNonce });
+        if (!apple.identityToken) return false;
+        await reauthenticateWithCredential(
+          user,
+          new OAuthProvider("apple.com").credential({ idToken: apple.identityToken, rawNonce })
+        );
+        return true;
+      }
+      return false;
+    } catch (error: any) {
+      if (error?.code === "ERR_REQUEST_CANCELED" || error?.code === "SIGN_IN_CANCELLED" || error?.code === "-5") return false;
       throw this.handleAuthError(error);
     }
   }
