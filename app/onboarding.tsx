@@ -12,6 +12,8 @@ import { useTheme } from "@/theme/ThemeProvider";
 import { showDialog } from "@/components/Dialog";
 import { cardElevation, heroGradient, tint, type ThemeMode } from "@/theme/colors";
 import { useAuth } from "@/hooks/AuthContext";
+import { FocusPicker } from "@/components/FocusPicker";
+import type { Focus } from "@/types";
 
 const FEATURES = [
   { icon: "time-outline", title: "onboarding.f1Title", desc: "onboarding.f1Desc", tone: "morning" },
@@ -22,6 +24,7 @@ const FEATURES = [
 export default function OnboardingScreen() {
   const { t } = useTranslation();
   const [loading, setLoading] = useState(false);
+  const [focus, setFocus] = useState<Focus>();
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { colors, mode } = useTheme();
@@ -37,6 +40,10 @@ export default function OnboardingScreen() {
         name: userName,
         hasCompletedOnboarding: true,
       });
+      if (focus) {
+        const settings = await StorageService.getUserSettings();
+        await StorageService.saveUserSettings({ ...settings, focus });
+      }
       router.replace("/(tabs)");
     } catch {
       showDialog(t("common.error"), t("onboarding.saveError"));
@@ -85,6 +92,14 @@ export default function OnboardingScreen() {
             </View>
           </Animated.View>
         ))}
+
+        <Animated.View entering={FadeInDown.delay(350).duration(300)} style={styles.focus}>
+          <Text style={styles.focusTitle}>{t("focus.title")}</Text>
+          <Text style={styles.cardDesc}>{t("focus.hint")}</Text>
+          <View style={{ marginTop: 6 }}>
+            <FocusPicker value={focus} onChange={setFocus} />
+          </View>
+        </Animated.View>
       </ScrollView>
 
       <Animated.View
@@ -147,6 +162,8 @@ const createStyles = (
       alignItems: "center",
       justifyContent: "center",
     },
+    focus: { marginTop: 8, gap: 6 },
+    focusTitle: { fontSize: 18, fontWeight: "800", color: colors.text },
     cardTitle: { fontSize: 16, fontWeight: "700", color: colors.text },
     cardDesc: { fontSize: 14, lineHeight: 20, color: colors.textSecondary },
     footer: { paddingHorizontal: 24, paddingTop: 8 },

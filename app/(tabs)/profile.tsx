@@ -27,6 +27,8 @@ import { AuthService } from "@/services/auth";
 import { AvatarSelector } from "@/components/AvatarSelector";
 import { AvatarArt } from "@/components/AvatarArt";
 import { Sheet } from "@/components/Sheet";
+import { FocusPicker } from "@/components/FocusPicker";
+import type { Focus } from "@/types";
 import { exportUserData } from "@/services/exportData";
 import { useTour } from "@/components/tour/Tour";
 import { showToast } from "@/components/Toast";
@@ -45,6 +47,24 @@ export default function ProfileScreen() {
   const [showAvatarSelector, setShowAvatarSelector] = useState(false);
   const [showLanguageSelector, setShowLanguageSelector] = useState(false);
   const [exporting, setExporting] = useState(false);
+  const [focus, setFocus] = useState<Focus>();
+  const [showFocus, setShowFocus] = useState(false);
+
+  useEffect(() => {
+    StorageService.getUserSettings().then((s) => setFocus(s.focus));
+  }, [user?.uid]);
+
+  const saveFocus = async (f: Focus) => {
+    setFocus(f);
+    setShowFocus(false);
+    try {
+      const s = await StorageService.getUserSettings();
+      await StorageService.saveUserSettings({ ...s, focus: f });
+      showToast(t("focus.saved"));
+    } catch {
+      showToast(t("common.saveError"), "error");
+    }
+  };
   const tour = useTour();
   const styles = useMemo(() => createStyles(colors, mode), [colors, mode]);
 
@@ -281,6 +301,21 @@ export default function ProfileScreen() {
                   size={20}
                   color={colors.textSecondary}
                 />
+              </TouchableOpacity>
+
+              <TouchableOpacity
+                style={styles.option}
+                activeOpacity={0.7}
+                onPress={() => setShowFocus(true)}
+              >
+                <View style={[styles.optionIcon, { backgroundColor: tint(colors.success) }]}>
+                  <Ionicons name="compass-outline" size={20} color={colors.success} />
+                </View>
+                <View style={styles.optionText}>
+                  <Text style={styles.optionTitle}>{t("focus.profile")}</Text>
+                  <Text style={styles.optionSubtitle}>{focus ? t(`focus.${focus}`) : t("focus.none")}</Text>
+                </View>
+                <Ionicons name="chevron-forward" size={20} color={colors.textSecondary} />
               </TouchableOpacity>
 
               <TouchableOpacity
@@ -530,6 +565,11 @@ export default function ProfileScreen() {
         onSelectAvatar={handleAvatarSelect}
         onClose={() => setShowAvatarSelector(false)}
       />
+
+      <Sheet visible={showFocus} title={t("focus.title")} onClose={() => setShowFocus(false)}>
+        <Text style={[styles.optionSubtitle, { marginBottom: 14 }]}>{t("focus.hintShort")}</Text>
+        <FocusPicker value={focus} onChange={saveFocus} />
+      </Sheet>
 
       <Sheet
         visible={showLanguageSelector}

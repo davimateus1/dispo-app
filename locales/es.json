@@ -751,5 +751,18 @@
       "legend": "Cien días. Eres leyenda."
     },
     "eyebrowShare": "MI RACHA"
+  },
+  "focus": {
+    "title": "¿Cuál es tu enfoque?",
+    "hint": "El coach adapta sus consejos. Puedes cambiarlo luego en Perfil.",
+    "profile": "Tu enfoque",
+    "none": "Sin definir",
+    "saved": "Enfoque actualizado",
+    "sleep": "Dormir mejor",
+    "focus": "Más concentración",
+    "stress": "Menos estrés",
+    "fitness": "Energía para entrenar",
+    "balance": "Equilibrio general",
+    "hintShort": "El coach adapta sus consejos y su plan a tu enfoque."
   }
 }

@@ -751,5 +751,18 @@
       "legend": "Cem dias. Você virou lenda."
     },
     "eyebrowShare": "MINHA OFENSIVA"
+  },
+  "focus": {
+    "title": "Qual é o seu foco?",
+    "hint": "O coach adapta as dicas a ele. Dá para mudar depois no Perfil.",
+    "profile": "Seu foco",
+    "none": "Não definido",
+    "saved": "Foco atualizado",
+    "sleep": "Dormir melhor",
+    "focus": "Mais foco",
+    "stress": "Menos estresse",
+    "fitness": "Treinar com energia",
+    "balance": "Equilíbrio geral",
+    "hintShort": "O coach adapta as dicas e o plano ao seu foco."
   }
 }

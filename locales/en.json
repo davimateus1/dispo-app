@@ -751,5 +751,18 @@
       "legend": "One hundred days. You're a legend."
     },
     "eyebrowShare": "MY STREAK"
+  },
+  "focus": {
+    "title": "What's your focus?",
+    "hint": "The coach tailors its tips to it. You can change it later in Profile.",
+    "profile": "Your focus",
+    "none": "Not set",
+    "saved": "Focus updated",
+    "sleep": "Sleep better",
+    "focus": "Sharper focus",
+    "stress": "Less stress",
+    "fitness": "Energy to train",
+    "balance": "Overall balance",
+    "hintShort": "The coach tailors its tips and plan to your focus."
   }
 }

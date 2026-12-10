@@ -138,7 +138,8 @@ export default function HomeScreen() {
           entries,
           history,
           i18n.language,
-          settings?.energyGoal
+          settings?.energyGoal,
+          settings?.focus
         )
       );
     } finally {

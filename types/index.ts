@@ -37,8 +37,11 @@ export interface DailyStats {
   average: number;
 }
 
+export type Focus = "sleep" | "focus" | "stress" | "fitness" | "balance";
+
 export interface UserSettings {
   energyGoal: number;
+  focus?: Focus;
   notificationsEnabled: boolean;
   morningTime: string; 
   afternoonTime: string; 

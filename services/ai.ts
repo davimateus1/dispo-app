@@ -4,7 +4,7 @@ import {
   GoogleAIBackend,
   Schema,
 } from "firebase/ai";
-import type { EnergyEntry, HabitChecklist } from "@/types";
+import type { EnergyEntry, Focus, HabitChecklist } from "@/types";
 import app from "@/firebase/config";
 import {
   habitImpacts,
@@ -14,7 +14,6 @@ import {
 
 // Gemini via Firebase AI Logic: requests go through the Firebase project,
 // so no Gemini API key ships inside the APK.
-// ponytail: no App Check yet, anyone with the Firebase config can spend quota; add App Check (Play Integrity) before scaling.
 const ai = getAI(app, { backend: new GoogleAIBackend() });
 const MODELS = ["gemini-2.5-flash", "gemini-flash-latest"];
 
@@ -43,6 +42,13 @@ const LANGUAGES: Record<string, string> = {
   en: "English",
   es: "Spanish",
 };
+const FOCUS: Record<Focus, string> = {
+  sleep: "sleeping better and waking up rested",
+  focus: "sharper focus and productivity",
+  stress: "less stress and anxiety, feeling calmer",
+  fitness: "energy for training and physical activity",
+  balance: "overall balance and well-being",
+};
 const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 const MIN_ENTRIES = 7;
 const RETRY_DELAY = 1000 * 60 * 5;
@@ -54,7 +60,8 @@ function buildPrompt(
   entries: EnergyEntry[],
   habits: HabitChecklist[],
   language: string,
-  goal?: number
+  goal?: number,
+  focus?: Focus
 ) {
   const periods = periodAverages(entries);
   const weekdays = weekdayAverages(entries)
@@ -88,6 +95,7 @@ Average energy by weekday: ${weekdays || "not enough data"}
 Habit impact (energy on days with vs without the habit):
 ${impacts || "not enough habit data yet"}
 ${goal ? `User's energy goal: ${goal}` : ""}
+${focus ? `User's main focus: ${FOCUS[focus]}. Frame the headline and plan around it when the data allows.` : ""}
 
 Recent check-ins (with the user's notes):
 ${recent}
@@ -104,16 +112,17 @@ export const AiService = {
     entries: EnergyEntry[],
     habits: HabitChecklist[],
     language: string = "pt",
-    goal?: number
+    goal?: number,
+    focus?: Focus
   ): Promise<CoachReport | null> {
     if (entries.length < MIN_ENTRIES) return null;
 
     const last = entries.reduce((m, e) => Math.max(m, e.timestamp), 0);
-    const key = `${language}|${entries.length}|${last}|${habits.length}|${goal}`;
+    const key = `${language}|${entries.length}|${last}|${habits.length}|${goal}|${focus}`;
     if (cache?.key === key) return cache.report;
     if (Date.now() - lastFailedAt < RETRY_DELAY) return cache?.report ?? null;
 
-    const prompt = buildPrompt(entries, habits, language, goal);
+    const prompt = buildPrompt(entries, habits, language, goal, focus);
 
     for (const model of MODELS) {
       try {
