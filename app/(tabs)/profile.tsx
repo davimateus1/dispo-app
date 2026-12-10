@@ -12,7 +12,7 @@ import { useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { useState, useEffect, useMemo } from "react";
 import { StorageService } from "@/services/storage";
-import { FirestoreService, entriesKey } from "@/services/firestore";
+import { FirestoreService, entriesKey, pendingKey } from "@/services/firestore";
 import { useTheme } from "@/theme/ThemeProvider";
 import { showDialog } from "@/components/Dialog";
 import { cardElevation, heroGradient, tint, type ThemeMode } from "@/theme/colors";
@@ -162,7 +162,7 @@ export default function ProfileScreen() {
 
             await FirestoreService.deleteAllFirestoreData();
 
-            await AsyncStorage.removeItem(entriesKey());
+            await AsyncStorage.multiRemove([entriesKey(), pendingKey()]);
             await AsyncStorage.removeItem("@dispo_theme_mode");
             await AsyncStorage.removeItem("@dispo_user_data");
             await AsyncStorage.removeItem("@dispo_auth_user");

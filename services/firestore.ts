@@ -37,6 +37,26 @@ const DEFAULT_SETTINGS: UserSettings = {
 export const entriesKey = () =>
   `@dispo_energy_entries:${AuthService.getCurrentUser()?.uid ?? "guest"}`;
 
+// Ids saved locally but not yet confirmed by the server. Only these are
+// re-sent; anything else missing from the server was deleted there and
+// must not be resurrected from the local cache.
+export const pendingKey = () =>
+  `@dispo_pending_entries:${AuthService.getCurrentUser()?.uid ?? "guest"}`;
+
+async function readPending(): Promise<Set<string>> {
+  try {
+    return new Set(JSON.parse((await AsyncStorage.getItem(pendingKey())) ?? "[]"));
+  } catch {
+    return new Set();
+  }
+}
+
+async function updatePending(change: (ids: Set<string>) => void) {
+  const ids = await readPending();
+  change(ids);
+  await AsyncStorage.setItem(pendingKey(), JSON.stringify([...ids])).catch(() => {});
+}
+
 /**
  * Serviço de Storage usando Firebase Firestore
  * Todos os dados são salvos por usuário autenticado
@@ -194,6 +214,7 @@ export const FirestoreService = {
         entriesKey(),
         JSON.stringify(entries)
       );
+      await updatePending((ids) => ids.add(entry.id));
     } catch (error) {
       console.error("Erro ao salvar entry localmente:", error);
     }
@@ -213,9 +234,9 @@ export const FirestoreService = {
       ...rest,
       comment: comment ?? null,
       createdAt: serverTimestamp(),
-    }).catch((error) =>
-      console.log("Erro ao salvar entry no Firestore:", error)
-    );
+    })
+      .then(() => updatePending((ids) => ids.delete(entry.id)))
+      .catch((error) => console.log("Erro ao salvar entry no Firestore:", error));
   },
 
   /**
@@ -255,11 +276,15 @@ export const FirestoreService = {
         });
       });
 
-      // Entries locais que nunca chegaram ao servidor: reenvia e mantém.
+      // Re-send only entries still pending (saved offline, never confirmed).
       const localData = await AsyncStorage.getItem(entriesKey());
       const local: EnergyEntry[] = localData ? JSON.parse(localData) : [];
       const serverIds = new Set(entries.map((e) => e.id));
-      const unsynced = local.filter((e) => !serverIds.has(e.id));
+      const pending = await readPending();
+      const unsynced = local.filter((e) => pending.has(e.id) && !serverIds.has(e.id));
+      if ([...pending].some((id) => serverIds.has(id))) {
+        await updatePending((ids) => serverIds.forEach((id) => ids.delete(id)));
+      }
       unsynced.forEach((e) => this.pushEntry(userId, e));
       const merged = [...unsynced, ...entries].sort(
         (a, b) => b.timestamp - a.timestamp
@@ -480,7 +505,7 @@ export const FirestoreService = {
       const user = AuthService.getCurrentUser();
       if (!user) {
         // Se não tem usuário, apenas limpa AsyncStorage
-        await AsyncStorage.removeItem(entriesKey());
+        await AsyncStorage.multiRemove([entriesKey(), pendingKey()]);
         await AsyncStorage.removeItem("@dispo_theme_mode");
         clearUser && (await AsyncStorage.removeItem("@dispo_user_data"));
         return;
@@ -523,7 +548,7 @@ export const FirestoreService = {
       await batch.commit();
 
       // Limpa AsyncStorage (mantém credenciais do usuário)
-      await AsyncStorage.removeItem(entriesKey());
+      await AsyncStorage.multiRemove([entriesKey(), pendingKey()]);
       await AsyncStorage.removeItem("@dispo_theme_mode");
       await AsyncStorage.removeItem("@dispo_user_data");
 
