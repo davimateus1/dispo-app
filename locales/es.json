@@ -764,5 +764,18 @@
     "fitness": "Energía para entrenar",
     "balance": "Equilibrio general",
     "hintShort": "El coach adapta sus consejos y su plan a tu enfoque."
+  },
+  "coach": {
+    "title": "Coach",
+    "name": "Coach Dispo",
+    "greeting": "¡Hola! Conozco tus registros y hábitos. Pregúntame lo que quieras sobre tu energía y tu rutina.",
+    "s1": "¿Por qué mis tardes rinden menos?",
+    "s2": "¿Qué hábito me ayuda más?",
+    "s3": "¿Cómo tener una mejor mañana mañana?",
+    "placeholder": "Pregúntale al coach…",
+    "send": "Enviar",
+    "error": "No pude responder ahora. Inténtalo de nuevo en un momento.",
+    "cta": "Habla con el coach",
+    "ctaSub": "Pregunta sobre tu energía y tu rutina"
   }
 }

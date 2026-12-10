@@ -410,6 +410,20 @@ export default function HomeScreen() {
                   emptyMessage={t("home.aiTipsEmpty")}
                 />
               )}
+              <Pressable
+                onPress={() => router.push("/coach")}
+                accessibilityRole="button"
+                style={({ pressed }) => [styles.askCoach, pressed && { opacity: 0.8 }]}
+              >
+                <View style={styles.askCoachIcon}>
+                  <Ionicons name="chatbubbles-outline" size={20} color={colors.primary} />
+                </View>
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.askCoachTitle}>{t("coach.cta")}</Text>
+                  <Text style={styles.askCoachSub}>{t("coach.ctaSub")}</Text>
+                </View>
+                <Ionicons name="chevron-forward" size={20} color={colors.textSecondary} />
+              </Pressable>
               </View>
             </Appear>
 
@@ -514,6 +528,27 @@ const createStyles = (colors: ReturnType<typeof useTheme>["colors"]) =>
   StyleSheet.create({
     container: { flex: 1, backgroundColor: colors.background },
     content: { padding: 24, paddingBottom: 48, gap: 20 },
+    askCoach: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 12,
+      marginTop: 12,
+      padding: 14,
+      borderRadius: 16,
+      borderWidth: 1.5,
+      borderColor: colors.primary + "33",
+      backgroundColor: colors.primary + "0D",
+    },
+    askCoachIcon: {
+      width: 40,
+      height: 40,
+      borderRadius: 12,
+      backgroundColor: colors.primary + "1F",
+      alignItems: "center",
+      justifyContent: "center",
+    },
+    askCoachTitle: { fontSize: 15, fontWeight: "700", color: colors.text },
+    askCoachSub: { fontSize: 13, color: colors.textSecondary, marginTop: 1 },
     goalHint: { fontSize: 15, color: colors.textSecondary, lineHeight: 21, textAlign: "center" },
     stepper: {
       flexDirection: "row",

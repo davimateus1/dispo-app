@@ -56,7 +56,7 @@ const RETRY_DELAY = 1000 * 60 * 5;
 let cache: { key: string; report: CoachReport } | null = null;
 let lastFailedAt = 0;
 
-function buildPrompt(
+function buildContext(
   entries: EnergyEntry[],
   habits: HabitChecklist[],
   language: string,
@@ -95,10 +95,14 @@ Average energy by weekday: ${weekdays || "not enough data"}
 Habit impact (energy on days with vs without the habit):
 ${impacts || "not enough habit data yet"}
 ${goal ? `User's energy goal: ${goal}` : ""}
-${focus ? `User's main focus: ${FOCUS[focus]}. Frame the headline and plan around it when the data allows.` : ""}
+${focus ? `User's main focus: ${FOCUS[focus]}. Frame your advice around it when the data allows.` : ""}
 
 Recent check-ins (with the user's notes):
-${recent}
+${recent}`;
+}
+
+function buildPrompt(...args: Parameters<typeof buildContext>) {
+  return `${buildContext(...args)}
 
 Return JSON:
 - headline: one sentence (max 120 chars) with the single most useful insight right now.
@@ -106,7 +110,39 @@ Return JSON:
 - plan: one concrete, small action for each period of tomorrow (morning, afternoon, night), based on the patterns.`;
 }
 
+export type ChatMessage = { role: "user" | "model"; text: string };
+
 export const AiService = {
+  /**
+   * One coach reply in a free conversation, grounded on the same app-computed stats.
+   * Throws when AI is unavailable so the UI can show it.
+   */
+  async chat(
+    history: ChatMessage[],
+    message: string,
+    data: { entries: EnergyEntry[]; habits: HabitChecklist[]; language: string; goal?: number; focus?: Focus }
+  ): Promise<string> {
+    const systemInstruction = `${buildContext(data.entries, data.habits, data.language, data.goal, data.focus)}
+
+This is a chat. Answer the user's question in 2 to 5 short sentences, citing their numbers when relevant.
+Plain text only, no markdown. If the question is unrelated to energy, habits, routine or well-being, steer back kindly.`;
+    let lastError: unknown;
+    for (const model of MODELS) {
+      try {
+        const chat = getGenerativeModel(ai, { model, systemInstruction }).startChat({
+          // Keep the prompt small: the last 20 turns are plenty of context.
+          history: history.slice(-20).map((m) => ({ role: m.role, parts: [{ text: m.text }] })),
+        });
+        const reply = (await chat.sendMessage(message)).response.text().trim();
+        if (reply) return reply;
+      } catch (error) {
+        lastError = error;
+        console.warn(`Gemini chat (${model}) falhou:`, error);
+      }
+    }
+    throw lastError ?? new Error("empty reply");
+  },
+
   /** Structured coach report, or null when AI is unavailable / data is too thin. */
   async getCoachReport(
     entries: EnergyEntry[],

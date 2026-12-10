@@ -92,6 +92,13 @@ function RootLayoutContent() {
         }}
       />
       <Stack.Screen
+        name="coach"
+        options={{
+          title: t("coach.title"),
+          headerTitleStyle: { fontSize: 18, fontWeight: "600" },
+        }}
+      />
+      <Stack.Screen
         name="about"
         options={{
           title: t("profile.about"),

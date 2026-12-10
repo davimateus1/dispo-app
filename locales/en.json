@@ -764,5 +764,18 @@
     "fitness": "Energy to train",
     "balance": "Overall balance",
     "hintShort": "The coach tailors its tips and plan to your focus."
+  },
+  "coach": {
+    "title": "Coach",
+    "name": "Dispo Coach",
+    "greeting": "Hi! I know your check-ins and habits. Ask me anything about your energy and routine.",
+    "s1": "Why are my afternoons weaker?",
+    "s2": "Which habit helps me most?",
+    "s3": "How can I have a better morning tomorrow?",
+    "placeholder": "Ask the coach…",
+    "send": "Send",
+    "error": "I couldn't answer right now. Please try again in a moment.",
+    "cta": "Talk to the coach",
+    "ctaSub": "Ask about your energy and routine"
   }
 }
