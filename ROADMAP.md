@@ -35,20 +35,22 @@ Esforço estimado: **P** (até 2 dias) · **M** (até 1 semana) · **G** (mais d
 
 ## P0 — Antes de publicar a 2.0
 
+Status: ✅ código pronto · 🔑 depende de chave/login seu (passo a passo em `docs/RELEASE.md`) · ⏳ no fim, antes do merge
+
 | # | Item | Por quê | Esforço |
 |---|------|---------|---------|
-| 1 | **Revogar a chave antiga do Gemini** e ativar Firebase AI Logic + **App Check** (Play Integrity / App Attest) | A chave antiga está embutida no APK publicado; sem App Check, qualquer um pode gastar a cota | P |
-| 2 | **Publicar `firestore.rules`** e revisar as regras atuais no console | Garantir que cada usuário só acesse os próprios dados | P |
-| 3 | **Login com Google** (Firebase Auth) e **Sign in with Apple** no iOS | Reduz o atrito no cadastro; a Apple exige o login dela quando há login social | M |
-| 4 | **"Esqueci minha senha"** (`sendPasswordResetEmail`) | O texto existe, mas a função não; hoje a pessoa fica sem acesso à conta | P |
-| 5 | **Exportar meus dados** (JSON/CSV) | Direito de portabilidade da LGPD, já prometido nos termos | P |
-| 6 | **Development build (EAS)** e testes em aparelhos reais Android e iOS | Splash nativa, ícones e notificações completas não funcionam no Expo Go | M |
-| 7 | **Monitoramento de erros** (Sentry ou Crashlytics) | Hoje não sabemos quando o app quebra na mão do usuário (exige atualizar a política) | P |
-| 8 | **Política de privacidade em URL pública** e formulário de Data Safety atualizado (inclui o processamento por IA) | Exigência da Play Store e da App Store | P |
-| 9 | **Nova página na loja:** screenshots, feature graphic, descrição com foco no coach | A primeira impressão define a instalação | P |
-| 10 | **Testes automatizados mínimos** (padrões, ofensiva, médias) | Evitar regressões nos cálculos que a IA usa | P |
-| 11 | **Excluir a conta de teste** criada durante o desenvolvimento | Higiene da base de produção | P |
-| 12 | **Tour guiado no primeiro uso** (spotlight nos elementos principais), repetível em Perfil > Tour do app | Ensina o fluxo central em segundos e aumenta a ativação | P |
+| ✅🔑 1 | **Revogar a chave antiga do Gemini** e ativar Firebase AI Logic + **App Check** (Play Integrity / App Attest) | A chave antiga está embutida no APK publicado; sem App Check, qualquer um pode gastar a cota | P |
+| 🔑 2 | **Publicar `firestore.rules`** e revisar as regras atuais no console | Garantir que cada usuário só acesse os próprios dados | P |
+| ✅🔑 3 | **Login com Google** (Firebase Auth) e **Sign in with Apple** no iOS | Reduz o atrito no cadastro; a Apple exige o login dela quando há login social | M |
+| ✅ 4 | **"Esqueci minha senha"** (`sendPasswordResetEmail`) | O texto existe, mas a função não; hoje a pessoa fica sem acesso à conta | P |
+| ✅ 5 | **Exportar meus dados** (JSON/CSV) | Direito de portabilidade da LGPD, já prometido nos termos | P |
+| 🔑 6 | **Development build (EAS)** e testes em aparelhos reais Android e iOS | Splash nativa, ícones e notificações completas não funcionam no Expo Go | M |
+| ✅🔑 7 | **Monitoramento de erros** (Sentry ou Crashlytics) | Hoje não sabemos quando o app quebra na mão do usuário (exige atualizar a política) | P |
+| ✅🔑 8 | **Política de privacidade em URL pública** e formulário de Data Safety atualizado (inclui o processamento por IA) | Exigência da Play Store e da App Store | P |
+| ✅ 9 | **Nova página na loja:** screenshots, feature graphic, descrição com foco no coach | A primeira impressão define a instalação | P |
+| ✅ 10 | **Testes automatizados mínimos** (padrões, ofensiva, médias) | Evitar regressões nos cálculos que a IA usa | P |
+| ⏳ 11 | **Excluir a conta de teste** criada durante o desenvolvimento | Higiene da base de produção | P |
+| ✅ 12 | **Tour guiado no primeiro uso** (spotlight nos elementos principais), repetível em Perfil > Tour do app | Ensina o fluxo central em segundos e aumenta a ativação | P |
 
 ---
 
