@@ -8,6 +8,8 @@ import {
 import { getTodayKey } from "@/utils/dateUtils";
 import { calculateStreak } from "@/utils/streakUtils";
 import { AchievementService } from "@/services/achievements";
+import { tierFor } from "@/utils/streakTiers";
+import { showCelebration } from "@/components/streak/Celebration";
 
 export function EnergyDataProvider({
   children,
@@ -22,6 +24,7 @@ export function EnergyDataProvider({
     try {
       const data = await StorageService.getEnergyEntries();
       setEntries(data);
+      return data;
     } finally {
       setLoading(false);
     }
@@ -37,8 +40,11 @@ export function EnergyDataProvider({
       id: Date.now().toString(),
       timestamp: Date.now(),
     };
+    const before = tierFor(calculateStreak(entries));
     await StorageService.saveEnergyEntry(newEntry);
-    await loadEntries();
+    const after = calculateStreak(await loadEntries());
+    // Celebrate only a climb caused by this check-in, never on load.
+    if (tierFor(after).min > before.min) showCelebration(tierFor(after), after);
   };
 
   // Single place that unlocks achievements, whatever screen is mounted.
@@ -104,7 +110,7 @@ export function EnergyDataProvider({
     getTodayAverage,
     getPeriodComparison,
     getWeeklyData,
-    refresh: loadEntries,
+    refresh: async () => void (await loadEntries()),
   };
 
   return (

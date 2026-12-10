@@ -12,6 +12,7 @@ import { withMonitoring } from "@/config/monitoring";
 import { DialogHost } from "@/components/Dialog";
 import { ToastHost } from "@/components/Toast";
 import { TourProvider } from "@/components/tour/Tour";
+import { CelebrationHost } from "@/components/streak/Celebration";
 
 function RootLayout() {
   return (
@@ -114,6 +115,7 @@ function RootLayoutContent() {
     </Stack>
     <DialogHost />
     <ToastHost />
+    <CelebrationHost />
     </TourProvider>
   );
 }
