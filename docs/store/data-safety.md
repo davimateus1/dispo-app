@@ -10,7 +10,7 @@ Respostas para **Play Console > Conteúdo do app > Segurança dos dados**, confe
 | O app coleta ou compartilha algum tipo de dado obrigatório? | **Sim** |
 | Todos os dados são criptografados em trânsito? | **Sim** (Firebase e Sentry só usam HTTPS/TLS) |
 | O usuário pode pedir a exclusão dos dados? | **Sim** — no app (Perfil > Excluir conta) e pela URL abaixo |
-| Compartilha dados com terceiros? | **Não** — Firebase/Google (incluindo Gemini) e Sentry são *prestadores de serviço* agindo em nome do app, o que a Play não conta como compartilhamento |
+| Compartilha dados com terceiros? | **Não** — Firebase/Google (incluindo Gemini), RevenueCat e Sentry são *prestadores de serviço* agindo em nome do app, o que a Play não conta como compartilhamento |
 
 - **URL da política de privacidade:** `https://dispo-app-e25d2.web.app/privacy`
 - **URL de exclusão da conta:** `https://dispo-app-e25d2.web.app/delete-account`
@@ -27,7 +27,8 @@ Todos: **coletados**, **não compartilhados**, **não processados de forma efêm
 | Informações pessoais | **Nome** | Nome de exibição do perfil (ou o nome do Google/Apple) | Funcionalidade do app, Gerenciamento da conta |
 | Informações pessoais | **Endereço de e-mail** | Login (e-mail/senha, Google ou Apple) | Gerenciamento da conta |
 | Saúde e fitness | **Informações de saúde** | Notas de disposição/energia (0–10) por período e hábitos diários (água, alimentação, movimento, foco) | Funcionalidade do app, Personalização (coach de IA) |
-| Atividade no app | **Outro conteúdo gerado pelo usuário** | Comentário opcional no check-in | Funcionalidade do app, Personalização — **opcional** |
+| Atividade no app | **Outro conteúdo gerado pelo usuário** | Comentário opcional no check-in e mensagens do chat com o coach | Funcionalidade do app, Personalização — **opcional** |
+| Informações financeiras | **Histórico de compras** | Status e compras da assinatura Dispo+ (via RevenueCat; nenhum dado de cartão) | Funcionalidade do app, Gerenciamento da conta |
 | Informações e desempenho do app | **Registros de falhas** | Relatórios do Sentry | Análise (estabilidade) |
 | Informações e desempenho do app | **Diagnóstico** | Desempenho/erros do Sentry | Análise (estabilidade) |
 

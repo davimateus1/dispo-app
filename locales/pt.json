@@ -52,7 +52,7 @@
         },
         {
           "title": "2. INFORMAÇÕES QUE COLETAMOS",
-          "text": "• Conta: nome, e-mail e senha, ou os dados básicos da sua conta Google/Apple se você entrar por elas (a senha é gerenciada pelo Firebase Authentication e nunca fica visível para nós) • Registros de energia: nota de 0 a 10, período do dia, data e as anotações opcionais que você escrever • Hábitos, lembretes e metas que você cria • Configurações: tema, idioma, avatar e horários de notificação • Conquistas e progresso • Identificador único da conta gerado pelo Firebase. Não coletamos localização, contatos, fotos nem dados de navegação, e não usamos ferramentas de análise de uso ou publicidade."
+          "text": "• Conta: nome, e-mail e senha, ou os dados básicos da sua conta Google/Apple se você entrar por elas (a senha é gerenciada pelo Firebase Authentication e nunca fica visível para nós) • Registros de energia: nota de 0 a 10, período do dia, data e as anotações opcionais que você escrever • Hábitos, lembretes e metas que você cria • Configurações: tema, idioma, avatar e horários de notificação • Conquistas e progresso • Identificador único da conta gerado pelo Firebase. Não coletamos localização, contatos, fotos nem dados de navegação, e não usamos ferramentas de análise de uso ou publicidade. • Assinatura Dispo+ (se você assinar): status da assinatura e histórico de compras, recebidos da Google Play ou App Store por meio do RevenueCat. Não recebemos nem armazenamos dados de cartão."
         },
         {
           "title": "3. COMO USAMOS SUAS INFORMAÇÕES",
@@ -64,7 +64,7 @@
         },
         {
           "title": "5. INTELIGÊNCIA ARTIFICIAL",
-          "text": "Para gerar dicas personalizadas, o Dispo envia à API Google Gemini seus registros de energia mais recentes (data, período, nota e anotações), estatísticas dos seus hábitos e sua meta de energia. Seu nome, e-mail e identificador da conta não são enviados. As dicas geradas são sugestões automáticas, podem conter imprecisões e não substituem orientação profissional. Se nenhuma IA estiver disponível, as dicas são geradas localmente no seu aparelho. Evite escrever nas anotações informações que você não deseja compartilhar com esse serviço."
+          "text": "Para gerar dicas personalizadas, o Dispo envia à API Google Gemini seus registros de energia mais recentes (data, período, nota e anotações), estatísticas dos seus hábitos e sua meta de energia. Seu nome, e-mail e identificador da conta não são enviados. As dicas geradas são sugestões automáticas, podem conter imprecisões e não substituem orientação profissional. Se nenhuma IA estiver disponível, as dicas são geradas localmente no seu aparelho. Evite escrever nas anotações informações que você não deseja compartilhar com esse serviço. Se você usar o chat com o coach, as mensagens que você escrever também são enviadas ao serviço para gerar as respostas."
         },
         {
           "title": "6. COMPARTILHAMENTO DE DADOS",
@@ -84,7 +84,7 @@
         },
         {
           "title": "10. SERVIÇOS DE TERCEIROS",
-          "text": "• Firebase Authentication e Cloud Firestore (Google): contas e armazenamento • Login com Google e Sign in with Apple (opcionais): autenticação da sua conta • Firebase App Check: verificação de que as requisições vêm do app oficial • Sentry: relatórios de erros técnicos (rastreamento de falhas e dados do aparelho, sem nome, e-mail ou conteúdo dos seus registros) • Google Gemini API: geração de dicas por IA • Expo: atualizações do aplicativo e notificações locais. Cada serviço possui sua própria política de privacidade."
+          "text": "• Firebase Authentication e Cloud Firestore (Google): contas e armazenamento • Login com Google e Sign in with Apple (opcionais): autenticação da sua conta • Firebase App Check: verificação de que as requisições vêm do app oficial • Sentry: relatórios de erros técnicos (rastreamento de falhas e dados do aparelho, sem nome, e-mail ou conteúdo dos seus registros) • Google Gemini API: geração de dicas por IA • Expo: atualizações do aplicativo e notificações locais. Cada serviço possui sua própria política de privacidade. • RevenueCat: gerenciamento da assinatura Dispo+ (status e histórico de compras, vinculados ao identificador da conta) • Google Play e App Store: processamento dos pagamentos da assinatura."
         },
         {
           "title": "11. ARMAZENAMENTO LOCAL",
@@ -96,7 +96,7 @@
         },
         {
           "title": "13. TERMOS DE USO",
-          "text": "• Aviso de saúde: o Dispo é uma ferramenta de autoconhecimento e bem-estar. Não é um dispositivo médico, não faz diagnósticos e não substitui médicos, psicólogos ou outros profissionais de saúde. Em caso de cansaço persistente, sintomas físicos ou sofrimento emocional, procure um profissional. Em emergência, ligue 192 (SAMU) ou 188 (CVV). • Sua conta: você é responsável por manter sua senha em sigilo e pelas informações que registra. • Uso aceitável: é proibido tentar acessar dados de outros usuários, burlar a segurança, sobrecarregar ou fazer engenharia reversa do serviço. • Disponibilidade: o app é oferecido \"no estado em que se encontra\", podendo passar por mudanças, interrupções ou ser descontinuado. • Responsabilidade: na extensão permitida por lei, não nos responsabilizamos por decisões tomadas com base nos insights ou dicas do app. • Podemos suspender contas que violem estes termos. • Lei aplicável: legislação brasileira, incluindo a LGPD e o Código de Defesa do Consumidor."
+          "text": "• Aviso de saúde: o Dispo é uma ferramenta de autoconhecimento e bem-estar. Não é um dispositivo médico, não faz diagnósticos e não substitui médicos, psicólogos ou outros profissionais de saúde. Em caso de cansaço persistente, sintomas físicos ou sofrimento emocional, procure um profissional. Em emergência, ligue 192 (SAMU) ou 188 (CVV). • Sua conta: você é responsável por manter sua senha em sigilo e pelas informações que registra. • Uso aceitável: é proibido tentar acessar dados de outros usuários, burlar a segurança, sobrecarregar ou fazer engenharia reversa do serviço. • Disponibilidade: o app é oferecido \"no estado em que se encontra\", podendo passar por mudanças, interrupções ou ser descontinuado. • Responsabilidade: na extensão permitida por lei, não nos responsabilizamos por decisões tomadas com base nos insights ou dicas do app. • Podemos suspender contas que violem estes termos. • Lei aplicável: legislação brasileira, incluindo a LGPD e o Código de Defesa do Consumidor. • Dispo+ (assinatura): os planos mensal e anual são cobrados pela Google Play ou pela App Store, na conta da loja. A assinatura renova automaticamente ao fim de cada período, salvo se cancelada com pelo menos 24 horas de antecedência nas configurações de assinaturas da loja. O teste grátis, quando oferecido, vira assinatura paga ao final do período de teste, salvo cancelamento antes. Ao cancelar, você mantém o acesso até o fim do período já pago. Reembolsos seguem as políticas da loja e o Código de Defesa do Consumidor, incluindo o direito de arrependimento quando aplicável. Recursos e preços do Dispo+ podem mudar, com aviso prévio no app."
         },
         {
           "title": "14. ALTERAÇÕES",
@@ -845,7 +845,6 @@
     "active": "Você é Dispo+. Obrigado por apoiar o app!",
     "annual": "Anual",
     "monthly": "Mensal",
-    "trial": "7 dias grátis",
     "cta": "Começar Dispo+",
     "restore": "Restaurar compras",
     "restored": "Assinatura restaurada",
@@ -900,7 +899,10 @@
       "weekOne": "1/semana",
       "days30": "30 dias",
       "all": "Completo"
-    }
+    },
+    "manage": "Gerenciar ou cancelar assinatura",
+    "trialDays_one": "{{count}} dia grátis",
+    "trialDays_other": "{{count}} dias grátis"
   },
   "header": {
     "back": "Voltar",

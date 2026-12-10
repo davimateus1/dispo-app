@@ -17,7 +17,11 @@ export const ENTITLEMENT = "plus";
 export type PremiumPreview = "off" | "free" | "plus";
 const PREVIEW_KEY = "@dispo_premium_preview";
 const MOCK_PACKAGES = [
-  { identifier: "$rc_annual", packageType: "ANNUAL", product: { priceString: "R$ 59,90" } },
+  {
+    identifier: "$rc_annual",
+    packageType: "ANNUAL",
+    product: { priceString: "R$ 59,90", defaultOption: { freePhase: { billingPeriod: { unit: "DAY", value: 7 } } } },
+  },
   { identifier: "$rc_monthly", packageType: "MONTHLY", product: { priceString: "R$ 9,90" } },
 ] as unknown as PurchasesPackage[];
 

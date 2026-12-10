@@ -98,22 +98,65 @@ no Expo Go o toque não reabre o app, por isso só dá para validar no build.
 - [ ] **Acesso ao app:** crie uma conta de teste só para a revisão da Google e informe e-mail/senha.
 - [ ] Subir o `.aab` do `build:prod_android` em *Teste interno* primeiro, depois *Produção*.
 
-## 8. Dispo+ (quando decidir monetizar — opcional para a 2.0)
+## 8. Dispo+ — ligar a assinatura (entra na 2.0)
 
-Sem as chaves do RevenueCat o app sai **sem monetização**: nada fica bloqueado e o paywall não aparece.
-Para ligar:
+O código, o paywall, os termos e a política de privacidade já estão prontos. Você só cria o produto na
+Play, conecta no RevenueCat e cola **uma chave**. Leva uns 40 minutos na primeira vez.
 
-- [ ] **Termos:** adicionar a seção de assinatura (renovação automática, cobrança pela loja, cancelamento,
-      teste grátis) e subir `TERMS_VERSION` — isso mostra o aviso de novos termos para todos.
-- [ ] Play Console > Monetizar > Assinaturas: criar `dispo_plus` com planos mensal e anual (anual com
-      teste grátis de 7 dias). Preço de partida do roadmap: R$ 9,90/mês ou R$ 59,90/ano.
-- [ ] RevenueCat: projeto novo, app Android ligado à Play (conta de serviço), entitlement **`plus`**,
-      offering *current* com os pacotes `$rc_monthly` e `$rc_annual`.
-- [ ] Colocar `EXPO_PUBLIC_REVENUECAT_ANDROID_KEY` (e iOS) no `.env` e no EAS.
-- [ ] Atualizar o Data Safety: **Compras** (histórico de compras) → coletado, gerenciamento de conta.
-- [ ] Testar com um *license tester* da Play: compra, restaurar, cancelar.
+**O que é o RevenueCat:** um serviço (grátis até US$ 2,5 mil/mês de receita) que conversa com a Google Play
+e diz ao app quem é assinante. A cobrança, o cartão e o cancelamento ficam todos com a Google Play.
 
-O que o Dispo+ libera hoje: chat com o coach e proteção de ofensiva. Exportar dados continua grátis (LGPD).
+### 8.1 Play Console — criar a assinatura
+> Requisito da Google: o app precisa ter **um build já enviado** (pode ser em *Teste interno*) antes de
+> criar produtos. Faça o passo 7 (subir o `.aab`) se ainda não fez.
+
+1. Play Console > Dispo > **Monetizar com o Google Play > Produtos > Assinaturas** > *Criar assinatura*.
+2. **ID do produto:** `dispo_plus` · **Nome:** Dispo+.
+3. Em *Planos básicos*, crie dois:
+   - `mensal` — renovação **mensal**, preço sugerido **R$ 9,90**;
+   - `anual` — renovação **anual**, preço sugerido **R$ 59,90**.
+   Ative os dois.
+4. (Opcional, recomendado) No plano `anual` > *Adicionar oferta* > **Teste sem custo financeiro** de **7 dias**
+   para novos clientes. O app mostra "7 dias grátis" **sozinho** quando a oferta existe — e não mostra se não existir.
+5. Configurações > **Testes de licença**: adicione o seu e-mail Google (compras de teste não cobram).
+
+### 8.2 Google Cloud — permissão para o RevenueCat ler as compras
+Siga o guia oficial do RevenueCat (tem prints): https://www.revenuecat.com/docs/service-credentials/creating-play-service-credentials
+Resumo: criar uma *conta de serviço* no projeto do Google Cloud, baixar a chave **JSON** e, na Play Console,
+em *Usuários e permissões*, convidar o e-mail da conta de serviço com permissão de **ver dados financeiros e
+gerenciar pedidos e assinaturas**. (As permissões levam até 36 h para valer — normal o RevenueCat reclamar antes.)
+
+### 8.3 RevenueCat — conectar
+1. Crie a conta em https://app.revenuecat.com e um **projeto** "Dispo".
+2. *Apps & providers* > **+ New** > **Google Play Store**:
+   - Package name: `com.disposoapp.official`
+   - Service account credentials: envie o **JSON** do passo 8.2.
+3. *Product catalog* > **Entitlements** > + New: identificador **`plus`** (exatamente assim).
+4. *Products* > **Import** os planos `dispo_plus:mensal` e `dispo_plus:anual` e anexe os dois ao entitlement `plus`.
+5. *Offerings* > a offering **default** (marcada como *current*) > adicione dois *packages*:
+   **Monthly** (`$rc_monthly`) → `dispo_plus:mensal` e **Annual** (`$rc_annual`) → `dispo_plus:anual`.
+6. *API keys* > copie a **Public app-specific API key** do app Google Play (começa com **`goog_`**).
+   ⚠️ Não use a *Secret key* (`sk_...`) — ela nunca vai no app.
+
+### 8.4 Colar a chave (é aqui que o Dispo+ liga)
+```sh
+yarn plus:key goog_SUA_CHAVE     # grava no .env e no EAS (dev, preview, produção)
+yarn build:preview                # build novo para testar
+```
+Sem a chave, o app continua 100% liberado e sem paywall — dá para lançar e ligar depois.
+
+### 8.5 Testar antes de publicar
+Instale o build de preview com a conta de **teste de licença** e confira: Perfil mostra **"Dispo+"**; o
+paywall mostra os preços reais da Play; comprar libera o chat e a proteção; *Restaurar compras* funciona;
+*Gerenciar ou cancelar assinatura* abre a Play. Na Play Console > *Pedidos*, as compras de teste aparecem.
+
+### 8.6 Loja
+- **Data Safety:** já atualizado em `docs/store/data-safety.md` (histórico de compras).
+- Ficha da loja: a Play marca "Contém compras no app" automaticamente quando há produtos ativos.
+
+**O que o Dispo+ libera:** coach diário (grátis: semanal), plano do dia nos lembretes, chat ilimitado
+(grátis: 3 perguntas), proteção de ofensiva, até 6 hábitos (grátis: 1) e histórico completo (grátis: 30 dias).
+Exportar dados continua grátis (LGPD).
 
 ## 9. iOS (quando for publicar na App Store)
 

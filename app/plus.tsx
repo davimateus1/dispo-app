@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { View, Text, StyleSheet, ScrollView, Pressable, ActivityIndicator, Linking } from "react-native";
+import { View, Text, StyleSheet, ScrollView, Pressable, ActivityIndicator, Linking, Platform } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useTranslation } from "react-i18next";
 import { LinearGradient } from "expo-linear-gradient";
@@ -25,6 +25,17 @@ const COMPARE: { icon: keyof typeof Ionicons.glyphMap; key: string; free: string
   { icon: "time-outline", key: "history", free: "plus.c.days30", plus: "plus.c.all" },
   { icon: "flame-outline", key: "basics", free: true, plus: true },
 ];
+
+const UNIT_DAYS: Record<string, number> = { DAY: 1, WEEK: 7, MONTH: 30, YEAR: 365 };
+
+/** Free-trial length configured in the store for this plan (0 = no trial). Never hardcoded. */
+function trialDays(p: PurchasesPackage): number {
+  const free = p.product.defaultOption?.freePhase; // Google Play
+  if (free) return free.billingPeriod.value * (UNIT_DAYS[free.billingPeriod.unit] ?? 0);
+  const intro = p.product.introPrice; // App Store
+  if (intro && intro.price === 0) return intro.periodNumberOfUnits * (UNIT_DAYS[intro.periodUnit] ?? 0);
+  return 0;
+}
 
 export default function PlusScreen() {
   const { t } = useTranslation();
@@ -116,6 +127,23 @@ export default function PlusScreen() {
         ))}
       </Animated.View>
 
+      {isPremium && enabled && (
+        // Subscribers manage/cancel in the store; Google expects an easy way there.
+        <Pressable
+          onPress={() =>
+            Linking.openURL(
+              Platform.OS === "ios"
+                ? "https://apps.apple.com/account/subscriptions"
+                : "https://play.google.com/store/account/subscriptions?package=com.disposoapp.official"
+            )
+          }
+          accessibilityRole="button"
+          style={styles.restore}
+        >
+          <Text style={styles.restoreText}>{t("plus.manage")}</Text>
+        </Pressable>
+      )}
+
       {!(isPremium && enabled) && (
         <>
           <Animated.View entering={FadeInDown.delay(120).duration(300)} style={{ gap: 10 }}>
@@ -136,7 +164,9 @@ export default function PlusScreen() {
                     <Ionicons name={on ? "radio-button-on" : "radio-button-off"} size={22} color={on ? colors.primary : colors.muted} />
                     <View style={{ flex: 1 }}>
                       <Text style={styles.planTitle}>{t(annual ? "plus.annual" : "plus.monthly")}</Text>
-                      {annual && <Text style={styles.planHint}>{t("plus.trial")}</Text>}
+                      {trialDays(p) > 0 && (
+                        <Text style={styles.planHint}>{t("plus.trialDays", { count: trialDays(p) })}</Text>
+                      )}
                     </View>
                     <Text style={styles.price}>
                       {p.product.priceString}
