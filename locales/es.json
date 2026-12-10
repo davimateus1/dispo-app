@@ -513,7 +513,15 @@
     "focusDesc": "25 minutos de trabajo sin interrupciones",
     "focusBlock": "Bloque de enfoque",
     "focusBlockDesc": "25 minutos sin interrupciones",
-    "wellnessChecklist": "Lista de bienestar de hoy"
+    "wellnessChecklist": "Lista de bienestar de hoy",
+    "customize": "Personalizar",
+    "customizeTitle": "Tus hábitos",
+    "customizeHint": "Crea hasta 6 hábitos propios. Dispo mide el impacto de cada uno en tu energía.",
+    "yours": "Hábito personalizado",
+    "namePlaceholder": "Ej.: Leer 10 páginas",
+    "add": "Añadir hábito",
+    "remove": "Eliminar {{name}}",
+    "limit": "Llegaste al límite de {{count}} hábitos personalizados."
   },
   "help": {
     "title": "Ayuda",

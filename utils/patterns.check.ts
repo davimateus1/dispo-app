@@ -25,4 +25,13 @@ assert.deepEqual(habitImpacts([], habits), []);
 assert.equal(weekdayAverages(entries).length, 7);
 assert.deepEqual(periodAverages([entry(1, 4), entry(1, 6, "night")]), { morning: 4, afternoon: null, night: 6 });
 
+// Custom habits: measured like built-ins, only from the first day they were done.
+const withCustom = habits.map((h, i) => ({ ...h, custom: i < 2 ? {} : { yoga: i < 5 } }));
+// yoga done on days 3,4 (score 8) and 5 (score 5); not done 6,7,8 (5). Days 1-2 predate it.
+const yoga = habitImpacts(entries, withCustom, [{ id: "yoga", name: "Yoga", icon: "body-outline" }]).find((i) => i.habit === "yoga")!;
+assert.equal(yoga.label, "Yoga");
+assert.equal(yoga.daysWith, 3);
+assert.equal(yoga.daysWithout, 3);
+assert.equal(yoga.delta, 2); // 7 vs 5
+
 console.log("patterns ok");

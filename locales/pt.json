@@ -513,7 +513,15 @@
     "focusDesc": "25 minutos de trabalho sem interrupções",
     "focusBlock": "Bloco de foco",
     "focusBlockDesc": "25 minutos sem interrupções",
-    "wellnessChecklist": "Checklist de bem-estar de hoje"
+    "wellnessChecklist": "Checklist de bem-estar de hoje",
+    "customize": "Personalizar",
+    "customizeTitle": "Seus hábitos",
+    "customizeHint": "Crie até 6 hábitos próprios. O Dispo mede o impacto de cada um na sua energia.",
+    "yours": "Hábito personalizado",
+    "namePlaceholder": "Ex.: Ler 10 páginas",
+    "add": "Adicionar hábito",
+    "remove": "Remover {{name}}",
+    "limit": "Você chegou ao limite de {{count}} hábitos personalizados."
   },
   "help": {
     "title": "Ajuda",

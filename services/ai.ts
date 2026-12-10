@@ -4,7 +4,7 @@ import {
   GoogleAIBackend,
   Schema,
 } from "firebase/ai";
-import type { EnergyEntry, Focus, HabitChecklist } from "@/types";
+import type { CustomHabit, EnergyEntry, Focus, HabitChecklist } from "@/types";
 import app from "@/firebase/config";
 import {
   habitImpacts,
@@ -61,17 +61,18 @@ function buildContext(
   habits: HabitChecklist[],
   language: string,
   goal?: number,
-  focus?: Focus
+  focus?: Focus,
+  custom: CustomHabit[] = []
 ) {
   const periods = periodAverages(entries);
   const weekdays = weekdayAverages(entries)
     .map((avg, i) => (avg === null ? null : `${WEEKDAYS[i]} ${avg}`))
     .filter(Boolean)
     .join(", ");
-  const impacts = habitImpacts(entries, habits)
+  const impacts = habitImpacts(entries, habits, custom)
     .map(
       (h) =>
-        `${h.habit}: ${h.withAvg} on ${h.daysWith} days with it vs ${h.withoutAvg} on ${h.daysWithout} days without (delta ${h.delta})`
+        `${h.label ? `"${h.label}" (user-created habit)` : h.habit}: ${h.withAvg} on ${h.daysWith} days with it vs ${h.withoutAvg} on ${h.daysWithout} days without (delta ${h.delta})`
     )
     .join("\n");
   const recent = [...entries]
@@ -120,9 +121,9 @@ export const AiService = {
   async chat(
     history: ChatMessage[],
     message: string,
-    data: { entries: EnergyEntry[]; habits: HabitChecklist[]; language: string; goal?: number; focus?: Focus }
+    data: { entries: EnergyEntry[]; habits: HabitChecklist[]; language: string; goal?: number; focus?: Focus; custom?: CustomHabit[] }
   ): Promise<string> {
-    const systemInstruction = `${buildContext(data.entries, data.habits, data.language, data.goal, data.focus)}
+    const systemInstruction = `${buildContext(data.entries, data.habits, data.language, data.goal, data.focus, data.custom)}
 
 This is a chat. Answer the user's question in 2 to 5 short sentences, citing their numbers when relevant.
 Plain text only, no markdown. If the question is unrelated to energy, habits, routine or well-being, steer back kindly.`;
@@ -149,16 +150,17 @@ Plain text only, no markdown. If the question is unrelated to energy, habits, ro
     habits: HabitChecklist[],
     language: string = "pt",
     goal?: number,
-    focus?: Focus
+    focus?: Focus,
+    custom: CustomHabit[] = []
   ): Promise<CoachReport | null> {
     if (entries.length < MIN_ENTRIES) return null;
 
     const last = entries.reduce((m, e) => Math.max(m, e.timestamp), 0);
-    const key = `${language}|${entries.length}|${last}|${habits.length}|${goal}|${focus}`;
+    const key = `${language}|${entries.length}|${last}|${habits.length}|${goal}|${focus}|${custom.map((c) => c.id).join()}`;
     if (cache?.key === key) return cache.report;
     if (Date.now() - lastFailedAt < RETRY_DELAY) return cache?.report ?? null;
 
-    const prompt = buildPrompt(entries, habits, language, goal, focus);
+    const prompt = buildPrompt(entries, habits, language, goal, focus, custom);
 
     for (const model of MODELS) {
       try {

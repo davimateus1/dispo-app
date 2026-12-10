@@ -513,7 +513,15 @@
     "focusDesc": "25 minutes of work without interruptions",
     "focusBlock": "Focus block",
     "focusBlockDesc": "25 minutes without interruptions",
-    "wellnessChecklist": "Today's wellness checklist"
+    "wellnessChecklist": "Today's wellness checklist",
+    "customize": "Customize",
+    "customizeTitle": "Your habits",
+    "customizeHint": "Create up to 6 habits of your own. Dispo measures how each one affects your energy.",
+    "yours": "Custom habit",
+    "namePlaceholder": "E.g. Read 10 pages",
+    "add": "Add habit",
+    "remove": "Remove {{name}}",
+    "limit": "You've reached the limit of {{count}} custom habits."
   },
   "help": {
     "title": "Help",

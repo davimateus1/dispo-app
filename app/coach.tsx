@@ -99,6 +99,7 @@ export default function CoachScreen() {
         language: i18n.language,
         goal: settings?.energyGoal,
         focus: settings?.focus,
+        custom: settings?.customHabits,
       });
       setMessages((m) => [...m, { role: "model", text: reply }]);
     } catch {

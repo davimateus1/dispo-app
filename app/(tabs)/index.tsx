@@ -116,7 +116,25 @@ export default function HomeScreen() {
     setHabits(checklist);
   };
 
-  const toggleHabit = async (key: keyof Omit<HabitChecklist, "date">) => {
+  const toggleCustomHabit = async (id: string) => {
+    if (!habits) return;
+    const updated = { ...habits, custom: { ...habits.custom, [id]: !habits.custom?.[id] } };
+    setHabits(updated);
+    await StorageService.saveHabitChecklist(updated);
+  };
+
+  const saveCustomHabits = async (customHabits: NonNullable<UserSettings["customHabits"]>) => {
+    if (!settings) return;
+    const updated = { ...settings, customHabits };
+    setSettings(updated);
+    try {
+      await StorageService.saveUserSettings(updated);
+    } catch {
+      showToast(t("common.saveError"), "error");
+    }
+  };
+
+  const toggleHabit = async (key: Exclude<keyof HabitChecklist, "date" | "custom">) => {
     if (!habits) return;
     const updated = { ...habits, [key]: !habits[key] } as HabitChecklist;
     setHabits(updated);
@@ -139,7 +157,8 @@ export default function HomeScreen() {
           history,
           i18n.language,
           settings?.energyGoal,
-          settings?.focus
+          settings?.focus,
+          settings?.customHabits
         )
       );
     } finally {
@@ -149,11 +168,11 @@ export default function HomeScreen() {
 
   // Shown when the AI report is unavailable: computed patterns + rule-based tips.
   const localCoachItems = [
-    ...habitImpacts(entries, habitHistory)
+    ...habitImpacts(entries, habitHistory, settings?.customHabits)
       .filter((h) => h.delta >= 0.5)
       .map((h) =>
         t("insights.habitImpact", {
-          habit: t(`habits.${h.habit}`).toLowerCase(),
+          habit: (h.label ?? t(`habits.${h.habit}`)).toLowerCase(),
           withAvg: h.withAvg,
           withoutAvg: h.withoutAvg,
         })
@@ -472,7 +491,13 @@ export default function HomeScreen() {
             </Appear>
 
             <Appear index={7}>
-              <HabitsSection habits={habits} onToggleHabit={toggleHabit} />
+              <HabitsSection
+                habits={habits}
+                onToggleHabit={toggleHabit}
+                custom={settings?.customHabits ?? []}
+                onToggleCustom={toggleCustomHabit}
+                onSaveCustom={saveCustomHabits}
+              />
             </Appear>
 
             <Appear index={8}>
