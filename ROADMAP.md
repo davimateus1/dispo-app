@@ -56,21 +56,23 @@ Status: ✅ código pronto · 🔑 depende de chave/login seu (passo a passo em 
 
 ## P1 — O núcleo da 2.0 ("da água para o vinho")
 
+Status: ✅ pronto · ✅🔑 pronto, liga com as chaves (`docs/RELEASE.md`) · 🔧 exige build nativo (próximo passo)
+
 ### Coach de IA
-- **Chat com o coach** (M): conversa sobre a própria rotina ("por que minhas tardes são ruins?"), sempre com base nos dados do usuário e nos números calculados pelo app.
-- **Relatório semanal** (P): todo domingo, uma notificação com o resumo da semana e uma meta para a próxima.
-- **Objetivo no onboarding** (P): a pessoa escolhe o foco (sono, foco, ansiedade, treino) e o coach personaliza a linguagem e as sugestões.
+- ✅ **Chat com o coach** (M): conversa sobre a própria rotina ("por que minhas tardes são ruins?"), sempre com base nos dados do usuário e nos números calculados pelo app.
+- ✅ **Relatório semanal** (P): todo domingo, uma notificação com o resumo da semana e uma meta para a próxima.
+- ✅ **Objetivo no onboarding** (P): a pessoa escolhe o foco (sono, foco, ansiedade, treino) e o coach personaliza a linguagem e as sugestões.
 
 ### Dados que explicam a energia
-- **Integração com Health Connect (Android) e Apple Health (iOS)** (G): sono, passos e frequência cardíaca, para o coach poder dizer "nas noites com mais de 7h de sono, sua manhã rende 1,8 ponto a mais". É o maior diferencial competitivo da 2.0.
-- **Hábitos personalizados** (M): criar hábitos próprios além dos 4 fixos e ver o impacto de cada um na energia.
+- 🔧 **Integração com Health Connect (Android) e Apple Health (iOS)** (G): sono, passos e frequência cardíaca, para o coach poder dizer "nas noites com mais de 7h de sono, sua manhã rende 1,8 ponto a mais". É o maior diferencial competitivo da 2.0.
+- ✅ **Hábitos personalizados** (M): criar hábitos próprios além dos 4 fixos e ver o impacto de cada um na energia.
 
 ### Engajamento
-- **Widget na tela inicial** (M): check-in em um toque e a ofensiva visível sem abrir o app.
-- **Lembretes inteligentes** (M): aprender o horário em que a pessoa costuma registrar e lembrar nesse horário, e não em um horário fixo.
-- **Proteção de ofensiva** (P): "congelar" um dia sem perder a sequência (benefício do premium).
-- **Compartilhar conquistas** (P): imagem bonita com o nível da ofensiva, para crescimento orgânico.
-- **Celebração de marco** (P): animação de tela cheia quando a pessoa sobe de nível (Faísca → Chama → …).
+- 🔧 **Widget na tela inicial** (M): check-in em um toque e a ofensiva visível sem abrir o app.
+- ✅ **Lembretes inteligentes** (M): aprender o horário em que a pessoa costuma registrar e lembrar nesse horário, e não em um horário fixo.
+- ✅ **Proteção de ofensiva** (P): "congelar" um dia sem perder a sequência (benefício do premium).
+- ✅ **Compartilhar conquistas** (P): imagem bonita com o nível da ofensiva, para crescimento orgânico.
+- ✅ **Celebração de marco** (P): animação de tela cheia quando a pessoa sobe de nível (Faísca → Chama → …).
 
 ### Monetização — **Dispo+** (freemium)
 
@@ -83,7 +85,7 @@ Status: ✅ código pronto · 🔑 depende de chave/login seu (passo a passo em 
 | Proteção de ofensiva | — | 1 por semana |
 | Temas e avatares exclusivos, widgets avançados | — | ✅ |
 
-- **Implementação:** RevenueCat (Google Play Billing + App Store), com teste grátis de 7 dias. Esforço M.
+- ✅🔑 **Implementação:** RevenueCat (Google Play Billing + App Store), com teste grátis de 7 dias. Esforço M.
 - **Preço:** hipótese a validar, R$ 9,90/mês ou R$ 59,90/ano.
 - **Anúncios, sem abuso:**
   - começar **sem anúncios**;
