@@ -1,14 +1,22 @@
+import { Platform } from "react-native";
+import Constants from "expo-constants";
 import {
   createUserWithEmailAndPassword,
+  getAdditionalUserInfo,
+  GoogleAuthProvider,
+  OAuthProvider,
+  onAuthStateChanged,
+  sendPasswordResetEmail,
+  signInWithCredential,
   signInWithEmailAndPassword,
   signOut,
-  onAuthStateChanged,
   updateProfile,
   User,
   UserCredential,
 } from "firebase/auth";
-import { doc, serverTimestamp, setDoc } from "firebase/firestore";
+import { doc, getDoc, serverTimestamp, setDoc } from "firebase/firestore";
 import { auth, firestore } from "@/firebase/config";
+import i18n from "@/config/i18n";
 
 // Bump together with common.terms.date in locales when the terms text changes.
 export const TERMS_VERSION = "2026-12-09";
@@ -24,123 +32,144 @@ export interface LoginData {
   password: string;
 }
 
+export type SocialResult = { user: User; isNewUser: boolean } | null; // null = cancelled
+
+// Native sign-in modules don't exist in Expo Go; only offer them in real builds.
+const isExpoGo = Constants.executionEnvironment === "storeClient";
+const googleWebClientId = process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID;
+const googleIosClientId = process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID;
+
+/** LGPD: keep proof of when and which version of the terms was accepted. */
+async function recordConsent(uid: string) {
+  await setDoc(
+    doc(firestore, "users", uid),
+    { termsVersion: TERMS_VERSION, termsAcceptedAt: serverTimestamp() },
+    { merge: true }
+  );
+}
+
+/** Social sign-in accepts the terms by continuing; record it once. */
+async function ensureConsent(uid: string) {
+  const snap = await getDoc(doc(firestore, "users", uid));
+  if (!snap.exists() || !snap.data()?.termsVersion) await recordConsent(uid);
+}
+
 export class AuthService {
-  /**
-   * Registra um novo usuário
-   */
-  static async register({
-    name,
-    email,
-    password,
-  }: RegisterData): Promise<UserCredential> {
+  static readonly googleAvailable = !isExpoGo && !!googleWebClientId;
+
+  static async appleAvailable(): Promise<boolean> {
+    if (isExpoGo || Platform.OS !== "ios") return false;
+    const AppleAuthentication = await import("expo-apple-authentication");
+    return AppleAuthentication.isAvailableAsync();
+  }
+
+  static async register({ name, email, password }: RegisterData): Promise<UserCredential> {
     try {
-      const userCredential = await createUserWithEmailAndPassword(
-        auth,
-        email,
-        password
-      );
-
-      if (userCredential.user) {
-        await updateProfile(userCredential.user, {
-          displayName: name,
-        });
-        // LGPD: keep proof of when and which version of the terms was accepted.
-        await setDoc(
-          doc(firestore, "users", userCredential.user.uid),
-          { termsVersion: TERMS_VERSION, termsAcceptedAt: serverTimestamp() },
-          { merge: true }
-        );
-      }
-
-      return userCredential;
+      const credential = await createUserWithEmailAndPassword(auth, email, password);
+      await updateProfile(credential.user, { displayName: name });
+      await recordConsent(credential.user.uid);
+      return credential;
     } catch (error: any) {
       throw this.handleAuthError(error);
     }
   }
 
-  /**
-   * Faz login do usuário
-   */
   static async login({ email, password }: LoginData): Promise<UserCredential> {
     try {
-      const userCredential = await signInWithEmailAndPassword(
-        auth,
-        email,
-        password
-      );
-
-      return userCredential;
+      return await signInWithEmailAndPassword(auth, email, password);
     } catch (error: any) {
       throw this.handleAuthError(error);
     }
   }
 
-  /**
-   * Faz logout do usuário
-   */
-  static async logout(): Promise<void> {
+  static async resetPassword(email: string): Promise<void> {
     try {
-      await signOut(auth);
+      auth.languageCode = i18n.language;
+      await sendPasswordResetEmail(auth, email);
     } catch (error: any) {
-      throw new Error("Erro ao fazer logout. Tente novamente.");
+      // Don't reveal whether an account exists for this email.
+      if (error?.code === "auth/user-not-found") return;
+      throw this.handleAuthError(error);
     }
   }
 
-  /**
-   * Retorna o usuário atualmente autenticado
-   */
+  static async signInWithGoogle(): Promise<SocialResult> {
+    const { GoogleSignin, isSuccessResponse, isErrorWithCode, statusCodes } = await import(
+      "@react-native-google-signin/google-signin"
+    );
+    try {
+      GoogleSignin.configure({ webClientId: googleWebClientId, iosClientId: googleIosClientId });
+      await GoogleSignin.hasPlayServices({ showPlayServicesUpdateDialog: true });
+      const response = await GoogleSignin.signIn();
+      if (!isSuccessResponse(response) || !response.data.idToken) return null;
+
+      const result = await signInWithCredential(
+        auth,
+        GoogleAuthProvider.credential(response.data.idToken)
+      );
+      await ensureConsent(result.user.uid);
+      return { user: result.user, isNewUser: !!getAdditionalUserInfo(result)?.isNewUser };
+    } catch (error: any) {
+      if (isErrorWithCode(error) && error.code === statusCodes.IN_PROGRESS) return null;
+      throw this.handleAuthError(error);
+    }
+  }
+
+  static async signInWithApple(): Promise<SocialResult> {
+    const AppleAuthentication = await import("expo-apple-authentication");
+    const Crypto = await import("expo-crypto");
+    try {
+      // The nonce ties Apple's token to this request (replay protection).
+      const rawNonce = Crypto.randomUUID();
+      const hashedNonce = await Crypto.digestStringAsync(Crypto.CryptoDigestAlgorithm.SHA256, rawNonce);
+      const apple = await AppleAuthentication.signInAsync({
+        requestedScopes: [
+          AppleAuthentication.AppleAuthenticationScope.FULL_NAME,
+          AppleAuthentication.AppleAuthenticationScope.EMAIL,
+        ],
+        nonce: hashedNonce,
+      });
+      if (!apple.identityToken) return null;
+
+      const result = await signInWithCredential(
+        auth,
+        new OAuthProvider("apple.com").credential({ idToken: apple.identityToken, rawNonce })
+      );
+      // Apple only sends the name on the very first sign-in.
+      const name = [apple.fullName?.givenName, apple.fullName?.familyName].filter(Boolean).join(" ");
+      if (name && !result.user.displayName) await updateProfile(result.user, { displayName: name });
+      await ensureConsent(result.user.uid);
+      return { user: result.user, isNewUser: !!getAdditionalUserInfo(result)?.isNewUser };
+    } catch (error: any) {
+      if (error?.code === "ERR_REQUEST_CANCELED") return null;
+      throw this.handleAuthError(error);
+    }
+  }
+
+  static async logout(): Promise<void> {
+    try {
+      if (this.googleAvailable) {
+        const { GoogleSignin } = await import("@react-native-google-signin/google-signin");
+        await GoogleSignin.signOut().catch(() => {});
+      }
+      await signOut(auth);
+    } catch (error: any) {
+      throw this.handleAuthError(error);
+    }
+  }
+
   static getCurrentUser(): User | null {
     return auth.currentUser;
   }
 
-  /**
-   * Observa mudanças no estado de autenticação
-   */
   static onAuthStateChange(callback: (user: User | null) => void): () => void {
     return onAuthStateChanged(auth, callback);
   }
 
-  /**
-   * Trata erros de autenticação do Firebase
-   */
+  /** Firebase error code -> translated, user-facing message. */
   private static handleAuthError(error: any): Error {
-    let message = "Erro ao processar a solicitação.";
-
-    switch (error.code) {
-      case "auth/email-already-in-use":
-        message = "Este e-mail já está em uso.";
-        break;
-      case "auth/invalid-email":
-        message = "E-mail inválido.";
-        break;
-      case "auth/operation-not-allowed":
-        message = "Operação não permitida.";
-        break;
-      case "auth/weak-password":
-        message = "A senha deve ter pelo menos 6 caracteres.";
-        break;
-      case "auth/user-disabled":
-        message = "Esta conta foi desativada.";
-        break;
-      case "auth/user-not-found":
-        message = "Usuário não encontrado.";
-        break;
-      case "auth/wrong-password":
-        message = "Senha incorreta.";
-        break;
-      case "auth/invalid-credential":
-        message = "Credenciais inválidas.";
-        break;
-      case "auth/network-request-failed":
-        message = "Erro de conexão. Verifique sua internet.";
-        break;
-      case "auth/too-many-requests":
-        message = "Muitas tentativas. Tente novamente mais tarde.";
-        break;
-      default:
-        message = error.message || "Erro desconhecido.";
-    }
-
-    return new Error(message);
+    const code = String(error?.code ?? "").replace("auth/", "");
+    const key = `auth.errors.${code}`;
+    return new Error(i18n.exists(key) ? i18n.t(key) : i18n.t("auth.errors.default"));
   }
 }

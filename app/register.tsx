@@ -15,6 +15,7 @@ import { useTranslation } from "react-i18next";
 import { PrimaryButton } from "@/components/PrimaryButton";
 import { Checkbox } from "@/components/Checkbox";
 import { TermsModal } from "@/components/TermsModal";
+import { SocialSignIn } from "@/components/SocialSignIn";
 import { useAuth } from "@/hooks/AuthContext";
 import { useTheme } from "@/theme/ThemeProvider";
 import { showDialog } from "@/components/Dialog";
@@ -207,6 +208,7 @@ export default function RegisterScreen() {
             loading={loading}
             disabled={!acceptedTerms}
           />
+          <SocialSignIn />
           <TermsModal
             visible={showTermsModal}
             onClose={() => setShowTermsModal(false)}

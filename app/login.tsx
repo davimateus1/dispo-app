@@ -20,12 +20,19 @@ import { cardElevation, heroGradient, type ThemeMode } from "@/theme/colors";
 import { LinearGradient } from "expo-linear-gradient";
 import Animated, { ZoomIn } from "react-native-reanimated";
 import { StorageService } from "@/services/storage";
+import { AuthService } from "@/services/auth";
+import { Sheet } from "@/components/Sheet";
+import { SocialSignIn } from "@/components/SocialSignIn";
+import { showToast } from "@/components/Toast";
 
 export default function LoginScreen() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [showReset, setShowReset] = useState(false);
+  const [resetEmail, setResetEmail] = useState("");
+  const [resetting, setResetting] = useState(false);
 
   const { t } = useTranslation();
   const { signIn, user } = useAuth();
@@ -50,6 +57,23 @@ export default function LoginScreen() {
       }
     } catch (error) {
       router.replace("/onboarding");
+    }
+  };
+
+  const handleReset = async () => {
+    if (!resetEmail.trim()) {
+      showDialog(t("common.error"), t("auth.errors.missing-email"));
+      return;
+    }
+    setResetting(true);
+    try {
+      await AuthService.resetPassword(resetEmail.trim());
+      setShowReset(false);
+      showToast(t("auth.resetSent"));
+    } catch (error: any) {
+      showDialog(t("common.error"), error.message);
+    } finally {
+      setResetting(false);
     }
   };
 
@@ -134,11 +158,25 @@ export default function LoginScreen() {
             </View>
           </View>
 
+          <Pressable
+            onPress={() => {
+              setResetEmail(email);
+              setShowReset(true);
+            }}
+            hitSlop={8}
+            accessibilityRole="button"
+            style={styles.forgot}
+          >
+            <Text style={styles.linkText}>{t("auth.forgotPassword")}</Text>
+          </Pressable>
+
           <PrimaryButton
             title={t("auth.login")}
             onPress={handleLogin}
             loading={loading}
           />
+
+          <SocialSignIn />
 
           <View style={styles.footer}>
             <Text style={styles.footerText}>{t("auth.noAccount")}</Text>
@@ -148,6 +186,26 @@ export default function LoginScreen() {
           </View>
         </View>
       </ScrollView>
+
+      <Sheet
+        visible={showReset}
+        title={t("auth.resetTitle")}
+        onClose={() => setShowReset(false)}
+        footer={<PrimaryButton title={t("auth.resetSend")} onPress={handleReset} loading={resetting} />}
+      >
+        <Text style={styles.resetText}>{t("auth.resetText")}</Text>
+        <TextInput
+          style={[styles.input, { marginTop: 16 }]}
+          placeholder={t("auth.emailPlaceholder")}
+          placeholderTextColor={colors.textSecondary}
+          value={resetEmail}
+          onChangeText={setResetEmail}
+          keyboardType="email-address"
+          autoCapitalize="none"
+          autoCorrect={false}
+          autoFocus
+        />
+      </Sheet>
     </KeyboardAvoidingView>
   );
 }
@@ -244,4 +302,6 @@ const createStyles = (colors: ReturnType<typeof useTheme>["colors"], mode: Theme
       fontWeight: "600",
       color: colors.primary,
     },
+    forgot: { alignSelf: "flex-end", marginTop: -8 },
+    resetText: { fontSize: 15, lineHeight: 22, color: colors.textSecondary },
   });
