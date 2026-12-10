@@ -768,7 +768,9 @@
       "comet": "Dos meses. Tu rutina tiene órbita propia.",
       "legend": "Cien días. Eres leyenda."
     },
-    "eyebrowShare": "MI RACHA"
+    "eyebrowShare": "MI RACHA",
+    "daysLabel_one": "día seguido",
+    "daysLabel_other": "días seguidos"
   },
   "focus": {
     "title": "¿Cuál es tu enfoque?",

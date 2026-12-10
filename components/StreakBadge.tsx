@@ -17,6 +17,7 @@ import { useTheme } from "@/theme/ThemeProvider";
 import { getLocalDateKey } from "@/utils/dateUtils";
 import { NotificationService } from "@/services/notifications";
 import { lastFreezeInCooldown, FREEZE_COOLDOWN_DAYS } from "@/utils/streakFreeze";
+import { useCountUp } from "@/hooks/useCountUp";
 
 const REQUIRED_PER_DAY = 3;
 
@@ -44,26 +45,6 @@ const PERIODS = [
   { key: "afternoon", icon: "sunny-outline" },
   { key: "night", icon: "moon-outline" },
 ] as const;
-
-/** Counts from 0 to `target` when `active` turns on (ease-out, ~0.9s). */
-function useCountUp(target: number, active: boolean) {
-  const [value, setValue] = useState(target);
-  const raf = useRef<number | null>(null);
-  useEffect(() => {
-    if (!active) return;
-    const start = Date.now();
-    const tick = () => {
-      const p = Math.min(1, (Date.now() - start) / 900);
-      setValue(Math.round(target * (1 - Math.pow(1 - p, 3))));
-      if (p < 1) raf.current = requestAnimationFrame(tick);
-    };
-    tick();
-    return () => {
-      if (raf.current) cancelAnimationFrame(raf.current);
-    };
-  }, [active, target]);
-  return value;
-}
 
 export function StreakBadge({ overrideStreak }: { overrideStreak?: number } = {}) {
   const { entries, streak: contextStreak, frozenDays } = useEnergyDataContext();

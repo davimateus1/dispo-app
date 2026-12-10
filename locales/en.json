@@ -768,7 +768,9 @@
       "comet": "Two months. Your routine has its own orbit now.",
       "legend": "One hundred days. You're a legend."
     },
-    "eyebrowShare": "MY STREAK"
+    "eyebrowShare": "MY STREAK",
+    "daysLabel_one": "day in a row",
+    "daysLabel_other": "days in a row"
   },
   "focus": {
     "title": "What's your focus?",

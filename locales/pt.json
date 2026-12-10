@@ -768,7 +768,9 @@
       "comet": "Dois meses. Sua rotina ganhou órbita própria.",
       "legend": "Cem dias. Você virou lenda."
     },
-    "eyebrowShare": "MINHA OFENSIVA"
+    "eyebrowShare": "MINHA OFENSIVA",
+    "daysLabel_one": "dia seguido",
+    "daysLabel_other": "dias seguidos"
   },
   "focus": {
     "title": "Qual é o seu foco?",
