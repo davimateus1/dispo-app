@@ -17,6 +17,7 @@ import {
 import { doc, getDoc, serverTimestamp, setDoc } from "firebase/firestore";
 import { auth, firestore } from "@/firebase/config";
 import i18n from "@/config/i18n";
+import { hasNativeModule } from "@/utils/nativeModule";
 
 // Bump together with common.terms.date in locales when the terms text changes.
 export const TERMS_VERSION = "2026-12-10";
@@ -34,8 +35,9 @@ export interface LoginData {
 
 export type SocialResult = { user: User; isNewUser: boolean } | null; // null = cancelled
 
-// Native sign-in modules don't exist in Expo Go; only offer them in real builds.
+// Native sign-in modules don't exist in Expo Go; only offer them when they're in the binary.
 const isExpoGo = Constants.executionEnvironment === "storeClient";
+const hasGoogleNative = hasNativeModule("RNGoogleSignin");
 const googleWebClientId = process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID;
 const googleIosClientId = process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID;
 
@@ -55,7 +57,7 @@ async function ensureConsent(uid: string) {
 }
 
 export class AuthService {
-  static readonly googleAvailable = !isExpoGo && !!googleWebClientId;
+  static readonly googleAvailable = hasGoogleNative && !!googleWebClientId;
 
   static async appleAvailable(): Promise<boolean> {
     if (isExpoGo || Platform.OS !== "ios") return false;

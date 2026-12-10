@@ -1,4 +1,4 @@
-import Constants from "expo-constants";
+import { hasNativeModule } from "@/utils/nativeModule";
 import type { FirebaseApp } from "firebase/app";
 import { CustomProvider, initializeAppCheck } from "firebase/app-check";
 
@@ -14,8 +14,7 @@ import { CustomProvider, initializeAppCheck } from "firebase/app-check";
  * GoogleService-Info.plist (see app.config.ts). Expo Go is skipped.
  */
 export async function setupAppCheck(app: FirebaseApp) {
-  const isExpoGo = Constants.executionEnvironment === "storeClient";
-  if (isExpoGo || process.env.EXPO_PUBLIC_APP_CHECK !== "on") return;
+  if (!hasNativeModule("RNFBAppCheckModule") || process.env.EXPO_PUBLIC_APP_CHECK !== "on") return;
 
   try {
     const native = require("@react-native-firebase/app-check");
