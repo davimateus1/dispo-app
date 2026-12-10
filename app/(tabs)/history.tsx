@@ -2,7 +2,7 @@ import { View, Text, StyleSheet, FlatList, ScrollView, Pressable } from "react-n
 import { Ionicons } from "@expo/vector-icons";
 import Animated, { FadeInDown } from "react-native-reanimated";
 import { useCallback, useMemo, useState } from "react";
-import { useFocusEffect } from "expo-router";
+import { useFocusEffect, useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { useEnergyDataContext } from "@/hooks/EnergyDataContext";
 import { HistorySkeleton } from "@/components/Skeleton";
@@ -18,6 +18,7 @@ import { FilterChips } from "@/components/history/FilterChips";
 import { EntryCard } from "@/components/history/EntryCard";
 import { Sheet } from "@/components/Sheet";
 import { PrimaryButton } from "@/components/PrimaryButton";
+import { usePremium } from "@/hooks/PremiumContext";
 
 type EnergyLevel = "all" | "high" | "medium" | "low";
 type SortBy = "recent" | "highest" | "lowest";
@@ -25,7 +26,16 @@ type DateRange = "all" | "7days" | "30days";
 
 export default function HistoryScreen() {
   const { t, i18n } = useTranslation();
-  const { entries, refresh, loading, streak: currentStreak } = useEnergyDataContext();
+  const { entries: allEntries, refresh, loading, streak: currentStreak } = useEnergyDataContext();
+  // Free plan: the last 30 days; older check-ins stay saved and come back with Dispo+.
+  const { isPremium } = usePremium();
+  const router = useRouter();
+  const entries = useMemo(() => {
+    if (isPremium) return allEntries;
+    const since = Date.now() - 30 * 24 * 3600_000;
+    return allEntries.filter((e) => e.timestamp >= since);
+  }, [allEntries, isPremium]);
+  const hiddenCount = allEntries.length - entries.length;
   const [showFilters, setShowFilters] = useState(false);
   const [selectedPeriod, setSelectedPeriod] = useState<Period | "all">("all");
   const [selectedEnergyLevel, setSelectedEnergyLevel] =
@@ -348,6 +358,22 @@ export default function HistoryScreen() {
         <FlatList
           data={filteredEntries}
           renderItem={renderEntry}
+          ListFooterComponent={
+            hiddenCount > 0 ? (
+              <Pressable
+                onPress={() => router.push("/plus")}
+                accessibilityRole="button"
+                style={({ pressed }) => [styles.olderCard, pressed && { opacity: 0.8 }]}
+              >
+                <Ionicons name="lock-closed" size={20} color={colors.primary} />
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.olderTitle}>{t("plus.olderTitle", { count: hiddenCount })}</Text>
+                  <Text style={styles.olderHint}>{t("plus.olderHint")}</Text>
+                </View>
+                <Ionicons name="chevron-forward" size={18} color={colors.primary} />
+              </Pressable>
+            ) : undefined
+          }
           keyExtractor={(item) => item.id}
           contentContainerStyle={styles.list}
           showsVerticalScrollIndicator={false}
@@ -480,6 +506,20 @@ export default function HistoryScreen() {
 
 const createStyles = (colors: ReturnType<typeof useTheme>["colors"]) =>
   StyleSheet.create({
+    olderCard: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 12,
+      padding: 16,
+      marginTop: 4,
+      marginBottom: 24,
+      borderRadius: 16,
+      borderWidth: 1.5,
+      borderColor: colors.primary + "40",
+      backgroundColor: colors.primary + "10",
+    },
+    olderTitle: { fontSize: 15, fontWeight: "800", color: colors.text },
+    olderHint: { fontSize: 13, color: colors.textSecondary, marginTop: 2 },
     listHeader: {
       flexDirection: "row",
       alignItems: "center",

@@ -10,16 +10,21 @@ import type { PurchasesPackage } from "react-native-purchases";
 import { useTheme } from "@/theme/ThemeProvider";
 import { cardElevation, heroGradient, tint, type ThemeMode } from "@/theme/colors";
 import { usePremium } from "@/hooks/PremiumContext";
+import { useEnergyDataContext } from "@/hooks/EnergyDataContext";
 import { PrimaryButton } from "@/components/PrimaryButton";
 import { showToast } from "@/components/Toast";
 import { showDialog } from "@/components/Dialog";
 
-const BENEFITS = [
-  { icon: "chatbubbles-outline", key: "chat" },
-  { icon: "shield-checkmark-outline", key: "freeze" },
-  { icon: "sparkles-outline", key: "coach" },
-  { icon: "heart-outline", key: "support" },
-] as const;
+// Free vs Dispo+, row by row. A string is shown as-is; true/false become ✓ / —.
+const COMPARE: { icon: keyof typeof Ionicons.glyphMap; key: string; free: string | boolean; plus: string | boolean }[] = [
+  { icon: "sparkles-outline", key: "coach", free: "plus.c.weekly", plus: "plus.c.daily" },
+  { icon: "chatbubbles-outline", key: "chat", free: "plus.c.three", plus: "plus.c.unlimited" },
+  { icon: "notifications-outline", key: "plan", free: false, plus: true },
+  { icon: "shield-checkmark-outline", key: "freeze", free: false, plus: "plus.c.weekOne" },
+  { icon: "leaf-outline", key: "habits", free: "1", plus: "6" },
+  { icon: "time-outline", key: "history", free: "plus.c.days30", plus: "plus.c.all" },
+  { icon: "flame-outline", key: "basics", free: true, plus: true },
+];
 
 export default function PlusScreen() {
   const { t } = useTranslation();
@@ -28,6 +33,7 @@ export default function PlusScreen() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const { isPremium, enabled, packages, purchase, restore } = usePremium();
+  const { entries } = useEnergyDataContext();
   // Annual first: it's the better deal and the one most people should see selected.
   const sorted = [...packages].sort((a, b) => Number(b.packageType === "ANNUAL") - Number(a.packageType === "ANNUAL"));
   const [selected, setSelected] = useState<PurchasesPackage | undefined>(sorted[0]);
@@ -72,16 +78,40 @@ export default function PlusScreen() {
         </LinearGradient>
       </Animated.View>
 
+      {entries.length >= 7 && !(isPremium && enabled) && (
+        <Animated.View entering={FadeInDown.delay(40).duration(300)} style={styles.personal}>
+          <Ionicons name="sparkles" size={18} color={colors.primary} />
+          <Text style={styles.personalText}>{t("plus.personal", { count: entries.length })}</Text>
+        </Animated.View>
+      )}
+
       <Animated.View entering={FadeInDown.delay(60).duration(300)} style={styles.card}>
-        {BENEFITS.map(({ icon, key }) => (
-          <View key={key} style={styles.benefit}>
-            <View style={[styles.benefitIcon, { backgroundColor: tint(colors.primary) }]}>
-              <Ionicons name={icon} size={20} color={colors.primary} />
+        <View style={styles.row}>
+          <View style={{ flex: 1 }} />
+          <Text style={[styles.colHead, styles.col]}>{t("plus.free")}</Text>
+          <View style={[styles.col, styles.plusHead]}>
+            <Text style={[styles.colHead, { color: "#fff" }]}>Dispo+</Text>
+          </View>
+        </View>
+        {COMPARE.map(({ icon, key, free, plus }) => (
+          <View key={key} style={[styles.row, styles.rowDivider]}>
+            <View style={styles.feature}>
+              <Ionicons name={icon} size={18} color={colors.primary} />
+              <Text style={styles.featureText}>{t(`plus.f.${key}`)}</Text>
             </View>
-            <View style={{ flex: 1 }}>
-              <Text style={styles.benefitTitle}>{t(`plus.b.${key}`)}</Text>
-              <Text style={styles.benefitDesc}>{t(`plus.b.${key}Desc`)}</Text>
-            </View>
+            {[free, plus].map((v, i) => (
+              <View key={i} style={styles.col}>
+                {typeof v === "boolean" ? (
+                  <Ionicons
+                    name={v ? "checkmark-circle" : "remove"}
+                    size={20}
+                    color={v ? (i ? colors.primary : colors.success) : colors.muted}
+                  />
+                ) : (
+                  <Text style={[styles.cell, i === 1 && styles.cellPlus]}>{v.startsWith("plus.") ? t(v) : v}</Text>
+                )}
+              </View>
+            ))}
           </View>
         ))}
       </Animated.View>
@@ -149,9 +179,24 @@ const createStyles = (colors: ReturnType<typeof useTheme>["colors"], mode: Theme
     title: { color: "#fff", fontSize: 32, fontWeight: "800" },
     subtitle: { color: "rgba(255,255,255,0.85)", fontSize: 16, lineHeight: 23 },
     card: { padding: 16, borderRadius: 18, backgroundColor: colors.cardBackground, gap: 16, ...cardElevation(mode) },
-    benefit: { flexDirection: "row", alignItems: "center", gap: 12 },
-    benefitIcon: { width: 40, height: 40, borderRadius: 12, alignItems: "center", justifyContent: "center" },
-    benefitTitle: { fontSize: 15, fontWeight: "700", color: colors.text },
+    personal: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 10,
+      padding: 14,
+      borderRadius: 16,
+      backgroundColor: tint(colors.primary, 0.08),
+    },
+    personalText: { flex: 1, fontSize: 14, lineHeight: 20, fontWeight: "600", color: colors.text },
+    row: { flexDirection: "row", alignItems: "center", gap: 8 },
+    rowDivider: { paddingTop: 12, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border },
+    feature: { flex: 1, flexDirection: "row", alignItems: "center", gap: 10 },
+    featureText: { flex: 1, fontSize: 14, fontWeight: "600", color: colors.text },
+    col: { width: 74, alignItems: "center", justifyContent: "center" },
+    colHead: { fontSize: 12, fontWeight: "800", color: colors.textSecondary, textAlign: "center" },
+    plusHead: { paddingVertical: 5, borderRadius: 999, backgroundColor: colors.button[0] },
+    cell: { fontSize: 12, fontWeight: "600", color: colors.textSecondary, textAlign: "center" },
+    cellPlus: { color: colors.primary, fontWeight: "800" },
     benefitDesc: { fontSize: 13, color: colors.textSecondary, lineHeight: 18, marginTop: 1 },
     plan: {
       flexDirection: "row",

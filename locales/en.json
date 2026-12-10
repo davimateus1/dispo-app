@@ -544,7 +544,8 @@
     "add": "Add habit",
     "remove": "Remove {{name}}",
     "limit": "You've reached the limit of {{count}} custom habits.",
-    "sectionTitle": "Wellness checklist"
+    "sectionTitle": "Wellness checklist",
+    "customizeHintFree": "Create a habit of your own and see how it affects your energy."
   },
   "help": {
     "title": "Help",
@@ -814,7 +815,8 @@
     "error": "I couldn't answer right now. Please try again in a moment.",
     "cta": "Talk to the coach",
     "ctaSub": "Ask about your energy and routine",
-    "panelSub": "Based on your check-ins and habits"
+    "panelSub": "Based on your check-ins and habits",
+    "panelSubWeekly": "Weekly report · daily with Dispo+"
   },
   "weekly": {
     "title": "Weekly summary",
@@ -837,18 +839,8 @@
     "notificationEmpty": "Start logging your energy to get your weekly summary."
   },
   "plus": {
-    "subtitle": "Your full coach: talk about your routine and never lose your streak to one bad day.",
+    "subtitle": "Your complete energy coach: every day, no limits, with a plan made for you.",
     "active": "You're Dispo+. Thanks for supporting the app!",
-    "b": {
-      "chat": "Chat with the coach",
-      "chatDesc": "Ask anything about your energy and routine.",
-      "freeze": "Streak protection",
-      "freezeDesc": "1 day a week without losing your streak.",
-      "coach": "Always up-to-date coach",
-      "coachDesc": "An action plan based on your patterns.",
-      "support": "Support an independent app",
-      "supportDesc": "No ads, no data selling."
-    },
     "annual": "Yearly",
     "monthly": "Monthly",
     "trial": "7-day free trial",
@@ -861,8 +853,8 @@
     "unavailable": "Plans aren't available right now. Please try again later.",
     "legal": "The subscription renews automatically through the store until cancelled and is charged to your store account. Cancel anytime in the store's subscription settings.",
     "terms": "Terms and Privacy Policy",
-    "chatLockedTitle": "Talk to your coach",
-    "chatLockedText": "Coach chat is part of Dispo+. Ask why your afternoons are weaker, which habit helps you most and more.",
+    "chatLockedTitle": "Enjoyed talking to the coach?",
+    "chatLockedText": "Your free questions are used up. With Dispo+ you chat without limits, with answers based on your data.",
     "seePlans": "See plans",
     "profile": "Dispo+",
     "profileFree": "See the benefits",
@@ -874,6 +866,38 @@
       "off": "Off: everything unlocked, like 2.0",
       "free": "Free user: sees the paywall and locked chat",
       "plus": "Subscriber: everything unlocked with Dispo+"
+    },
+    "unlockPlan": "Unlock my plan",
+    "freeQuestions_one": "{{count}} free question left",
+    "freeQuestions_other": "{{count}} free questions left",
+    "missedTitle": "Your streak was broken",
+    "missedText": "Yesterday was incomplete. With Dispo+, streak protection would have saved your {{count}}-day streak.",
+    "notNow": "Not now",
+    "freezeLockedTitle": "Streak protection · Dispo+",
+    "freezeLockedHint": "Missed a day? With Dispo+ your streak carries on. 1 per week.",
+    "habitsLimit": "The free plan includes 1 custom habit. With Dispo+, create up to {{max}} and see how each one affects your energy.",
+    "olderTitle_one": "{{count}} older check-in saved",
+    "olderTitle_other": "{{count}} older check-ins saved",
+    "olderHint": "Free shows the last 30 days. See everything and your trends with Dispo+.",
+    "free": "Free",
+    "personal": "Your coach has already analyzed your {{count}} check-ins. With Dispo+, it's with you every day.",
+    "f": {
+      "coach": "Coach report",
+      "chat": "Chat with the coach",
+      "plan": "Daily plan in reminders",
+      "freeze": "Streak protection",
+      "habits": "Custom habits",
+      "history": "History",
+      "basics": "Check-ins, streak and widget"
+    },
+    "c": {
+      "weekly": "Weekly",
+      "daily": "Daily",
+      "three": "3 questions",
+      "unlimited": "Unlimited",
+      "weekOne": "1/week",
+      "days30": "30 days",
+      "all": "Full"
     }
   },
   "header": {

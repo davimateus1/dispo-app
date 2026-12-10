@@ -56,7 +56,7 @@ const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 const MIN_ENTRIES = 7;
 const RETRY_DELAY = 1000 * 60 * 5;
 
-let cache: { key: string; report: CoachReport } | null = null;
+let cache: { key: string; report: CoachReport; at?: number } | null = null;
 // The report is also kept on the device: reopening the app must not spend AI quota
 // when nothing changed (the free Gemini tier has a small daily limit per project).
 const reportKey = () => `@dispo_coach_report:${AuthService.getCurrentUser()?.uid ?? "anon"}`;
@@ -157,16 +157,20 @@ Plain text only, no markdown. If the question is unrelated to energy, habits, ro
     language: string = "pt",
     goal?: number,
     focus?: Focus,
-    custom: CustomHabit[] = []
+    custom: CustomHabit[] = [],
+    /** Free plan: keep the last report this long even if the data changed (weekly coach). */
+    refreshEveryMs = 0
   ): Promise<CoachReport | null> {
     if (entries.length < MIN_ENTRIES) return null;
 
     const last = entries.reduce((m, e) => Math.max(m, e.timestamp), 0);
     const key = `${language}|${entries.length}|${last}|${habits.length}|${goal}|${focus}|${custom.map((c) => c.id).join()}`;
-    if (cache?.key === key) return cache.report;
+    const fresh = (c: typeof cache) =>
+      !!c && (c.key === key || (refreshEveryMs > 0 && Date.now() - (c.at ?? 0) < refreshEveryMs));
+    if (fresh(cache)) return cache!.report;
     try {
       const saved = JSON.parse((await AsyncStorage.getItem(reportKey())) ?? "null");
-      if (saved?.key === key) {
+      if (fresh(saved)) {
         cache = saved;
         return saved.report;
       }
@@ -186,7 +190,7 @@ Plain text only, no markdown. If the question is unrelated to energy, habits, ro
         }).generateContent(prompt);
         const report = JSON.parse(result.response.text()) as CoachReport;
         if (report.headline && report.patterns?.length && report.plan) {
-          cache = { key, report };
+          cache = { key, report, at: Date.now() };
           lastFailedAt = 0;
           AsyncStorage.setItem(reportKey(), JSON.stringify(cache)).catch(() => {});
           return report;

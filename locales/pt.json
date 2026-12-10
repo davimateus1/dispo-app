@@ -544,7 +544,8 @@
     "add": "Adicionar hábito",
     "remove": "Remover {{name}}",
     "limit": "Você chegou ao limite de {{count}} hábitos personalizados.",
-    "sectionTitle": "Checklist de bem-estar"
+    "sectionTitle": "Checklist de bem-estar",
+    "customizeHintFree": "Crie um hábito próprio e veja o impacto dele na sua energia."
   },
   "help": {
     "title": "Ajuda",
@@ -814,7 +815,8 @@
     "error": "Não consegui responder agora. Tente de novo em instantes.",
     "cta": "Converse com o coach",
     "ctaSub": "Tire dúvidas sobre sua energia e rotina",
-    "panelSub": "Baseado nos seus registros e hábitos"
+    "panelSub": "Baseado nos seus registros e hábitos",
+    "panelSubWeekly": "Relatório da semana · no Dispo+ ele é diário"
   },
   "weekly": {
     "title": "Resumo da semana",
@@ -837,18 +839,8 @@
     "notificationEmpty": "Comece a registrar sua energia para receber seu resumo semanal."
   },
   "plus": {
-    "subtitle": "Seu coach completo: converse sobre sua rotina e nunca perca a ofensiva por um dia ruim.",
+    "subtitle": "Seu coach de energia completo: todo dia, sem limites, com um plano feito para você.",
     "active": "Você é Dispo+. Obrigado por apoiar o app!",
-    "b": {
-      "chat": "Chat com o coach",
-      "chatDesc": "Pergunte o que quiser sobre sua energia e rotina.",
-      "freeze": "Proteção de ofensiva",
-      "freezeDesc": "1 dia por semana sem perder a sequência.",
-      "coach": "Coach sempre atualizado",
-      "coachDesc": "Plano de ação com base nos seus padrões.",
-      "support": "Apoie um app independente",
-      "supportDesc": "Sem anúncios, sem venda de dados."
-    },
     "annual": "Anual",
     "monthly": "Mensal",
     "trial": "7 dias grátis",
@@ -861,8 +853,8 @@
     "unavailable": "Os planos não estão disponíveis agora. Tente mais tarde.",
     "legal": "A assinatura renova automaticamente pela loja até ser cancelada, com cobrança na conta da loja. Cancele quando quiser nas configurações de assinaturas da loja.",
     "terms": "Termos e Política de Privacidade",
-    "chatLockedTitle": "Converse com seu coach",
-    "chatLockedText": "O chat com o coach faz parte do Dispo+. Pergunte por que suas tardes rendem menos, que hábito mais te ajuda e muito mais.",
+    "chatLockedTitle": "Gostou de conversar com o coach?",
+    "chatLockedText": "Suas perguntas grátis acabaram. Com o Dispo+ você conversa sem limites, com respostas baseadas nos seus dados.",
     "seePlans": "Ver planos",
     "profile": "Dispo+",
     "profileFree": "Conheça os benefícios",
@@ -874,6 +866,38 @@
       "off": "Desligado: tudo liberado, como na 2.0",
       "free": "Usuário grátis: vê o paywall e o chat bloqueado",
       "plus": "Assinante: tudo liberado com o Dispo+"
+    },
+    "unlockPlan": "Desbloquear meu plano",
+    "freeQuestions_one": "{{count}} pergunta grátis restante",
+    "freeQuestions_other": "{{count}} perguntas grátis restantes",
+    "missedTitle": "Sua ofensiva foi interrompida",
+    "missedText": "Ontem ficou incompleto. Com o Dispo+, a proteção de ofensiva teria salvado seus {{count}} dias seguidos.",
+    "notNow": "Agora não",
+    "freezeLockedTitle": "Proteção de ofensiva · Dispo+",
+    "freezeLockedHint": "Esqueceu um dia? Com o Dispo+ sua sequência continua. 1 por semana.",
+    "habitsLimit": "No plano grátis você tem 1 hábito personalizado. Com o Dispo+, crie até {{max}} e veja o impacto de cada um na sua energia.",
+    "olderTitle_one": "{{count}} registro mais antigo guardado",
+    "olderTitle_other": "{{count}} registros mais antigos guardados",
+    "olderHint": "O grátis mostra os últimos 30 dias. Veja tudo e suas tendências com o Dispo+.",
+    "free": "Grátis",
+    "personal": "Seu coach já analisou seus {{count}} registros. Com o Dispo+, ele te acompanha todo dia.",
+    "f": {
+      "coach": "Relatório do coach",
+      "chat": "Chat com o coach",
+      "plan": "Plano do dia nas notificações",
+      "freeze": "Proteção de ofensiva",
+      "habits": "Hábitos personalizados",
+      "history": "Histórico",
+      "basics": "Check-ins, ofensiva e widget"
+    },
+    "c": {
+      "weekly": "Semanal",
+      "daily": "Diário",
+      "three": "3 perguntas",
+      "unlimited": "Ilimitado",
+      "weekOne": "1/semana",
+      "days30": "30 dias",
+      "all": "Completo"
     }
   },
   "header": {

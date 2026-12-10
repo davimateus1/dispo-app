@@ -9,6 +9,7 @@ import {
 import { useRouter, useFocusEffect, useNavigation } from "expo-router";
 import { NotificationService } from "@/services/notifications";
 import { withSmartTimes } from "@/utils/smartTimes";
+import { usePremium } from "@/hooks/PremiumContext";
 import Animated, { FadeInDown } from "react-native-reanimated";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -70,6 +71,7 @@ export default function HomeScreen() {
 
   // First run: show the guided tour once the home has settled.
   const navigation = useNavigation();
+  const { isPremium } = usePremium();
   useEffect(() => {
     if (loading) return;
     let cancelled = false;
@@ -98,7 +100,7 @@ export default function HomeScreen() {
   // Wait for settings: goal/focus are part of the report, asking without them wastes an AI call.
   useEffect(() => {
     if (settings) fetchCoach();
-  }, [entries, i18n.language, settings?.energyGoal, settings?.focus, settings?.customHabits]);
+  }, [entries, i18n.language, settings?.energyGoal, settings?.focus, settings?.customHabits, isPremium]);
 
   const periodData = getPeriodComparison();
   const insights = InsightsGenerator.generateInsights(
@@ -162,11 +164,12 @@ export default function HomeScreen() {
         i18n.language,
         settings?.energyGoal,
         settings?.focus,
-        settings?.customHabits
+        settings?.customHabits,
+        isPremium ? 0 : 7 * 24 * 3600_000 // free: weekly report; Dispo+: refreshed after every check-in
       );
       setReport(coach);
       // Reminders carry tomorrow's plan, one action per period.
-      if (coach) {
+      if (coach && isPremium) {
         await NotificationService.saveCoachPlan(coach.plan);
         // Settings may not be in state yet on first load: read them fresh.
         const current = await StorageService.getUserSettings();
@@ -435,6 +438,8 @@ export default function HomeScreen() {
                   tips={localCoachItems}
                   loading={aiLoading}
                   onChat={() => router.push("/coach")}
+                  planLocked={!isPremium}
+                  onUpsell={() => router.push("/plus")}
                 />
               </View>
             </Appear>
@@ -454,6 +459,8 @@ export default function HomeScreen() {
                 custom={settings?.customHabits ?? []}
                 onToggleCustom={toggleCustomHabit}
                 onSaveCustom={saveCustomHabits}
+                maxCustom={isPremium ? undefined : 1}
+                onUpsell={() => router.push("/plus")}
               />
             </Appear>
 

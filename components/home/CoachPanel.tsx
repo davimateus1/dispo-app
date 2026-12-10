@@ -23,11 +23,16 @@ export function CoachPanel({
   tips,
   loading,
   onChat,
+  planLocked = false,
+  onUpsell,
 }: {
   report: CoachReport | null;
   tips: string[];
   loading: boolean;
   onChat: () => void;
+  /** Free plan: the personal plan is teased, not shown. */
+  planLocked?: boolean;
+  onUpsell?: () => void;
 }) {
   const { t } = useTranslation();
   const { colors, mode } = useTheme();
@@ -48,7 +53,7 @@ export function CoachPanel({
         </LinearGradient>
         <View style={{ flex: 1 }}>
           <Text style={styles.name}>{t("coach.name")}</Text>
-          <Text style={styles.sub}>{t("coach.panelSub")}</Text>
+          <Text style={styles.sub}>{t(planLocked ? "coach.panelSubWeekly" : "coach.panelSub")}</Text>
         </View>
       </View>
 
@@ -61,12 +66,31 @@ export function CoachPanel({
             </Text>
           ))}
           <Text style={styles.planTitle}>{t("home.tomorrowPlan")}</Text>
-          {PERIODS.map(({ key, icon }) => (
-            <View key={key} style={styles.planRow}>
-              <Ionicons name={icon} size={18} color={colors[key]} />
-              <Text style={styles.planText}>{report.plan[key]}</Text>
-            </View>
-          ))}
+          {planLocked ? (
+            // Teaser: the shape of a plan made for them, without the content.
+            <Pressable onPress={onUpsell} accessibilityRole="button" style={styles.locked}>
+              {PERIODS.map(({ key, icon }, i) => (
+                <View key={key} style={styles.planRow}>
+                  <Ionicons name={icon} size={18} color={colors[key]} />
+                  <View style={{ flex: 1, gap: 6, paddingTop: 4 }}>
+                    <View style={[styles.bar, { width: `${92 - i * 14}%` }]} />
+                    <View style={[styles.bar, { width: `${60 - i * 8}%` }]} />
+                  </View>
+                </View>
+              ))}
+              <View style={styles.lockPill}>
+                <Ionicons name="lock-closed" size={13} color="#fff" />
+                <Text style={styles.lockText}>{t("plus.unlockPlan")}</Text>
+              </View>
+            </Pressable>
+          ) : (
+            PERIODS.map(({ key, icon }) => (
+              <View key={key} style={styles.planRow}>
+                <Ionicons name={icon} size={18} color={colors[key]} />
+                <Text style={styles.planText}>{report.plan[key]}</Text>
+              </View>
+            ))
+          )}
         </View>
       ) : tips.length ? (
         <View style={{ gap: 12 }}>
@@ -124,6 +148,21 @@ const createStyles = (colors: ReturnType<typeof useTheme>["colors"], mode: Theme
     },
     planRow: { flexDirection: "row", gap: 10, alignItems: "flex-start" },
     planText: { flex: 1, fontSize: 14, color: colors.text, lineHeight: 20 },
+    locked: { gap: 10, paddingVertical: 4 },
+    bar: { height: 9, borderRadius: 5, backgroundColor: tint(colors.textSecondary, 0.18) },
+    lockPill: {
+      position: "absolute",
+      alignSelf: "center",
+      top: "32%",
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 6,
+      paddingHorizontal: 14,
+      paddingVertical: 8,
+      borderRadius: 999,
+      backgroundColor: colors.button[0],
+    },
+    lockText: { color: "#fff", fontSize: 13, fontWeight: "800" },
     tip: { flexDirection: "row", alignItems: "flex-start", gap: 12 },
     tipIcon: { width: 34, height: 34, borderRadius: 11, alignItems: "center", justifyContent: "center" },
     tipText: { flex: 1, fontSize: 14, lineHeight: 20, color: colors.text, paddingTop: 1 },

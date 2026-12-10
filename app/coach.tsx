@@ -32,6 +32,7 @@ import { StorageService } from "@/services/storage";
 import { AiService, type ChatMessage } from "@/services/ai";
 import type { HabitChecklist, UserSettings } from "@/types";
 import { usePremium } from "@/hooks/PremiumContext";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import { PrimaryButton } from "@/components/PrimaryButton";
 import { useRouter } from "expo-router";
 
@@ -41,6 +42,7 @@ type Bubble = ChatMessage & { error?: boolean };
 let session: { uid?: string; messages: Bubble[] } = { messages: [] };
 
 const SUGGESTIONS = ["coach.s1", "coach.s2", "coach.s3"];
+const FREE_QUESTIONS = 3;
 
 function TypingDots({ color }: { color: string }) {
   return (
@@ -87,9 +89,19 @@ export default function CoachScreen() {
     session.messages = messages;
   }, [messages]);
 
+  // Free plan: a few questions to try the chat, then the invite to Dispo+.
+  const { isPremium } = usePremium();
+  const router = useRouter();
+  const freeKey = `@dispo_chat_free:${user?.uid ?? "anon"}`;
+  const [freeUsed, setFreeUsed] = useState(0);
+  useEffect(() => {
+    AsyncStorage.getItem(freeKey).then((v) => setFreeUsed(Number(v) || 0)).catch(() => {});
+  }, [freeKey]);
+  const outOfFree = !isPremium && freeUsed >= FREE_QUESTIONS;
+
   const send = async (text: string) => {
     const message = text.trim();
-    if (!message || thinking) return;
+    if (!message || thinking || outOfFree) return;
     setInput("");
     // Failed replies never go back to the model.
     const history = messages.filter((m) => !m.error);
@@ -105,6 +117,10 @@ export default function CoachScreen() {
         custom: settings?.customHabits,
       });
       setMessages((m) => [...m, { role: "model", text: reply }]);
+      if (!isPremium) {
+        setFreeUsed(freeUsed + 1);
+        AsyncStorage.setItem(freeKey, String(freeUsed + 1)).catch(() => {});
+      }
     } catch {
       setMessages((m) => [...m, { role: "model", text: t("coach.error"), error: true }]);
     } finally {
@@ -113,23 +129,6 @@ export default function CoachScreen() {
   };
 
   const empty = messages.length === 0;
-  const { isPremium } = usePremium();
-  const router = useRouter();
-
-  if (!isPremium) {
-    return (
-      <View style={[styles.container, styles.locked]}>
-        <View style={[styles.lockIcon, { backgroundColor: tint(colors.primary) }]}>
-          <Ionicons name="chatbubbles-outline" size={32} color={colors.primary} />
-        </View>
-        <Text style={styles.lockTitle}>{t("plus.chatLockedTitle")}</Text>
-        <Text style={styles.lockText}>{t("plus.chatLockedText")}</Text>
-        <View style={{ alignSelf: "stretch" }}>
-          <PrimaryButton title={t("plus.seePlans")} onPress={() => router.push("/plus")} />
-        </View>
-      </View>
-    );
-  }
 
   return (
     <KeyboardAvoidingView
@@ -190,31 +189,46 @@ export default function CoachScreen() {
         )}
       </ScrollView>
 
-      <View style={[styles.composer, { paddingBottom: Math.max(insets.bottom, 12) }]}>
-        <TextInput
-          value={input}
-          onChangeText={setInput}
-          placeholder={t("coach.placeholder")}
-          placeholderTextColor={colors.textSecondary}
-          style={styles.input}
-          multiline
-          maxLength={500}
-          accessibilityLabel={t("coach.placeholder")}
-        />
-        <Pressable
-          onPress={() => send(input)}
-          disabled={!input.trim() || thinking}
-          accessibilityRole="button"
-          accessibilityLabel={t("coach.send")}
-          style={({ pressed }) => [
-            styles.send,
-            { backgroundColor: input.trim() && !thinking ? colors.button[0] : colors.surface },
-            pressed && { opacity: 0.8 },
-          ]}
-        >
-          <Ionicons name="arrow-up" size={22} color={input.trim() && !thinking ? "#fff" : colors.textSecondary} />
-        </Pressable>
-      </View>
+      {outOfFree ? (
+        <View style={[styles.upsell, { paddingBottom: Math.max(insets.bottom, 16) }]}>
+          <Text style={styles.lockTitle}>{t("plus.chatLockedTitle")}</Text>
+          <Text style={styles.lockText}>{t("plus.chatLockedText")}</Text>
+          <PrimaryButton title={t("plus.seePlans")} onPress={() => router.push("/plus")} />
+        </View>
+      ) : (
+        <>
+          {!isPremium && (
+            <Text style={styles.freeLeft}>
+              {t("plus.freeQuestions", { count: FREE_QUESTIONS - freeUsed })}
+            </Text>
+          )}
+        <View style={[styles.composer, { paddingBottom: Math.max(insets.bottom, 12) }]}>
+          <TextInput
+            value={input}
+            onChangeText={setInput}
+            placeholder={t("coach.placeholder")}
+            placeholderTextColor={colors.textSecondary}
+            style={styles.input}
+            multiline
+            maxLength={500}
+            accessibilityLabel={t("coach.placeholder")}
+          />
+          <Pressable
+            onPress={() => send(input)}
+            disabled={!input.trim() || thinking}
+            accessibilityRole="button"
+            accessibilityLabel={t("coach.send")}
+            style={({ pressed }) => [
+              styles.send,
+              { backgroundColor: input.trim() && !thinking ? colors.button[0] : colors.surface },
+              pressed && { opacity: 0.8 },
+            ]}
+          >
+            <Ionicons name="arrow-up" size={22} color={input.trim() && !thinking ? "#fff" : colors.textSecondary} />
+          </Pressable>
+        </View>
+        </>
+      )}
     </KeyboardAvoidingView>
   );
 }
@@ -222,8 +236,16 @@ export default function CoachScreen() {
 const createStyles = (colors: ReturnType<typeof useTheme>["colors"], mode: ThemeMode) =>
   StyleSheet.create({
     container: { flex: 1, backgroundColor: colors.background },
-    locked: { alignItems: "center", justifyContent: "center", padding: 32, gap: 12 },
-    lockIcon: { width: 72, height: 72, borderRadius: 22, alignItems: "center", justifyContent: "center", marginBottom: 8 },
+    upsell: {
+      padding: 20,
+      gap: 8,
+      backgroundColor: colors.cardBackground,
+      borderTopLeftRadius: 24,
+      borderTopRightRadius: 24,
+      borderTopWidth: StyleSheet.hairlineWidth,
+      borderColor: colors.border,
+    },
+    freeLeft: { textAlign: "center", fontSize: 12, fontWeight: "700", color: colors.textSecondary, paddingTop: 6 },
     lockTitle: { fontSize: 22, fontWeight: "800", color: colors.text, textAlign: "center" },
     lockText: { fontSize: 15, lineHeight: 22, color: colors.textSecondary, textAlign: "center", marginBottom: 12 },
     list: { padding: 16, gap: 10, flexGrow: 1 },

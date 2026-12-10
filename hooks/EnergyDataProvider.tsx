@@ -13,6 +13,9 @@ import { usePremium } from "@/hooks/PremiumContext";
 import { tierFor } from "@/utils/streakTiers";
 import { showCelebration } from "@/components/streak/Celebration";
 import { showToast } from "@/components/Toast";
+import { showDialog } from "@/components/Dialog";
+import { router } from "expo-router";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import { freezeCandidate } from "@/utils/streakFreeze";
 import i18n from "@/config/i18n";
 import { publishSnapshot } from "@/widgets/snapshot";
@@ -44,7 +47,23 @@ export function EnergyDataProvider({
     try {
       const [data, frozen] = await Promise.all([StorageService.getEnergyEntries(), loadFrozen()]);
       // Streak protection: if yesterday's gap is about to end a streak, spend the weekly protection.
-      const day = data.length && isPremium ? freezeCandidate(data, frozen) : null;
+      const candidate = data.length ? freezeCandidate(data, frozen) : null;
+      // Free plan: say once what Dispo+ would have saved (the streak itself is lost).
+      if (candidate && !isPremium) {
+        const seenKey = `@dispo_freeze_missed:${candidate}`;
+        if (!(await AsyncStorage.getItem(seenKey).catch(() => null))) {
+          AsyncStorage.setItem(seenKey, "1").catch(() => {});
+          showDialog(
+            i18n.t("plus.missedTitle"),
+            i18n.t("plus.missedText", { count: calculateStreak(data, [...frozen, candidate]) }),
+            [
+              { text: i18n.t("plus.notNow"), style: "cancel" },
+              { text: i18n.t("plus.seePlans"), onPress: () => router.push("/plus") },
+            ]
+          );
+        }
+      }
+      const day = isPremium ? candidate : null;
       if (day) {
         frozen.push(day);
         if (applying.current !== day) {

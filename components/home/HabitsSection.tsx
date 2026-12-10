@@ -17,6 +17,9 @@ interface HabitsSectionProps {
   custom: CustomHabit[];
   onToggleCustom: (id: string) => void;
   onSaveCustom: (list: CustomHabit[]) => void;
+  /** Free plan allows fewer custom habits; past it, the form becomes the Dispo+ invite. */
+  maxCustom?: number;
+  onUpsell?: () => void;
 }
 
 const MAX_CUSTOM = 6;
@@ -33,7 +36,15 @@ const ICONS = [
   "heart-outline",
 ] as const;
 
-export function HabitsSection({ habits, onToggleHabit, custom, onToggleCustom, onSaveCustom }: HabitsSectionProps) {
+export function HabitsSection({
+  habits,
+  onToggleHabit,
+  custom,
+  onToggleCustom,
+  onSaveCustom,
+  maxCustom = MAX_CUSTOM,
+  onUpsell,
+}: HabitsSectionProps) {
   const { colors, mode } = useTheme();
   const { t } = useTranslation();
   const styles = useMemo(() => createStyles(colors, mode), [colors, mode]);
@@ -43,7 +54,7 @@ export function HabitsSection({ habits, onToggleHabit, custom, onToggleCustom, o
 
   const add = () => {
     const trimmed = name.trim();
-    if (!trimmed || custom.length >= MAX_CUSTOM) return;
+    if (!trimmed || custom.length >= maxCustom) return;
     onSaveCustom([...custom, { id: `c${Date.now().toString(36)}`, name: trimmed, icon }]);
     setName("");
   };
@@ -155,7 +166,7 @@ export function HabitsSection({ habits, onToggleHabit, custom, onToggleCustom, o
       </View>
 
       <Sheet visible={manage} title={t("habits.customizeTitle")} onClose={() => setManage(false)}>
-        <Text style={[styles.habitSubtitle, { marginBottom: 14 }]}>{t("habits.customizeHint")}</Text>
+        <Text style={[styles.habitSubtitle, { marginBottom: 14 }]}>{t(maxCustom < MAX_CUSTOM ? "habits.customizeHintFree" : "habits.customizeHint")}</Text>
 
         {custom.map((c) => (
           <View key={c.id} style={styles.manageRow}>
@@ -172,7 +183,7 @@ export function HabitsSection({ habits, onToggleHabit, custom, onToggleCustom, o
           </View>
         ))}
 
-        {custom.length < MAX_CUSTOM ? (
+        {custom.length < maxCustom ? (
           <View style={{ gap: 12, marginTop: custom.length ? 12 : 0 }}>
             <TextInput
               value={name}
@@ -198,6 +209,17 @@ export function HabitsSection({ habits, onToggleHabit, custom, onToggleCustom, o
               ))}
             </View>
             <PrimaryButton title={t("habits.add")} onPress={add} disabled={!name.trim()} />
+          </View>
+        ) : maxCustom < MAX_CUSTOM ? (
+          <View style={{ gap: 10, marginTop: 12 }}>
+            <Text style={styles.habitSubtitle}>{t("plus.habitsLimit", { max: MAX_CUSTOM })}</Text>
+            <PrimaryButton
+              title={t("plus.seePlans")}
+              onPress={() => {
+                setManage(false);
+                onUpsell?.();
+              }}
+            />
           </View>
         ) : (
           <Text style={styles.habitSubtitle}>{t("habits.limit", { count: MAX_CUSTOM })}</Text>

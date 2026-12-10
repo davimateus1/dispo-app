@@ -544,7 +544,8 @@
     "add": "Añadir hábito",
     "remove": "Eliminar {{name}}",
     "limit": "Llegaste al límite de {{count}} hábitos personalizados.",
-    "sectionTitle": "Checklist de bienestar"
+    "sectionTitle": "Checklist de bienestar",
+    "customizeHintFree": "Crea un hábito propio y mira su impacto en tu energía."
   },
   "help": {
     "title": "Ayuda",
@@ -814,7 +815,8 @@
     "error": "No pude responder ahora. Inténtalo de nuevo en un momento.",
     "cta": "Habla con el coach",
     "ctaSub": "Pregunta sobre tu energía y tu rutina",
-    "panelSub": "Basado en tus registros y hábitos"
+    "panelSub": "Basado en tus registros y hábitos",
+    "panelSubWeekly": "Informe semanal · diario con Dispo+"
   },
   "weekly": {
     "title": "Resumen semanal",
@@ -837,18 +839,8 @@
     "notificationEmpty": "Empieza a registrar tu energía para recibir tu resumen semanal."
   },
   "plus": {
-    "subtitle": "Tu coach completo: habla de tu rutina y nunca pierdas la racha por un mal día.",
+    "subtitle": "Tu coach de energía completo: todos los días, sin límites, con un plan hecho para ti.",
     "active": "Eres Dispo+. ¡Gracias por apoyar la app!",
-    "b": {
-      "chat": "Chat con el coach",
-      "chatDesc": "Pregunta lo que quieras sobre tu energía y rutina.",
-      "freeze": "Protección de racha",
-      "freezeDesc": "1 día por semana sin perder la racha.",
-      "coach": "Coach siempre actualizado",
-      "coachDesc": "Plan de acción basado en tus patrones.",
-      "support": "Apoya una app independiente",
-      "supportDesc": "Sin anuncios, sin venta de datos."
-    },
     "annual": "Anual",
     "monthly": "Mensual",
     "trial": "7 días gratis",
@@ -861,8 +853,8 @@
     "unavailable": "Los planes no están disponibles ahora. Inténtalo más tarde.",
     "legal": "La suscripción se renueva automáticamente en la tienda hasta que la canceles y se cobra en tu cuenta de la tienda. Cancela cuando quieras en los ajustes de suscripciones de la tienda.",
     "terms": "Términos y Política de Privacidad",
-    "chatLockedTitle": "Habla con tu coach",
-    "chatLockedText": "El chat con el coach es parte de Dispo+. Pregunta por qué tus tardes rinden menos, qué hábito te ayuda más y mucho más.",
+    "chatLockedTitle": "¿Te gustó hablar con el coach?",
+    "chatLockedText": "Se acabaron tus preguntas gratis. Con Dispo+ conversas sin límites, con respuestas basadas en tus datos.",
     "seePlans": "Ver planes",
     "profile": "Dispo+",
     "profileFree": "Conoce los beneficios",
@@ -874,6 +866,38 @@
       "off": "Apagado: todo liberado, como en la 2.0",
       "free": "Usuario gratis: ve el paywall y el chat bloqueado",
       "plus": "Suscriptor: todo liberado con Dispo+"
+    },
+    "unlockPlan": "Desbloquear mi plan",
+    "freeQuestions_one": "Te queda {{count}} pregunta gratis",
+    "freeQuestions_other": "Te quedan {{count}} preguntas gratis",
+    "missedTitle": "Tu racha se interrumpió",
+    "missedText": "Ayer quedó incompleto. Con Dispo+, la protección de racha habría salvado tus {{count}} días seguidos.",
+    "notNow": "Ahora no",
+    "freezeLockedTitle": "Protección de racha · Dispo+",
+    "freezeLockedHint": "¿Olvidaste un día? Con Dispo+ tu racha continúa. 1 por semana.",
+    "habitsLimit": "El plan gratis incluye 1 hábito personalizado. Con Dispo+, crea hasta {{max}} y mira el impacto de cada uno en tu energía.",
+    "olderTitle_one": "{{count}} registro más antiguo guardado",
+    "olderTitle_other": "{{count}} registros más antiguos guardados",
+    "olderHint": "El plan gratis muestra los últimos 30 días. Ve todo y tus tendencias con Dispo+.",
+    "free": "Gratis",
+    "personal": "Tu coach ya analizó tus {{count}} registros. Con Dispo+, te acompaña todos los días.",
+    "f": {
+      "coach": "Informe del coach",
+      "chat": "Chat con el coach",
+      "plan": "Plan del día en recordatorios",
+      "freeze": "Protección de racha",
+      "habits": "Hábitos personalizados",
+      "history": "Historial",
+      "basics": "Registros, racha y widget"
+    },
+    "c": {
+      "weekly": "Semanal",
+      "daily": "Diario",
+      "three": "3 preguntas",
+      "unlimited": "Ilimitado",
+      "weekOne": "1/semana",
+      "days30": "30 días",
+      "all": "Completo"
     }
   },
   "header": {

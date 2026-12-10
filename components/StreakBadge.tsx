@@ -17,6 +17,7 @@ import { useTheme } from "@/theme/ThemeProvider";
 import { getLocalDateKey } from "@/utils/dateUtils";
 import { NotificationService } from "@/services/notifications";
 import { lastFreezeInCooldown, FREEZE_COOLDOWN_DAYS } from "@/utils/streakFreeze";
+import { usePremium } from "@/hooks/PremiumContext";
 import { AnimatedNumber } from "@/components/AnimatedNumber";
 
 const REQUIRED_PER_DAY = 3;
@@ -59,6 +60,7 @@ export function StreakBadge({ overrideStreak }: { overrideStreak?: number } = {}
   const streak = overrideStreak ?? contextStreak;
   const needsAttention = missingToday > 0 && streak > 0;
   const lastFreeze = lastFreezeInCooldown(frozenDays);
+  const { isPremium } = usePremium();
   const tier = tierFor(streak);
   const next = nextTier(streak);
   const today = getLocalDateKey(new Date());
@@ -173,7 +175,25 @@ export function StreakBadge({ overrideStreak }: { overrideStreak?: number } = {}
           </View>
         </View>
 
-        {streak > 0 && (
+        {streak > 0 && !isPremium && (
+          <Pressable
+            onPress={() => {
+              setOpen(false);
+              router.push("/plus");
+            }}
+            accessibilityRole="button"
+            style={({ pressed }) => [styles.freeze, { backgroundColor: tint(colors.night, 0.1) }, pressed && { opacity: 0.8 }]}
+          >
+            <Ionicons name="lock-closed" size={20} color={colors.night} />
+            <View style={{ flex: 1 }}>
+              <Text style={styles.freezeTitle}>{t("plus.freezeLockedTitle")}</Text>
+              <Text style={styles.freezeHint}>{t("plus.freezeLockedHint")}</Text>
+            </View>
+            <Ionicons name="chevron-forward" size={18} color={colors.night} />
+          </Pressable>
+        )}
+
+        {streak > 0 && isPremium && (
           <View style={[styles.freeze, { backgroundColor: tint(colors.night, 0.1) }]}>
             <Ionicons name={lastFreeze ? "shield-outline" : "shield-checkmark"} size={22} color={colors.night} />
             <View style={{ flex: 1 }}>
