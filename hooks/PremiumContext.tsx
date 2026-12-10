@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useState, type React
 import { Platform } from "react-native";
 import Purchases, { type CustomerInfo, type PurchasesPackage } from "react-native-purchases";
 import { useAuth } from "@/hooks/AuthContext";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 
 // Dispo+ via RevenueCat. Without a key the whole system is off: nothing is gated
 // and no paywall is shown, so the app can ship before monetization is set up.
@@ -11,12 +12,23 @@ const API_KEY = Platform.select({
 });
 export const ENTITLEMENT = "plus";
 
+// Dev-only preview of the monetized app (no store, no RevenueCat): see how free
+// and paying users experience it before turning Dispo+ on. Never active in release builds.
+export type PremiumPreview = "off" | "free" | "plus";
+const PREVIEW_KEY = "@dispo_premium_preview";
+const MOCK_PACKAGES = [
+  { identifier: "$rc_annual", packageType: "ANNUAL", product: { priceString: "R$ 59,90" } },
+  { identifier: "$rc_monthly", packageType: "MONTHLY", product: { priceString: "R$ 9,90" } },
+] as unknown as PurchasesPackage[];
+
 type Premium = {
   enabled: boolean; // monetization configured
   isPremium: boolean; // true when enabled is false: everything stays free
   packages: PurchasesPackage[];
   purchase: (p: PurchasesPackage) => Promise<boolean>;
   restore: () => Promise<boolean>;
+  preview?: PremiumPreview; // dev builds only
+  setPreview?: (p: PremiumPreview) => void;
 };
 
 const PremiumContext = createContext<Premium>({
@@ -34,6 +46,16 @@ export function PremiumProvider({ children }: { children: ReactNode }) {
   const [enabled, setEnabled] = useState(false); // only once configure succeeded
   const [isPremium, setIsPremium] = useState(false);
   const [packages, setPackages] = useState<PurchasesPackage[]>([]);
+  const [preview, setPreviewState] = useState<PremiumPreview>("off");
+
+  useEffect(() => {
+    if (!__DEV__) return;
+    AsyncStorage.getItem(PREVIEW_KEY).then((v) => v && setPreviewState(v as PremiumPreview)).catch(() => {});
+  }, []);
+  const setPreview = (p: PremiumPreview) => {
+    setPreviewState(p);
+    AsyncStorage.setItem(PREVIEW_KEY, p).catch(() => {});
+  };
 
   useEffect(() => {
     if (!API_KEY) return;
@@ -76,9 +98,22 @@ export function PremiumProvider({ children }: { children: ReactNode }) {
     return active(info);
   }, []);
 
-  const value = enabled
+  const real = enabled
     ? { enabled: true, isPremium, packages, purchase, restore }
     : { enabled: false, isPremium: true, packages: [], purchase, restore };
+  const value: Premium =
+    __DEV__ && preview !== "off"
+      ? {
+          enabled: true,
+          isPremium: preview === "plus",
+          packages: MOCK_PACKAGES,
+          // Simulated purchase: flips to subscriber so the whole flow can be walked through.
+          purchase: async () => (setPreview("plus"), true),
+          restore: async () => preview === "plus",
+          preview,
+          setPreview,
+        }
+      : { ...real, ...(__DEV__ && { preview, setPreview }) };
   return <PremiumContext.Provider value={value}>{children}</PremiumContext.Provider>;
 }
 

@@ -250,6 +250,27 @@ export default function ProfileScreen() {
               <Text style={styles.sectionTitle}>{t("profile.settings")}</Text>
 
               <View style={styles.group}>
+              {premium.setPreview && (
+                <TouchableOpacity
+                  style={styles.option}
+                  activeOpacity={0.7}
+                  onPress={() => {
+                    const next = { off: "free", free: "plus", plus: "off" } as const;
+                    const mode = next[premium.preview ?? "off"];
+                    premium.setPreview?.(mode);
+                    showToast(t(`plus.preview.${mode}`), "info");
+                  }}
+                >
+                  <View style={[styles.optionIcon, { backgroundColor: tint(colors.afternoon) }]}>
+                    <Ionicons name="flask-outline" size={20} color={colors.afternoon} />
+                  </View>
+                  <View style={styles.optionText}>
+                    <Text style={styles.optionTitle}>{t("plus.preview.title")}</Text>
+                    <Text style={styles.optionSubtitle}>{t(`plus.preview.${premium.preview ?? "off"}`)}</Text>
+                  </View>
+                  <Ionicons name="swap-horizontal" size={20} color={colors.textSecondary} />
+                </TouchableOpacity>
+              )}
               {premium.enabled && (
                 <TouchableOpacity style={styles.option} activeOpacity={0.7} onPress={() => router.push("/plus")}>
                   <View style={[styles.optionIcon, { backgroundColor: tint(colors.primary) }]}>

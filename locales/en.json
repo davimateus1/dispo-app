@@ -868,7 +868,13 @@
     "profileFree": "See the benefits",
     "profileActive": "Subscription active",
     "perYear": "/year",
-    "perMonth": "/month"
+    "perMonth": "/month",
+    "preview": {
+      "title": "🧪 Simulate Dispo+ (dev)",
+      "off": "Off: everything unlocked, like 2.0",
+      "free": "Free user: sees the paywall and locked chat",
+      "plus": "Subscriber: everything unlocked with Dispo+"
+    }
   },
   "header": {
     "back": "Back",

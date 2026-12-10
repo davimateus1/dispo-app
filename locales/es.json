@@ -868,7 +868,13 @@
     "profileFree": "Conoce los beneficios",
     "profileActive": "Suscripción activa",
     "perYear": "/año",
-    "perMonth": "/mes"
+    "perMonth": "/mes",
+    "preview": {
+      "title": "🧪 Simular Dispo+ (dev)",
+      "off": "Apagado: todo liberado, como en la 2.0",
+      "free": "Usuario gratis: ve el paywall y el chat bloqueado",
+      "plus": "Suscriptor: todo liberado con Dispo+"
+    }
   },
   "header": {
     "back": "Volver",
