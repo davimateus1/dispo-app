@@ -16,6 +16,27 @@ export default ({ config }: ConfigContext): ExpoConfig => {
   );
   plugins.push("expo-apple-authentication");
 
+  // Android home-screen widget: streak + today's periods (widgets/StreakWidget.tsx).
+  plugins.push([
+    "react-native-android-widget",
+    {
+      widgets: [
+        {
+          name: "Streak",
+          label: "Dispo",
+          description: "Sua ofensiva e os registros de hoje",
+          minWidth: "250dp",
+          minHeight: "110dp",
+          targetCellWidth: 4,
+          targetCellHeight: 2,
+          resizeMode: "horizontal|vertical",
+          previewImage: "./assets/widget-preview.png",
+          updatePeriodMillis: 1800000, // also redrawn by the app whenever data changes
+        },
+      ],
+    },
+  ]);
+
   // React Native Firebase (App Check) needs the native Firebase config files.
   // Provide them as EAS file secrets or local files; without them the app
   // still builds and simply runs without App Check.

@@ -879,5 +879,8 @@
     "plus": "Seu coach completo",
     "about": "Versão, privacidade e termos",
     "help": "Perguntas frequentes"
+  },
+  "widget": {
+    "cta": "Toque para registrar"
   }
 }

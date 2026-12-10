@@ -15,6 +15,8 @@ import { showCelebration } from "@/components/streak/Celebration";
 import { showToast } from "@/components/Toast";
 import { freezeCandidate } from "@/utils/streakFreeze";
 import i18n from "@/config/i18n";
+import { publishSnapshot } from "@/widgets/snapshot";
+import { getLocalDateKey } from "@/utils/dateUtils";
 
 const FREEZES_KEY = "streakFreezes";
 
@@ -80,6 +82,26 @@ export function EnergyDataProvider({
   };
 
   const streak = useMemo(() => calculateStreak(entries, frozenDays), [entries, frozenDays]);
+
+  // Keep the home-screen widget in sync with the data (no-op without the widget module).
+  useEffect(() => {
+    if (loading) return;
+    const today = getLocalDateKey(new Date());
+    publishSnapshot({
+      streak,
+      date: today,
+      periods: [...new Set(entries.filter((e) => e.date === today).map((e) => e.period))],
+      tierId: tierFor(streak).id,
+      labels: {
+        days: i18n.t("celebrate.daysLabel", { count: streak }),
+        cta: i18n.t("widget.cta"),
+        done: i18n.t("streak.statusDone"),
+        morning: i18n.t("checkIn.morning"),
+        afternoon: i18n.t("checkIn.afternoon"),
+        night: i18n.t("checkIn.night"),
+      },
+    });
+  }, [entries, streak, loading, i18n.language]);
 
   // Single place that unlocks achievements, whatever screen is mounted.
   useEffect(() => {

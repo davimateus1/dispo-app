@@ -3,11 +3,11 @@ import Svg, { Defs, LinearGradient, Path, Stop } from "react-native-svg";
 import type { FlamePalette } from "@/utils/streakTiers";
 
 // Hand-drawn three-layer flame (viewBox 100x120). Static; animate the wrapper.
-const OUTER =
+export const OUTER =
   "M50 4 C60 24 84 40 84 72 C84 99 67 116 50 116 C33 116 16 99 16 72 C16 54 26 43 33 33 C35 45 41 52 47 54 C43 36 45 20 50 4 Z";
-const INNER =
+export const INNER =
   "M51 38 C58 55 71 64 71 85 C71 102 61 112 50 112 C39 112 29 102 29 87 C29 75 37 68 42 60 C44 68 48 72 52 72 C48 61 48 50 51 38 Z";
-const CORE = "M50 72 C55 81 61 88 61 98 C61 106 56 110 50 110 C44 110 39 106 39 98 C39 89 46 85 50 72 Z";
+export const CORE = "M50 72 C55 81 61 88 61 98 C61 106 56 110 50 110 C44 110 39 106 39 98 C39 89 46 85 50 72 Z";
 
 export function Flame({ palette, size }: { palette: FlamePalette; size: number }) {
   const id = useId().replace(/:/g, "");

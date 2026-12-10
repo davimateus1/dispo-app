@@ -879,5 +879,8 @@
     "plus": "Your full coach",
     "about": "Version, privacy and terms",
     "help": "Frequently asked questions"
+  },
+  "widget": {
+    "cta": "Tap to check in"
   }
 }
