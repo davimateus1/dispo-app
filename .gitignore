@@ -30,3 +30,4 @@ GoogleService-Info.plist
 
 # Firebase deploy cache
 .firebase/
+brag-output*/
