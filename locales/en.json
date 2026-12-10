@@ -460,7 +460,13 @@
     "uncommon": "UNCOMMON",
     "rare": "RARE",
     "epic": "EPIC",
-    "legendary": "LEGENDARY"
+    "legendary": "LEGENDARY",
+    "freezeReady": "Streak protection ready",
+    "freezeHint": "If you miss a day, it's used automatically and your streak carries on. 1 per week.",
+    "freezeUsedOn": "Protection used on {{date}}",
+    "freezeBack_one": "Back in {{count}} day.",
+    "freezeBack_other": "Back in {{count}} days.",
+    "freezeUsed": "Protection used: your {{count}}-day streak was saved"
   },
   "notifications": {
     "title": "Notifications",

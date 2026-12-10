@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from "react";
+import React, { useState, useEffect, useCallback, useMemo, useRef } from "react";
 import type { EnergyEntry } from "@/types";
 import { StorageService } from "@/services/storage";
 import {
@@ -11,6 +11,19 @@ import { AchievementService } from "@/services/achievements";
 import { useAuth } from "@/hooks/AuthContext";
 import { tierFor } from "@/utils/streakTiers";
 import { showCelebration } from "@/components/streak/Celebration";
+import { showToast } from "@/components/Toast";
+import { freezeCandidate } from "@/utils/streakFreeze";
+import i18n from "@/config/i18n";
+
+const FREEZES_KEY = "streakFreezes";
+
+async function loadFrozen(): Promise<string[]> {
+  try {
+    return JSON.parse((await StorageService.getValue(FREEZES_KEY)) ?? "[]");
+  } catch {
+    return [];
+  }
+}
 
 export function EnergyDataProvider({
   children,
@@ -19,13 +32,26 @@ export function EnergyDataProvider({
 }) {
   const [entries, setEntries] = useState<EnergyEntry[]>([]);
   const [loading, setLoading] = useState(true);
+  const [frozenDays, setFrozenDays] = useState<string[]>([]);
+  const applying = useRef<string | null>(null); // two loads can race on start; apply once
 
   const loadEntries = useCallback(async () => {
     setLoading(true);
     try {
-      const data = await StorageService.getEnergyEntries();
+      const [data, frozen] = await Promise.all([StorageService.getEnergyEntries(), loadFrozen()]);
+      // Streak protection: if yesterday's gap is about to end a streak, spend the weekly protection.
+      const day = data.length ? freezeCandidate(data, frozen) : null;
+      if (day) {
+        frozen.push(day);
+        if (applying.current !== day) {
+          applying.current = day;
+          await StorageService.saveValue(FREEZES_KEY, JSON.stringify(frozen));
+          showToast(i18n.t("streak.freezeUsed", { count: calculateStreak(data, frozen) }), "info");
+        }
+      }
+      setFrozenDays(frozen);
       setEntries(data);
-      return data;
+      return { data, frozen };
     } finally {
       setLoading(false);
     }
@@ -43,24 +69,24 @@ export function EnergyDataProvider({
       id: Date.now().toString(),
       timestamp: Date.now(),
     };
-    const before = tierFor(calculateStreak(entries));
+    const before = tierFor(calculateStreak(entries, frozenDays));
     await StorageService.saveEnergyEntry(newEntry);
-    const after = calculateStreak(await loadEntries());
+    const { data, frozen } = await loadEntries();
+    const after = calculateStreak(data, frozen);
     // Celebrate only a climb caused by this check-in, never on load.
     if (tierFor(after).min > before.min) showCelebration(tierFor(after), after);
   };
 
+  const streak = useMemo(() => calculateStreak(entries, frozenDays), [entries, frozenDays]);
+
   // Single place that unlocks achievements, whatever screen is mounted.
   useEffect(() => {
     if (entries.length === 0) return;
-    const ids = AchievementService.checkAchievements(
-      entries,
-      calculateStreak(entries)
-    );
+    const ids = AchievementService.checkAchievements(entries, streak);
     (async () => {
       for (const id of ids) await AchievementService.unlockAchievement(id);
     })().catch((e) => console.warn("Erro ao verificar conquistas:", e));
-  }, [entries]);
+  }, [entries, streak]);
 
   const getTodayAverage = () => {
     const today = getTodayKey();
@@ -109,6 +135,8 @@ export function EnergyDataProvider({
   const value: IEnergyDataContext = {
     entries,
     loading,
+    streak,
+    frozenDays,
     addEntry,
     getTodayAverage,
     getPeriodComparison,

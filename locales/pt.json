@@ -460,7 +460,13 @@
     "uncommon": "INCOMUM",
     "rare": "RARO",
     "epic": "ÉPICO",
-    "legendary": "LENDÁRIO"
+    "legendary": "LENDÁRIO",
+    "freezeReady": "Proteção de ofensiva pronta",
+    "freezeHint": "Se você esquecer um dia, ela é usada sozinha e sua ofensiva continua. 1 por semana.",
+    "freezeUsedOn": "Proteção usada em {{date}}",
+    "freezeBack_one": "Volta em {{count}} dia.",
+    "freezeBack_other": "Volta em {{count}} dias.",
+    "freezeUsed": "Proteção usada: sua ofensiva de {{count}} dias foi salva"
   },
   "notifications": {
     "title": "Notificações",

@@ -8,7 +8,6 @@ import { useEnergyDataContext } from "@/hooks/EnergyDataContext";
 import { HistorySkeleton } from "@/components/Skeleton";
 import type { EnergyEntry, Period } from "@/types";
 import { useTheme } from "@/theme/ThemeProvider";
-import { calculateStreak } from "@/utils/streakUtils";
 import { getLocalDateKey } from "@/utils/dateUtils";
 import { StatsSummary } from "@/components/history/StatsSummary";
 import { StreakHighlight } from "@/components/history/StreakHighlight";
@@ -26,7 +25,7 @@ type DateRange = "all" | "7days" | "30days";
 
 export default function HistoryScreen() {
   const { t, i18n } = useTranslation();
-  const { entries, refresh, loading } = useEnergyDataContext();
+  const { entries, refresh, loading, streak: currentStreak } = useEnergyDataContext();
   const [showFilters, setShowFilters] = useState(false);
   const [selectedPeriod, setSelectedPeriod] = useState<Period | "all">("all");
   const [selectedEnergyLevel, setSelectedEnergyLevel] =
@@ -144,7 +143,7 @@ export default function HistoryScreen() {
       };
     })();
 
-    const streak = calculateStreak(entries);
+    const streak = currentStreak;
 
     const { missingToday, needsAttention } = (() => {
       const counts: Record<string, number> = {};
@@ -269,6 +268,7 @@ export default function HistoryScreen() {
     selectedEnergyLevel,
     getEnergyLevel,
     localeCode,
+    currentStreak,
   ]);
 
   // First screenful cascades in; later rows appear without delay.

@@ -460,7 +460,13 @@
     "uncommon": "POCO COMÚN",
     "rare": "RARO",
     "epic": "ÉPICO",
-    "legendary": "LEGENDARIO"
+    "legendary": "LEGENDARIO",
+    "freezeReady": "Protección de racha lista",
+    "freezeHint": "Si olvidas un día, se usa sola y tu racha continúa. 1 por semana.",
+    "freezeUsedOn": "Protección usada el {{date}}",
+    "freezeBack_one": "Vuelve en {{count}} día.",
+    "freezeBack_other": "Vuelve en {{count}} días.",
+    "freezeUsed": "Protección usada: tu racha de {{count}} días se salvó"
   },
   "notifications": {
     "title": "Notificaciones",

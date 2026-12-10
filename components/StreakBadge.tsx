@@ -16,55 +16,28 @@ import type { EnergyEntry } from "@/types";
 import { useTheme } from "@/theme/ThemeProvider";
 import { getLocalDateKey } from "@/utils/dateUtils";
 import { NotificationService } from "@/services/notifications";
+import { lastFreezeInCooldown, FREEZE_COOLDOWN_DAYS } from "@/utils/streakFreeze";
 
 const REQUIRED_PER_DAY = 3;
 
-function computeStreak(entries: EnergyEntry[]) {
-  const counts: Record<string, number> = {};
-  const periodCounts: Record<string, Set<string>> = {};
-
-  entries.forEach((e) => {
-    counts[e.date] = (counts[e.date] || 0) + 1;
-    if (!periodCounts[e.date]) {
-      periodCounts[e.date] = new Set();
-    }
-    periodCounts[e.date].add(e.period);
-  });
-
-  const today = new Date();
-
-  const todayKey = getLocalDateKey(today);
-  const todayCount = counts[todayKey] || 0;
-  const todayPeriods = periodCounts[todayKey] || new Set();
-  const hasMorning = todayPeriods.has("morning");
-  const hasAfternoon = todayPeriods.has("afternoon");
-  const hasNight = todayPeriods.has("night");
-  const todayCompleted = hasMorning && hasAfternoon && hasNight;
-
-  const missingToday = [
-    !hasMorning ? 1 : 0,
-    !hasAfternoon ? 1 : 0,
-    !hasNight ? 1 : 0,
-  ].reduce((a, b) => a + b, 0);
-
-  let streak = todayCompleted ? 1 : 0;
-  for (let i = 1; i < 365; i++) {
-    const d = new Date(today);
-    d.setDate(today.getDate() - i);
-    const key = getLocalDateKey(d);
-    const dayPeriods = periodCounts[key] || new Set();
-    const dayComplete =
-      dayPeriods.has("morning") &&
-      dayPeriods.has("afternoon") &&
-      dayPeriods.has("night");
-    if (dayComplete) streak++;
-    else break;
-  }
-
-  const needsAttention = !todayCompleted && streak > 0;
-
-  return { streak, todayCount, missingToday, needsAttention };
+/** Today's check-ins and how many periods are still missing. */
+function todayProgress(entries: EnergyEntry[]) {
+  const today = getLocalDateKey(new Date());
+  const todays = entries.filter((e) => e.date === today);
+  const periods = new Set(todays.map((e) => e.period));
+  return { todayCount: todays.length, missingToday: 3 - periods.size };
 }
+
+const formatDay = (key: string, lang: string) => {
+  const [y, m, d] = key.split("-").map(Number);
+  return new Date(y, m - 1, d).toLocaleDateString(lang, { day: "2-digit", month: "2-digit" });
+};
+
+const daysUntilBack = (key: string) => {
+  const [y, m, d] = key.split("-").map(Number);
+  const back = new Date(y, m - 1, d + FREEZE_COOLDOWN_DAYS);
+  return Math.max(1, Math.ceil((back.getTime() - Date.now()) / 86_400_000));
+};
 
 const PERIODS = [
   { key: "morning", icon: "alarm-outline" },
@@ -93,7 +66,7 @@ function useCountUp(target: number, active: boolean) {
 }
 
 export function StreakBadge({ overrideStreak }: { overrideStreak?: number } = {}) {
-  const { entries } = useEnergyDataContext();
+  const { entries, streak: contextStreak, frozenDays } = useEnergyDataContext();
   const { colors, mode } = useTheme();
   const { t, i18n } = useTranslation();
   const router = useRouter();
@@ -101,11 +74,10 @@ export function StreakBadge({ overrideStreak }: { overrideStreak?: number } = {}
   const [open, setOpen] = useState(false);
   const tourTarget = useTourTarget("streak");
 
-  const { streak: computed, todayCount, missingToday, needsAttention } = useMemo(
-    () => computeStreak(entries),
-    [entries]
-  );
-  const streak = overrideStreak ?? computed;
+  const { todayCount, missingToday } = useMemo(() => todayProgress(entries), [entries]);
+  const streak = overrideStreak ?? contextStreak;
+  const needsAttention = missingToday > 0 && streak > 0;
+  const lastFreeze = lastFreezeInCooldown(frozenDays);
   const tier = tierFor(streak);
   const next = nextTier(streak);
   const shown = useCountUp(streak, open);
@@ -202,6 +174,22 @@ export function StreakBadge({ overrideStreak }: { overrideStreak?: number } = {}
 
         <Text style={styles.message}>{message}</Text>
 
+        {streak > 0 && (
+          <View style={[styles.freeze, { backgroundColor: tint(colors.night, 0.1) }]}>
+            <Ionicons name={lastFreeze ? "shield-outline" : "shield-checkmark"} size={22} color={colors.night} />
+            <View style={{ flex: 1 }}>
+              <Text style={styles.freezeTitle}>
+                {lastFreeze ? t("streak.freezeUsedOn", { date: formatDay(lastFreeze, i18n.language) }) : t("streak.freezeReady")}
+              </Text>
+              <Text style={styles.freezeHint}>
+                {lastFreeze
+                  ? t("streak.freezeBack", { count: daysUntilBack(lastFreeze) })
+                  : t("streak.freezeHint")}
+              </Text>
+            </View>
+          </View>
+        )}
+
         <Text style={styles.progressLabel}>
           {t("streak.todayProgress", { current: todayCount, total: REQUIRED_PER_DAY })}
         </Text>
@@ -253,6 +241,9 @@ export function StreakBadge({ overrideStreak }: { overrideStreak?: number } = {}
 
 const createStyles = (colors: ReturnType<typeof useTheme>["colors"]) =>
   StyleSheet.create({
+    freeze: { flexDirection: "row", alignItems: "center", gap: 12, padding: 14, borderRadius: 16, marginTop: 4 },
+    freezeTitle: { fontSize: 15, fontWeight: "700", color: colors.text },
+    freezeHint: { fontSize: 13, color: colors.textSecondary, marginTop: 2, lineHeight: 18 },
     badge: {
       flexDirection: "row",
       alignItems: "center",

@@ -4,6 +4,8 @@ import type { EnergyEntry } from "@/types";
 export interface IEnergyDataContext {
   entries: EnergyEntry[];
   loading: boolean;
+  streak: number; // already accounts for protected days
+  frozenDays: string[];
   addEntry: (entry: Omit<EnergyEntry, "id" | "timestamp">) => Promise<void>;
   getTodayAverage: () => number | null;
   getPeriodComparison: () => {
