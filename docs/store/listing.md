@@ -4,7 +4,7 @@ Imagens: `images/01..08` (1080×1920, títulos + celular — **use estas na loja
 Prints crus em `screenshots/` (1080×2400). Regerar: `yarn store:images` e `yarn brand:assets`.
 
 
-Categoria sugerida: **Saúde e fitness** · Classificação: Livre · Sem anúncios · Sem compras no app.
+Categoria sugerida: **Saúde e fitness** · Classificação: Livre · Sem anúncios · **Contém compras no app** (Dispo+: R$ 9,90/mês ou R$ 59,90/ano).
 
 ---
 
@@ -38,6 +38,9 @@ Gráficos por dia, semana e período. Veja quando você está no seu melhor.
 
 🏆 CONQUISTAS E LEMBRETES
 Lembretes no horário que você escolher e conquistas para celebrar a constância.
+
+⭐ DISPO+ (OPCIONAL)
+Relatório do coach todo dia, chat sem limite, o plano do dia nas notificações, proteção de ofensiva, até 6 hábitos personalizados e histórico completo. O essencial continua grátis.
 
 🔒 SEUS DADOS SÃO SEUS
 Sem anúncios. Exporte tudo em um toque ou exclua sua conta e seus dados a qualquer momento, direto no app.
@@ -79,6 +82,9 @@ Charts by day, week and period. See when you're at your best.
 🏆 ACHIEVEMENTS & REMINDERS
 Reminders at the times you choose and achievements that celebrate consistency.
 
+⭐ DISPO+ (OPTIONAL)
+A daily coach report, unlimited chat, your plan in the reminders, streak protection, up to 6 custom habits and your full history. The essentials stay free.
+
 🔒 YOUR DATA IS YOURS
 No ads. Export everything in one tap, or delete your account and data at any time, right in the app.
 
@@ -90,6 +96,6 @@ Dispo is a wellness and self-awareness tool. It is not a substitute for medical 
 
 ## Notas da versão 2.0.0
 
-**pt-BR:** Dispo 2.0: visual totalmente novo, coach com IA baseado nos seus padrões (com chat), widget, resumo semanal, lembretes inteligentes, entrar com Google e Apple, nova ofensiva com marcos, tour guiado, exportação dos seus dados e muito mais estabilidade.
+**pt-BR:** Dispo 2.0: visual totalmente novo, coach com IA baseado nos seus padrões (com chat), widget, resumo semanal, lembretes inteligentes, entrar com Google e Apple, nova ofensiva com marcos, tour guiado, exportação dos seus dados, o novo Dispo+ e muito mais estabilidade.
 
-**en-US:** Dispo 2.0: a brand-new look, an AI coach based on your own patterns (with chat), a widget, a weekly summary, smart reminders, Google and Apple sign-in, new streak milestones, a guided tour, data export and a lot more stability.
+**en-US:** Dispo 2.0: a brand-new look, an AI coach based on your own patterns (with chat), a widget, a weekly summary, smart reminders, Google and Apple sign-in, new streak milestones, a guided tour, data export, the new Dispo+ and a lot more stability.
