@@ -10,11 +10,14 @@ type Tone = "success" | "error" | "info";
 type ToastState = { id: number; message: string; tone: Tone };
 
 let push: ((t: ToastState) => void) | null = null;
+let pending: ToastState | null = null; // shown once the host mounts (e.g. raised during app start)
 let seq = 0;
 
 /** Brief, non-blocking confirmation shown at the top of the screen. */
 export function showToast(message: string, tone: Tone = "success") {
-  push?.({ id: ++seq, message, tone });
+  const t = { id: ++seq, message, tone };
+  if (push) push(t);
+  else pending = t;
 }
 
 export function ToastHost() {
@@ -30,6 +33,10 @@ export function ToastHost() {
       if (timer.current) clearTimeout(timer.current);
       timer.current = setTimeout(() => setToast(null), 2600);
     };
+    if (pending) {
+      push(pending);
+      pending = null;
+    }
     return () => {
       push = null;
       if (timer.current) clearTimeout(timer.current);
