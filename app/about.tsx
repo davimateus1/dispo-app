@@ -1,6 +1,7 @@
 import { View, Text, StyleSheet, ScrollView, Pressable } from "react-native";
 import { useMemo, useState } from "react";
 import { Ionicons } from "@expo/vector-icons";
+import Constants from "expo-constants";
 import { useTranslation } from "react-i18next";
 import { LinearGradient } from "expo-linear-gradient";
 import Animated, { FadeInDown } from "react-native-reanimated";
@@ -58,7 +59,7 @@ export default function AboutScreen() {
             <Ionicons name="flash" size={32} color="#FFFFFF" />
           </View>
           <Text style={styles.appName}>Dispo</Text>
-          <Text style={styles.version}>{t("about.version")}</Text>
+          <Text style={styles.version}>{t("about.version", { version: Constants.expoConfig?.version })}</Text>
           <Text style={styles.heroText}>{t("about.description")}</Text>
         </LinearGradient>
       </Animated.View>

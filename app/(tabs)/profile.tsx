@@ -9,6 +9,7 @@ import {
 } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useRouter } from "expo-router";
+import Constants from "expo-constants";
 import { Ionicons } from "@expo/vector-icons";
 import { useState, useEffect, useMemo } from "react";
 import { StorageService } from "@/services/storage";
@@ -358,7 +359,7 @@ export default function ProfileScreen() {
                 <View style={styles.optionText}>
                   <Text style={styles.optionTitle}>{t("profile.about")}</Text>
                   <Text style={styles.optionSubtitle}>
-                    {t("profile.aboutSubtitle")}
+                    {t("profile.aboutSubtitle", { version: Constants.expoConfig?.version })}
                   </Text>
                 </View>
                 <Ionicons

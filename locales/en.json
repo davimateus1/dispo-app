@@ -322,7 +322,7 @@
     "themeLight": "Light mode",
     "themeDark": "Dark mode",
     "about": "About Dispo",
-    "aboutSubtitle": "Version 1.0.1",
+    "aboutSubtitle": "Version {{version}}",
     "help": "Help",
     "helpSubtitle": "Questions and support",
     "privacy": "Privacy",
@@ -518,7 +518,7 @@
   },
   "about": {
     "title": "About Dispo",
-    "version": "v1.0.1",
+    "version": "v{{version}}",
     "whatIs": "What is Dispo?",
     "description": "Dispo is a comprehensive energy and wellness tracking app. Track your energy in 3 periods of the day (morning, afternoon, night), complete healthy habits, unlock achievements, and receive AI-powered personalized insights to transform your daily life.",
     "mainFeatures": "Main Features",
