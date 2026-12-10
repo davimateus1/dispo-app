@@ -1,68 +1,81 @@
 {
+  "toast": {
+    "avatarSaved": "Avatar atualizado",
+    "dataCleared": "Seus registros foram apagados",
+    "languageChanged": "Idioma alterado",
+    "reminderSaved": "Lembrete atualizado",
+    "testSent": "Notificação de teste enviada"
+  },
   "common": {
+    "close": "Fechar",
+    "saveError": "Não foi possível salvar. Tente novamente.",
     "terms": {
-      "title": "POLÍTICA DE PRIVACIDADE DO DISPO",
-      "date": "Dispo - 12 de Janeiro de 2026",
+      "title": "POLÍTICA DE PRIVACIDADE E TERMOS DE USO DO DISPO",
+      "date": "Última atualização: 9 de dezembro de 2026",
       "sections": [
         {
           "title": "1. INTRODUÇÃO",
-          "text": "Bem-vindo ao Dispo! Este aplicativo foi desenvolvido para ajudar você a rastrear e compreender seus níveis de energia pessoal ao longo do dia. Valorizamos sua privacidade e nos comprometemos a proteger suas informações pessoais. Esta Política de Privacidade explica como coletamos, usamos, armazenamos e protegemos seus dados quando você utiliza o aplicativo Dispo."
+          "text": "Bem-vindo ao Dispo! O aplicativo ajuda você a registrar e compreender seus níveis de energia ao longo do dia. Este documento reúne a Política de Privacidade (como tratamos seus dados) e os Termos de Uso (as regras para usar o app). Ao criar uma conta, você declara que leu e concorda com ambos."
         },
         {
           "title": "2. INFORMAÇÕES QUE COLETAMOS",
-          "text": "O Dispo coleta as seguintes informações: • Informações de Conta: Email, nome e senha (criptografada) • Dados de Energia: Níveis de energia que você registra diariamente • Hábitos e Metas: Listas de tarefas, metas pessoais e hábitos que você cria • Configurações: Preferências do aplicativo, avatar selecionado, tema escolhido • Conquistas: Progresso e conquistas desbloqueadas • Identificadores Únicos: ID do usuário gerado pelo Firebase para autenticação • Dados de Uso: Informações sobre como você utiliza o app (frequência, recursos utilizados)"
+          "text": "• Conta: nome, e-mail e senha (a senha é gerenciada pelo Firebase Authentication e nunca fica visível para nós) • Registros de energia: nota de 0 a 10, período do dia, data e as anotações opcionais que você escrever • Hábitos, lembretes e metas que você cria • Configurações: tema, idioma, avatar e horários de notificação • Conquistas e progresso • Identificador único da conta gerado pelo Firebase. Não coletamos localização, contatos, fotos nem dados de navegação, e não usamos ferramentas de análise de uso ou publicidade."
         },
         {
           "title": "3. COMO USAMOS SUAS INFORMAÇÕES",
-          "text": "Utilizamos seus dados exclusivamente para: • Autenticar e gerenciar sua conta de forma segura • Sincronizar suas informações entre diferentes dispositivos • Gerar gráficos, insights e análises personalizadas sobre seus níveis de energia • Exibir seu progresso e conquistas • Enviar notificações e lembretes (se você habilitar) • Melhorar a experiência do usuário e funcionalidades do app • Garantir a segurança e prevenir fraudes"
+          "text": "Usamos seus dados exclusivamente para: • Autenticar e gerenciar sua conta • Sincronizar suas informações entre dispositivos • Gerar gráficos, padrões e insights sobre sua energia • Gerar dicas personalizadas com inteligência artificial (ver seção 5) • Exibir seu progresso e conquistas • Enviar lembretes no horário que você escolher • Manter a segurança do serviço."
         },
         {
-          "title": "4. COMPARTILHAMENTO DE DADOS",
-          "text": "Sua privacidade é nossa prioridade: • NÃO vendemos seus dados pessoais para terceiros • NÃO alugamos suas informações • NÃO compartilhamos seus dados com empresas de marketing ou publicidade • NÃO utilizamos seus dados para propaganda direcionada Exceções: Podemos compartilhar informações apenas quando: • Exigido por lei ou ordem judicial • Necessário para proteger nossos direitos legais • Com seu consentimento explícito"
+          "title": "4. BASE LEGAL (LGPD)",
+          "text": "Tratamos seus dados com base no seu consentimento (art. 7º, I, e art. 11, II, \"a\" da LGPD, já que registros de energia e bem-estar podem revelar informações relacionadas à saúde) e na execução do serviço que você solicitou (art. 7º, V). Você pode revogar o consentimento a qualquer momento excluindo sua conta em Perfil > Excluir conta."
         },
         {
-          "title": "5. ARMAZENAMENTO E SEGURANÇA",
-          "text": "Seus dados são protegidos com os seguintes mecanismos: • Armazenamento em Nuvem: Firebase (Google Cloud Platform) • Criptografia: Todas as conexões utilizam HTTPS/SSL • Autenticação Segura: Senhas criptografadas e não armazenadas em texto simples • Acesso Restrito: Apenas você pode acessar seus dados através de autenticação • Backup Automático: Sincronização segura entre dispositivos • Localização: Servidores localizados em centros de dados certificados do Google"
+          "title": "5. INTELIGÊNCIA ARTIFICIAL",
+          "text": "Para gerar dicas personalizadas, o Dispo envia à API Google Gemini seus registros de energia mais recentes (data, período, nota e anotações), estatísticas dos seus hábitos e sua meta de energia. Seu nome, e-mail e identificador da conta não são enviados. As dicas geradas são sugestões automáticas, podem conter imprecisões e não substituem orientação profissional. Se nenhuma IA estiver disponível, as dicas são geradas localmente no seu aparelho. Evite escrever nas anotações informações que você não deseja compartilhar com esse serviço."
         },
         {
-          "title": "6. RETENÇÃO DE DADOS",
-          "text": "Seus dados permanecem armazenados enquanto sua conta estiver ativa. Você pode solicitar a exclusão completa a qualquer momento. Após exclusão da conta: • Todos os dados pessoais são removidos permanentemente em até 30 dias • Dados anônimos agregados podem ser mantidos para estatísticas gerais"
+          "title": "6. COMPARTILHAMENTO DE DADOS",
+          "text": "• NÃO vendemos, alugamos ou compartilhamos seus dados com empresas de marketing ou publicidade • NÃO usamos seus dados para propaganda direcionada. Seus dados são tratados apenas pelos provedores que operam o app (seções 5 e 10) e podem ser compartilhados somente quando exigido por lei ou ordem judicial, para proteger direitos legais ou com seu consentimento explícito."
         },
         {
-          "title": "7. SEUS DIREITOS",
-          "text": "De acordo com a LGPD (Lei Geral de Proteção de Dados), você tem direito a: • Acessar: Visualizar todos os seus dados a qualquer momento • Corrigir: Editar informações incorretas ou desatualizadas • Excluir: Solicitar remoção completa da conta e dados • Exportar: Baixar uma cópia de todas as suas informações • Revogar: Cancelar permissões concedidas anteriormente • Oposição: Opor-se ao processamento de determinados dados Para exercer esses direitos, entre em contato conosco através do email fornecido ao final desta política."
+          "title": "7. ARMAZENAMENTO, SEGURANÇA E TRANSFERÊNCIA INTERNACIONAL",
+          "text": "Seus dados ficam no Firebase (Google Cloud), com conexões protegidas por HTTPS/TLS e acesso restrito à sua conta autenticada. Os servidores do Google podem estar fora do Brasil; essa transferência internacional ocorre com provedores que adotam garantias de proteção compatíveis com a LGPD. Nenhum sistema é 100% seguro, mas adotamos as medidas razoáveis ao nosso alcance."
         },
         {
-          "title": "8. SERVIÇOS DE TERCEIROS",
-          "text": "O Dispo utiliza os seguintes serviços de terceiros: • Firebase Authentication: Gerenciamento seguro de contas e autenticação • Firebase Firestore: Armazenamento de dados em nuvem • Google Cloud Platform: Infraestrutura de servidores • Expo Notifications: Envio de notificações push (opcional) Estes serviços seguem suas próprias políticas de privacidade e são certificados em segurança."
+          "title": "8. RETENÇÃO DE DADOS",
+          "text": "Seus dados ficam armazenados enquanto sua conta estiver ativa. Ao excluir a conta pelo app, seus dados são removidos da nuvem imediatamente; cópias residuais em backups dos provedores são eliminadas em até 30 dias. A cópia local no seu aparelho é apagada ao sair da conta ou desinstalar o app."
         },
         {
-          "title": "9. COOKIES E TECNOLOGIAS SIMILARES",
-          "text": "O Dispo utiliza armazenamento local (AsyncStorage) para: • Manter sua sessão ativa • Salvar preferências do app • Melhorar a performance Não utilizamos cookies de rastreamento ou publicidade."
+          "title": "9. SEUS DIREITOS",
+          "text": "Pela LGPD, você pode: • Confirmar e acessar seus dados • Corrigir dados incompletos ou desatualizados • Excluir sua conta e seus dados (diretamente no app) • Solicitar uma cópia (portabilidade) dos seus dados • Revogar o consentimento • Obter informações sobre com quem seus dados são compartilhados. Para exercer direitos que não estão disponíveis diretamente no app, entre em contato pelo e-mail da seção 15."
         },
         {
-          "title": "10. PRIVACIDADE DE CRIANÇAS",
-          "text": "O Dispo não é destinado a menores de 13 anos. Não coletamos intencionalmente informações de crianças. Se você acredita que coletamos dados de uma criança inadvertidamente, entre em contato imediatamente."
+          "title": "10. SERVIÇOS DE TERCEIROS",
+          "text": "• Firebase Authentication e Cloud Firestore (Google): contas e armazenamento • Google Gemini API: geração de dicas por IA • Expo: atualizações do aplicativo e notificações locais. Cada serviço possui sua própria política de privacidade."
         },
         {
-          "title": "11. ALTERAÇÕES NESTA POLÍTICA",
-          "text": "Podemos atualizar esta Política de Privacidade periodicamente. Quando houver mudanças significativas: • A data de 'Última atualização' será modificada • Você será notificado por email ou notificação no app • As alterações entrarão em vigor 7 dias após a notificação Recomendamos revisar esta política regularmente."
+          "title": "11. ARMAZENAMENTO LOCAL",
+          "text": "O Dispo usa o armazenamento local do aparelho (AsyncStorage) para manter sua sessão, guardar preferências e permitir uso offline. Não usamos cookies nem tecnologias de rastreamento."
         },
         {
-          "title": "12. TRANSFERÊNCIAS INTERNACIONAIS",
-          "text": "Seus dados podem ser armazenados em servidores localizados em diferentes países, sempre garantindo o mesmo nível de proteção e segurança conforme as leis brasileiras e internacionais."
+          "title": "12. PRIVACIDADE DE CRIANÇAS",
+          "text": "O Dispo não é destinado a menores de 13 anos e não coleta intencionalmente dados de crianças. Adolescentes entre 13 e 18 anos devem usar o app com autorização de um responsável. Se você acredita que coletamos dados de uma criança, entre em contato para que sejam excluídos."
         },
         {
-          "title": "13. CONFORMIDADE LEGAL",
-          "text": "Esta Política está em conformidade com: • LGPD - Lei Geral de Proteção de Dados (Brasil) • Políticas de Dados do Usuário do Google Play • Termos de Serviço do Firebase/Google Cloud"
+          "title": "13. TERMOS DE USO",
+          "text": "• Aviso de saúde: o Dispo é uma ferramenta de autoconhecimento e bem-estar. Não é um dispositivo médico, não faz diagnósticos e não substitui médicos, psicólogos ou outros profissionais de saúde. Em caso de cansaço persistente, sintomas físicos ou sofrimento emocional, procure um profissional. Em emergência, ligue 192 (SAMU) ou 188 (CVV). • Sua conta: você é responsável por manter sua senha em sigilo e pelas informações que registra. • Uso aceitável: é proibido tentar acessar dados de outros usuários, burlar a segurança, sobrecarregar ou fazer engenharia reversa do serviço. • Disponibilidade: o app é oferecido \"no estado em que se encontra\", podendo passar por mudanças, interrupções ou ser descontinuado. • Responsabilidade: na extensão permitida por lei, não nos responsabilizamos por decisões tomadas com base nos insights ou dicas do app. • Podemos suspender contas que violem estes termos. • Lei aplicável: legislação brasileira, incluindo a LGPD e o Código de Defesa do Consumidor."
         },
         {
-          "title": "14. CONTATO",
-          "text": "Para dúvidas, solicitações ou reclamações sobre privacidade e proteção de dados: Email: davimateusga@gmail.com Responsável: Davi Mateus Gomes de Almeida Responderemos sua solicitação em até 5 dias úteis."
+          "title": "14. ALTERAÇÕES",
+          "text": "Podemos atualizar este documento. Quando houver mudanças relevantes, a data de \"Última atualização\" será alterada e você será avisado no app antes de as mudanças entrarem em vigor."
         },
         {
-          "title": "15. CONSENTIMENTO",
-          "text": "Ao utilizar o Dispo, você concorda com esta Política de Privacidade e com o processamento de seus dados conforme descrito. © 2026 Dispo. Todos os direitos reservados."
+          "title": "15. CONTATO",
+          "text": "Dúvidas, solicitações ou reclamações sobre privacidade: E-mail: davimateusga@gmail.com Responsável (controlador): Davi Mateus Gomes de Almeida. Respondemos em até 15 dias, conforme a LGPD."
+        },
+        {
+          "title": "16. CONSENTIMENTO",
+          "text": "Ao marcar a caixa de aceite e criar sua conta, você consente com o tratamento dos seus dados conforme descrito e concorda com estes Termos de Uso. © 2026 Dispo."
         }
       ]
     },
@@ -72,7 +85,6 @@
     "save": "Salvar",
     "delete": "Excluir",
     "edit": "Editar",
-    "close": "Fechar",
     "loading": "Carregando...",
     "success": "Sucesso!",
     "error": "Erro",
@@ -121,6 +133,10 @@
     "acceptTermsLink": "Política de Privacidade e Termos de Uso"
   },
   "home": {
+    "goalSaved": "Meta atualizada",
+    "chartEmpty": "Registre mais alguns dias para ver sua evolução aqui.",
+    "tomorrowPlan": "Plano para amanhã",
+    "coachTitle": "Seu coach",
     "welcome": "Bem-vindo",
     "registerNow": "Registrar disposição agora",
     "today": "Hoje",
@@ -160,6 +176,8 @@
     "actionSuggested": "Ação sugerida"
   },
   "checkIn": {
+    "done": "Feito",
+    "close": "Fechar",
     "title": "Como você está se sentindo?",
     "subtitle": "Selecione o período do dia",
     "selectPeriod": "Selecione um período para registrar.",
@@ -192,6 +210,9 @@
     "periodComparison": "Comparação entre manhã, tarde e noite"
   },
   "history": {
+    "filters": "Filtros",
+    "clearFilters": "Limpar",
+    "showResults": "Ver {{count}} registros",
     "title": "Histórico",
     "pageTitle": "Histórico de Disposição",
     "filter": "Filtrar",
@@ -232,6 +253,7 @@
     "missingRecordsPlural": "Faltam {{count}} registros"
   },
   "profile": {
+    "useAvatar": "Usar este avatar",
     "title": "Perfil",
     "settings": "Configurações",
     "notifications": "Notificações",
@@ -346,6 +368,17 @@
     }
   },
   "streak": {
+    "toNext": "Faltam {{count}} dias para {{tier}}",
+    "journey": "Sua jornada",
+    "tiers": {
+      "out": "Apagada",
+      "spark": "Faísca",
+      "flame": "Chama",
+      "bonfire": "Fogueira",
+      "blaze": "Labareda",
+      "comet": "Cometa",
+      "legend": "Lendária"
+    },
     "title": "Ofensiva",
     "consecutiveDays": "dias consecutivos",
     "consecutiveDay": "dia consecutivo",
@@ -392,6 +425,13 @@
     "nightMessage": "Boa noite! 🌙 Registre sua disposição do dia."
   },
   "onboarding": {
+    "subtitle": "Sua disposição, no seu tempo. Veja como o Dispo funciona:",
+    "f1Title": "3 registros por dia",
+    "f1Desc": "Manhã, tarde e noite. Leva poucos segundos e a gente te lembra na hora certa.",
+    "f2Title": "Padrões de verdade",
+    "f2Desc": "Descubra em que horários e dias sua energia rende mais.",
+    "f3Title": "Coach com IA",
+    "f3Desc": "Dicas e um plano para amanhã baseados nos seus próprios dados.",
     "welcome": "Bem-vindo, {{name}}! 👋",
     "description1": "O app enviará 3 lembretes diários (manhã, tarde e noite) para você registrar sua disposição.",
     "description2": "Acompanhe seus níveis de energia ao longo do tempo e identifique padrões para melhorar seu bem-estar.",
@@ -466,7 +506,7 @@
     "cloudSync2": "Sincronização na Nuvem:",
     "cloudSyncDesc2": "Quando você está autenticado, seus dados também são sincronizados com Firebase (Google Cloud) para backup seguro e acesso entre dispositivos.",
     "aiData": "IA:",
-    "aiDataDesc": "Requisições para gerar dicas personalizadas são feitas apenas quando você solicita.",
+    "aiDataDesc": "Quando você registra sua energia, seus registros recentes e estatísticas de hábitos são enviados ao Google Gemini para gerar as dicas do coach. Seu nome e e-mail não são enviados.",
     "dataEncryption": "Todos os dados são criptografados em trânsito. Você controla seu acesso através de autenticação segura.",
     "contactFeedback": "Contato & Feedback",
     "feedbackText": "Gostaria de enviar feedback ou sugerir uma feature? Envie um email para: feedback@dispo.app"
@@ -483,6 +523,20 @@
     "focusLabel": "Como planejar um bloco de foco curto"
   },
   "insights": {
+    "tips": {
+      "lowNow": "🌙 Sua energia está baixa. Faça uma pausa e respire fundo por 2 minutos.",
+      "hydrateNow": "💧 Você pode estar desidratado. Beba um copo de água agora.",
+      "nightDrop": "🌙 À noite sua energia cai. Reduza a cafeína depois das 15h e durma 15 min mais cedo.",
+      "weakMorning": "☀️ Suas manhãs estão fracas. Beba água ao acordar e pegue um pouco de sol.",
+      "hardAfternoon": "⚡ Suas tardes estão difíceis. Um lanche com proteína às 15h pode ajudar.",
+      "move": "🏃 10 minutos de caminhada leve podem aumentar sua disposição em 2 a 3 pontos.",
+      "sleep": "😴 Você pode estar precisando de mais sono. Tente dormir 8 horas.",
+      "balanced": "✨ Você está equilibrado! Mantenha a rotina e adicione um pouco de movimento.",
+      "usePeak": "🎯 Use seu pico de energia para as tarefas mais importantes.",
+      "great": "⚡ Energia excelente! Aproveite o pico para o que exige mais de você.",
+      "repeat": "📈 Identifique o que funcionou hoje e repita amanhã."
+    },
+    "habitImpact": "Nos dias com {{habit}}, sua energia média é {{withAvg}} (contra {{withoutAvg}} sem).",
     "generating": "Gerando dicas...",
     "generatingDesc": "Pedindo sugestoes personalizadas para a IA",
     "energyPattern": "Padrão de Energia",
@@ -556,6 +610,15 @@
     "minimum": "Mínima"
   },
   "avatars": {
+    "avatar_22": "Chama",
+    "avatar_23": "Pôr do sol",
+    "avatar_24": "Meditação",
+    "avatar_25": "Corrida",
+    "avatar_26": "Música",
+    "avatar_27": "Livro",
+    "avatar_28": "Equilíbrio",
+    "avatar_29": "Folha",
+    "avatar_30": "Cristal",
     "avatar_1": "Furacão",
     "avatar_2": "Sol",
     "avatar_3": "Bateria",

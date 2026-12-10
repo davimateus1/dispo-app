@@ -7,7 +7,6 @@ import {
   KeyboardAvoidingView,
   Platform,
   ScrollView,
-  Alert,
   Pressable,
 } from "react-native";
 import { useRouter } from "expo-router";
@@ -18,6 +17,10 @@ import { Checkbox } from "@/components/Checkbox";
 import { TermsModal } from "@/components/TermsModal";
 import { useAuth } from "@/hooks/AuthContext";
 import { useTheme } from "@/theme/ThemeProvider";
+import { showDialog } from "@/components/Dialog";
+import { cardElevation, heroGradient, type ThemeMode } from "@/theme/colors";
+import { LinearGradient } from "expo-linear-gradient";
+import Animated, { ZoomIn } from "react-native-reanimated";
 
 export default function RegisterScreen() {
   const [name, setName] = useState("");
@@ -33,8 +36,8 @@ export default function RegisterScreen() {
   const { t } = useTranslation();
   const { signUp } = useAuth();
   const router = useRouter();
-  const { colors } = useTheme();
-  const styles = useMemo(() => createStyles(colors), [colors]);
+  const { colors, mode } = useTheme();
+  const styles = useMemo(() => createStyles(colors, mode), [colors, mode]);
 
   const handleRegister = async () => {
     if (
@@ -43,39 +46,27 @@ export default function RegisterScreen() {
       !password.trim() ||
       !confirmPassword.trim()
     ) {
-      Alert.alert(t("common.error"), t("auth.fillAllFields"));
-      return;
-    }
-
-    if (!acceptedTerms) {
-      Alert.alert(
-        "Atenção",
-        "Você precisa aceitar a Política de Privacidade para criar uma conta.",
-      );
+      showDialog(t("common.error"), t("auth.fillAllFields"));
       return;
     }
 
     if (password !== confirmPassword) {
-      Alert.alert(t("common.error"), t("auth.passwordsDontMatch"));
+      showDialog(t("common.error"), t("auth.passwordsDontMatch"));
       return;
     }
 
     if (password.length < 6) {
-      Alert.alert(t("common.error"), t("auth.passwordMinLength"));
+      showDialog(t("common.error"), t("auth.passwordMinLength"));
       return;
     }
 
     setLoading(true);
     try {
       await signUp(name.trim(), email.trim(), password);
-      Alert.alert(t("common.success"), t("auth.accountCreated"), [
-        {
-          text: "OK",
-          onPress: () => router.replace("/login"),
-        },
-      ]);
+      // Signed in already: the welcome screen is the confirmation.
+      router.replace("/onboarding");
     } catch (error: any) {
-      Alert.alert(t("auth.registerError"), error.message);
+      showDialog(t("auth.registerError"), error.message);
     } finally {
       setLoading(false);
     }
@@ -91,7 +82,16 @@ export default function RegisterScreen() {
         keyboardShouldPersistTaps="handled"
       >
         <View style={styles.header}>
-          <Ionicons name="flash" size={64} color={colors.primary} />
+          <Animated.View entering={ZoomIn.duration(350)}>
+            <LinearGradient
+              colors={heroGradient(mode)}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 1 }}
+              style={styles.logoBadge}
+            >
+              <Ionicons name="flash" size={40} color="#FFFFFF" />
+            </LinearGradient>
+          </Animated.View>
           <Text style={styles.title}>{t("auth.createAccount")}</Text>
           <Text style={styles.subtitle}>{t("auth.startMonitoring")}</Text>
         </View>
@@ -226,7 +226,7 @@ export default function RegisterScreen() {
   );
 }
 
-const createStyles = (colors: ReturnType<typeof useTheme>["colors"]) =>
+const createStyles = (colors: ReturnType<typeof useTheme>["colors"], mode: ThemeMode) =>
   StyleSheet.create({
     container: {
       flex: 1,
@@ -237,6 +237,18 @@ const createStyles = (colors: ReturnType<typeof useTheme>["colors"]) =>
       paddingHorizontal: 24,
       paddingTop: 60,
       paddingBottom: 40,
+    },
+    logoBadge: {
+      width: 84,
+      height: 84,
+      borderRadius: 26,
+      alignItems: "center",
+      justifyContent: "center",
+      shadowColor: colors.hero[0],
+      shadowOffset: { width: 0, height: 10 },
+      shadowOpacity: 0.3,
+      shadowRadius: 18,
+      elevation: 8,
     },
     header: {
       alignItems: "center",
@@ -266,9 +278,8 @@ const createStyles = (colors: ReturnType<typeof useTheme>["colors"]) =>
     },
     input: {
       backgroundColor: colors.cardBackground,
-      borderWidth: 1,
-      borderColor: colors.border,
-      borderRadius: 12,
+      borderRadius: 14,
+      ...cardElevation(mode),
       paddingHorizontal: 16,
       paddingVertical: 14,
       fontSize: 16,
@@ -278,9 +289,8 @@ const createStyles = (colors: ReturnType<typeof useTheme>["colors"]) =>
       flexDirection: "row",
       alignItems: "center",
       backgroundColor: colors.cardBackground,
-      borderWidth: 1,
-      borderColor: colors.border,
-      borderRadius: 12,
+      borderRadius: 14,
+      ...cardElevation(mode),
     },
     passwordInput: {
       flex: 1,
