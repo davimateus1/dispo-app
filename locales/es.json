@@ -276,6 +276,9 @@
     "missingRecordsPlural": "Faltan {{count}} registros"
   },
   "profile": {
+    "exportData": "Exportar mis datos",
+    "exportDataSubtitle": "Descarga una copia de todo",
+    "exportError": "No se pudo exportar. Inténtalo de nuevo.",
     "useAvatar": "Usar este avatar",
     "title": "Perfil",
     "settings": "Configuración",

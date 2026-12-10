@@ -3,6 +3,7 @@ import {
   Text,
   StyleSheet,
   TouchableOpacity,
+  ActivityIndicator,
   ScrollView,
   Pressable,
 } from "react-native";
@@ -25,6 +26,7 @@ import { AuthService } from "@/services/auth";
 import { AvatarSelector } from "@/components/AvatarSelector";
 import { AvatarArt } from "@/components/AvatarArt";
 import { Sheet } from "@/components/Sheet";
+import { exportUserData } from "@/services/exportData";
 import { showToast } from "@/components/Toast";
 import { useEnergyDataContext } from "@/hooks/EnergyDataContext";
 
@@ -40,6 +42,7 @@ export default function ProfileScreen() {
   const [selectedAvatarId, setSelectedAvatarId] = useState("avatar_1");
   const [showAvatarSelector, setShowAvatarSelector] = useState(false);
   const [showLanguageSelector, setShowLanguageSelector] = useState(false);
+  const [exporting, setExporting] = useState(false);
   const styles = useMemo(() => createStyles(colors, mode), [colors, mode]);
 
 
@@ -108,6 +111,18 @@ export default function ProfileScreen() {
         },
       },
     ]);
+  };
+
+  const handleExport = async () => {
+    setExporting(true);
+    try {
+      await exportUserData();
+    } catch (error) {
+      console.warn("Export failed:", error);
+      showToast(t("profile.exportError"), "error");
+    } finally {
+      setExporting(false);
+    }
   };
 
   const handleClearData = () => {
@@ -382,6 +397,26 @@ export default function ProfileScreen() {
               <Text style={styles.sectionTitle}>{t("profile.account")}</Text>
 
               <View style={styles.group}>
+              <TouchableOpacity
+                style={styles.option}
+                activeOpacity={0.7}
+                onPress={handleExport}
+                disabled={exporting}
+              >
+                <View style={[styles.optionIcon, { backgroundColor: tint(colors.primary) }]}>
+                  {exporting ? (
+                    <ActivityIndicator size="small" color={colors.primary} />
+                  ) : (
+                    <Ionicons name="download-outline" size={20} color={colors.primary} />
+                  )}
+                </View>
+                <View style={styles.optionText}>
+                  <Text style={styles.optionTitle}>{t("profile.exportData")}</Text>
+                  <Text style={styles.optionSubtitle}>{t("profile.exportDataSubtitle")}</Text>
+                </View>
+                <Ionicons name="chevron-forward" size={20} color={colors.textSecondary} />
+              </TouchableOpacity>
+
               <TouchableOpacity
                 style={styles.option}
                 activeOpacity={0.7}

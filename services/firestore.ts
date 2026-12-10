@@ -585,6 +585,36 @@ export const FirestoreService = {
   },
 
   /**
+   * LGPD portability: everything stored for the current user, as plain JSON.
+   */
+  async exportUserData(): Promise<Record<string, unknown>> {
+    const user = AuthService.getCurrentUser();
+    if (!user) throw new Error("Usuário não autenticado");
+    const uid = user.uid;
+    const docs = async (name: string) =>
+      (await getDocs(collection(firestore, "users", uid, name))).docs.map((d) => ({
+        id: d.id,
+        ...d.data(),
+      }));
+    const profile = await getDoc(doc(firestore, "users", uid));
+    return {
+      exportedAt: new Date().toISOString(),
+      account: {
+        uid,
+        email: user.email,
+        name: user.displayName,
+        createdAt: user.metadata.creationTime,
+        providers: user.providerData.map((p) => p.providerId),
+      },
+      profile: profile.exists() ? profile.data() : null,
+      energyEntries: await docs("energyEntries"),
+      habits: await docs("habits"),
+      settings: await docs("settings"),
+      data: await docs("data"),
+    };
+  },
+
+  /**
    * Salva o ID do avatar do usuário
    */
   async saveUserAvatarId(userId: string, avatarId: string): Promise<void> {
