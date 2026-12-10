@@ -17,7 +17,7 @@ import { useTheme } from "@/theme/ThemeProvider";
 import { getLocalDateKey } from "@/utils/dateUtils";
 import { NotificationService } from "@/services/notifications";
 import { lastFreezeInCooldown, FREEZE_COOLDOWN_DAYS } from "@/utils/streakFreeze";
-import { useCountUp } from "@/hooks/useCountUp";
+import { AnimatedNumber } from "@/components/AnimatedNumber";
 
 const REQUIRED_PER_DAY = 3;
 
@@ -61,7 +61,6 @@ export function StreakBadge({ overrideStreak }: { overrideStreak?: number } = {}
   const lastFreeze = lastFreezeInCooldown(frozenDays);
   const tier = tierFor(streak);
   const next = nextTier(streak);
-  const shown = useCountUp(streak, open);
   const today = getLocalDateKey(new Date());
   const loggedToday = new Set(entries.filter((e) => e.date === today).map((e) => e.period));
 
@@ -85,13 +84,21 @@ export function StreakBadge({ overrideStreak }: { overrideStreak?: number } = {}
 
   if (!i18n.isInitialized) return null;
 
-  const message =
+  // Today's status as a card, same shape as the protection card below it.
+  const status =
     missingToday > 0
-      ? t("streak.missingToday", {
-          count: missingToday,
-          type: missingToday === 1 ? t("streak.record") : t("streak.records"),
-        })
-      : `${t("streak.congratulations")} ${t("streak.fireSecured")}`;
+      ? {
+          tone: colors.afternoon,
+          icon: "time-outline" as const,
+          title: t("streak.statusMissing", { count: missingToday }),
+          hint: t("streak.statusMissingHint"),
+        }
+      : {
+          tone: colors.success,
+          icon: "checkmark-circle" as const,
+          title: t("streak.statusDone"),
+          hint: t("streak.statusDoneHint"),
+        };
 
   return (
     <View ref={tourTarget} collapsable={false}>
@@ -122,7 +129,12 @@ export function StreakBadge({ overrideStreak }: { overrideStreak?: number } = {}
       >
         <View style={styles.hero}>
           <StreakFlame tier={tier} size={112} />
-          <Text style={[styles.heroCount, { color: tier.flame.outer[1] }]}>{shown}</Text>
+          <AnimatedNumber
+            value={streak}
+            height={62}
+            delay={280}
+            style={[styles.heroCount, { color: tier.flame.outer[1] }]}
+          />
           <Text style={styles.heroLabel}>
             {streak === 1 ? t("streak.consecutiveDay") : t("streak.consecutiveDays")}
           </Text>
@@ -153,7 +165,13 @@ export function StreakBadge({ overrideStreak }: { overrideStreak?: number } = {}
           </View>
         )}
 
-        <Text style={styles.message}>{message}</Text>
+        <View style={[styles.freeze, { backgroundColor: tint(status.tone, 0.12) }]}>
+          <Ionicons name={status.icon} size={22} color={status.tone} />
+          <View style={{ flex: 1 }}>
+            <Text style={styles.freezeTitle}>{status.title}</Text>
+            <Text style={styles.freezeHint}>{status.hint}</Text>
+          </View>
+        </View>
 
         {streak > 0 && (
           <View style={[styles.freeze, { backgroundColor: tint(colors.night, 0.1) }]}>
@@ -222,7 +240,7 @@ export function StreakBadge({ overrideStreak }: { overrideStreak?: number } = {}
 
 const createStyles = (colors: ReturnType<typeof useTheme>["colors"]) =>
   StyleSheet.create({
-    freeze: { flexDirection: "row", alignItems: "center", gap: 12, padding: 14, borderRadius: 16, marginTop: 4 },
+    freeze: { flexDirection: "row", alignItems: "center", gap: 12, padding: 14, borderRadius: 16, marginTop: 12 },
     freezeTitle: { fontSize: 15, fontWeight: "700", color: colors.text },
     freezeHint: { fontSize: 13, color: colors.textSecondary, marginTop: 2, lineHeight: 18 },
     badge: {
@@ -253,7 +271,6 @@ const createStyles = (colors: ReturnType<typeof useTheme>["colors"]) =>
     step: { alignItems: "center", gap: 6 },
     stepIcon: { width: 42, height: 42, borderRadius: 14, alignItems: "center", justifyContent: "center" },
     stepDays: { fontSize: 11, fontWeight: "700", color: colors.muted },
-    message: { fontSize: 15, lineHeight: 22, color: colors.text, textAlign: "center", marginTop: 16 },
     progressLabel: {
       fontSize: 13,
       fontWeight: "700",

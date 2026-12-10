@@ -10,7 +10,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { StreakFlame } from "@/components/streak/StreakFlame";
 import { Flame } from "@/components/streak/Flame";
 import { shareView } from "@/services/shareImage";
-import { useCountUp } from "@/hooks/useCountUp";
+import { AnimatedNumber } from "@/components/AnimatedNumber";
 import { STREAK_TIERS, type StreakTier } from "@/utils/streakTiers";
 import { lightColors } from "@/theme/colors";
 
@@ -51,7 +51,6 @@ function Celebration({ tier, streak, levelUp, onClose }: State & { onClose: () =
   const insets = useSafeAreaInsets();
   const [sharing, setSharing] = useState(false);
   const posterRef = useRef<ComponentRef<typeof View>>(null);
-  const count = useCountUp(streak);
 
   const share = async () => {
     setSharing(true);
@@ -121,9 +120,7 @@ function Celebration({ tier, streak, levelUp, onClose }: State & { onClose: () =
 
             <View style={styles.center}>
               <StreakFlame tier={tier} size={96} />
-              <Text style={styles.count} accessibilityLabel={String(streak)}>
-                {count}
-              </Text>
+              <AnimatedNumber value={streak} height={96} delay={350} style={styles.count} />
               <Text style={styles.days}>{t("celebrate.daysLabel", { count: streak })}</Text>
               <Animated.Text entering={FadeInDown.delay(500).duration(450)} style={styles.line}>
                 {t(`celebrate.lines.${tier.id}`)}
@@ -209,7 +206,6 @@ const styles = StyleSheet.create({
     color: "#fff",
     fontSize: 88,
     fontWeight: "900",
-    lineHeight: 96,
     marginTop: -8,
     fontVariant: ["tabular-nums"],
   },

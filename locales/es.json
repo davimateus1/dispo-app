@@ -472,7 +472,12 @@
     "freezeUsedOn": "Protección usada el {{date}}",
     "freezeBack_one": "Vuelve en {{count}} día.",
     "freezeBack_other": "Vuelve en {{count}} días.",
-    "freezeUsed": "Protección usada: tu racha de {{count}} días se salvó"
+    "freezeUsed": "Protección usada: tu racha de {{count}} días se salvó",
+    "statusMissing_one": "Falta {{count}} registro hoy",
+    "statusMissing_other": "Faltan {{count}} registros hoy",
+    "statusMissingHint": "Registra los 3 períodos para mantener la racha.",
+    "statusDone": "¡Día asegurado!",
+    "statusDoneHint": "Registraste los 3 períodos. Tu racha está segura."
   },
   "notifications": {
     "title": "Notificaciones",

@@ -472,7 +472,12 @@
     "freezeUsedOn": "Protection used on {{date}}",
     "freezeBack_one": "Back in {{count}} day.",
     "freezeBack_other": "Back in {{count}} days.",
-    "freezeUsed": "Protection used: your {{count}}-day streak was saved"
+    "freezeUsed": "Protection used: your {{count}}-day streak was saved",
+    "statusMissing_one": "{{count}} check-in left today",
+    "statusMissing_other": "{{count}} check-ins left today",
+    "statusMissingHint": "Log all 3 periods to keep your streak.",
+    "statusDone": "Day secured!",
+    "statusDoneHint": "You logged all 3 periods. Your streak is safe."
   },
   "notifications": {
     "title": "Notifications",

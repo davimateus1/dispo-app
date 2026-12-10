@@ -472,7 +472,12 @@
     "freezeUsedOn": "Proteção usada em {{date}}",
     "freezeBack_one": "Volta em {{count}} dia.",
     "freezeBack_other": "Volta em {{count}} dias.",
-    "freezeUsed": "Proteção usada: sua ofensiva de {{count}} dias foi salva"
+    "freezeUsed": "Proteção usada: sua ofensiva de {{count}} dias foi salva",
+    "statusMissing_one": "Falta {{count}} registro hoje",
+    "statusMissing_other": "Faltam {{count}} registros hoje",
+    "statusMissingHint": "Registre os 3 períodos para manter a ofensiva.",
+    "statusDone": "Dia garantido!",
+    "statusDoneHint": "Você registrou os 3 períodos. Sua ofensiva está segura."
   },
   "notifications": {
     "title": "Notificações",
