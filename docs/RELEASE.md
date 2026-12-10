@@ -29,6 +29,10 @@ Pacote Android / bundle iOS: `com.disposoapp.official`.
   - cole **todas** em Firebase > Configurações do projeto > App Android > *Adicionar impressão digital*;
   - baixe o `google-services.json` de novo depois disso.
 
+- [ ] **Plano Blaze + alerta de orçamento (obrigatório para lançar):** a cota grátis do Gemini é por
+      projeto (soma todos os usuários) e acabou só com os testes. Console > Uso e faturamento > Blaze;
+      depois Google Cloud > Faturamento > Orçamentos: alerta em US$ 5.
+
 ## 3. Publicar regras do Firestore e páginas legais
 
 ```sh

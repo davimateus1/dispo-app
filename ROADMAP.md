@@ -64,11 +64,11 @@ Status: ✅ pronto · ✅🔑 pronto, liga com as chaves (`docs/RELEASE.md`) · 
 - ✅ **Objetivo no onboarding** (P): a pessoa escolhe o foco (sono, foco, ansiedade, treino) e o coach personaliza a linguagem e as sugestões.
 
 ### Dados que explicam a energia
-- 🔧 **Integração com Health Connect (Android) e Apple Health (iOS)** (G): sono, passos e frequência cardíaca, para o coach poder dizer "nas noites com mais de 7h de sono, sua manhã rende 1,8 ponto a mais". É o maior diferencial competitivo da 2.0.
+- ➡️ **2.1 — Integração com Health Connect (Android) e Apple Health (iOS)** (G): fica para depois do lançamento porque exige a declaração de dados de saúde na Play Console (análise da Google), termos e Data Safety novos. sono, passos e frequência cardíaca, para o coach poder dizer "nas noites com mais de 7h de sono, sua manhã rende 1,8 ponto a mais". É o maior diferencial competitivo da 2.0.
 - ✅ **Hábitos personalizados** (M): criar hábitos próprios além dos 4 fixos e ver o impacto de cada um na energia.
 
 ### Engajamento
-- 🔧 **Widget na tela inicial** (M): check-in em um toque e a ofensiva visível sem abrir o app.
+- ✅ **Widget na tela inicial** (M), Android: check-in em um toque e a ofensiva visível sem abrir o app.
 - ✅ **Lembretes inteligentes** (M): aprender o horário em que a pessoa costuma registrar e lembrar nesse horário, e não em um horário fixo.
 - ✅ **Proteção de ofensiva** (P): "congelar" um dia sem perder a sequência (benefício do premium).
 - ✅ **Compartilhar conquistas** (P): imagem bonita com o nível da ofensiva, para crescimento orgânico.
@@ -123,5 +123,5 @@ Status: ✅ pronto · ✅🔑 pronto, liga com as chaves (`docs/RELEASE.md`) · 
 2. **Sprint 2 (P0):** itens 6–10, para chegar a um build publicável.
 3. **Sprint 3:** Dispo+ (RevenueCat e paywall), proteção de ofensiva, celebração de marco.
 4. **Sprint 4:** chat com o coach e relatório semanal.
-5. **Sprint 5:** Health Connect / Apple Health e widget.
+5. **Sprint 5:** widget ✅. Health Connect / Apple Health → **2.1**.
 6. **Lançamento da 2.0**, com P2 conforme as métricas.

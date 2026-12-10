@@ -24,7 +24,10 @@ Em poucos segundos, registre como está sua disposição de manhã, à tarde e �
 Uma nota de 0 a 10 e, se quiser, um comentário. Pronto.
 
 ✨ COACH COM IA
-Um coach que lê os seus números de verdade: "nos dias com movimento, sua energia média é 7.1 (contra 5.6 sem)". Nada de dica genérica — só padrões que os seus dados confirmam.
+Um coach que lê os seus números de verdade: "nos dias com movimento, sua energia média é 7.1 (contra 5.6 sem)". Nada de dica genérica — só padrões que os seus dados confirmam. Converse com ele sobre a sua rotina e receba um plano para cada período do dia.
+
+📱 WIDGET NA TELA INICIAL
+Sua ofensiva e os registros de hoje sempre à vista. Um toque e você já está registrando.
 
 🔥 OFENSIVA QUE MOTIVA
 Complete os três períodos do dia e mantenha sua sequência. Cada marco desbloqueia uma nova chama, da faísca à lenda.
@@ -61,7 +64,10 @@ In seconds, log how your energy feels in the morning, afternoon and night. Tick 
 A 0–10 score and an optional note. Done.
 
 ✨ AI COACH
-A coach that reads your real numbers: "on days with movement, your average energy is 7.1 (vs 5.6 without)". No generic tips — only patterns your data supports.
+A coach that reads your real numbers: "on days with movement, your average energy is 7.1 (vs 5.6 without)". No generic tips — only patterns your data supports. Chat with it about your routine and get a plan for each part of the day.
+
+📱 HOME-SCREEN WIDGET
+Your streak and today's check-ins always in sight. One tap and you're logging.
 
 🔥 STREAKS THAT MOTIVATE
 Complete all three periods of the day to keep your streak. Every milestone unlocks a new flame, from spark to legend.
@@ -83,6 +89,6 @@ Dispo is a wellness and self-awareness tool. It is not a substitute for medical 
 
 ## Notas da versão 2.0.0
 
-**pt-BR:** Dispo 2.0: visual totalmente novo, coach com IA baseado nos seus padrões, entrar com Google e Apple, nova ofensiva com marcos, tour guiado, exportação dos seus dados e muito mais estabilidade.
+**pt-BR:** Dispo 2.0: visual totalmente novo, coach com IA baseado nos seus padrões (com chat), widget, resumo semanal, lembretes inteligentes, entrar com Google e Apple, nova ofensiva com marcos, tour guiado, exportação dos seus dados e muito mais estabilidade.
 
-**en-US:** Dispo 2.0: a brand-new look, an AI coach based on your own patterns, Google and Apple sign-in, new streak milestones, a guided tour, data export and a lot more stability.
+**en-US:** Dispo 2.0: a brand-new look, an AI coach based on your own patterns (with chat), a widget, a weekly summary, smart reminders, Google and Apple sign-in, new streak milestones, a guided tour, data export and a lot more stability.
