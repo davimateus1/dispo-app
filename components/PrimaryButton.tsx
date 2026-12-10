@@ -1,10 +1,7 @@
-import {
-  TouchableOpacity,
-  Text,
-  StyleSheet,
-  ActivityIndicator,
-} from "react-native";
+import { Pressable, Text, StyleSheet, ActivityIndicator } from "react-native";
 import { useMemo } from "react";
+import { LinearGradient } from "expo-linear-gradient";
+import Animated, { useAnimatedStyle, useSharedValue, withSpring } from "react-native-reanimated";
 import { useTheme } from "@/theme/ThemeProvider";
 
 interface PrimaryButtonProps {
@@ -14,53 +11,63 @@ interface PrimaryButtonProps {
   disabled?: boolean;
 }
 
-export function PrimaryButton({
-  title,
-  onPress,
-  loading,
-  disabled,
-}: PrimaryButtonProps) {
-  const { colors } = useTheme();
+export function PrimaryButton({ title, onPress, loading, disabled }: PrimaryButtonProps) {
+  const { colors, mode } = useTheme();
   const styles = useMemo(() => createStyles(colors), [colors]);
+  const scale = useSharedValue(1);
+  const pressStyle = useAnimatedStyle(() => ({ transform: [{ scale: scale.value }] }));
+  const inactive = disabled && !loading;
 
   return (
-    <TouchableOpacity
-      style={[styles.button, disabled && styles.disabled]}
-      onPress={onPress}
-      disabled={disabled || loading}
-      activeOpacity={0.85}
-    >
-      {loading ? (
-        <ActivityIndicator color={colors.onPrimary} />
-      ) : (
-        <Text style={styles.text}>{title}</Text>
-      )}
-    </TouchableOpacity>
+    <Animated.View style={[pressStyle, !inactive && mode === "light" && styles.glow]}>
+      <Pressable
+        onPress={onPress}
+        onPressIn={() => (scale.value = withSpring(0.97, { damping: 20 }))}
+        onPressOut={() => (scale.value = withSpring(1, { damping: 12 }))}
+        disabled={disabled || loading}
+        accessibilityRole="button"
+        accessibilityState={{ disabled: !!disabled, busy: !!loading }}
+      >
+        {inactive ? (
+          // Disabled: flat, neutral and clearly not tappable.
+          <Animated.View style={[styles.button, { backgroundColor: colors.surface }]}>
+            <Text style={[styles.text, { color: colors.muted }]}>{title}</Text>
+          </Animated.View>
+        ) : (
+          <LinearGradient
+            colors={colors.button}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 1 }}
+            style={styles.button}
+          >
+            {loading ? (
+              <ActivityIndicator color="#FFFFFF" />
+            ) : (
+              <Text style={styles.text}>{title}</Text>
+            )}
+          </LinearGradient>
+        )}
+      </Pressable>
+    </Animated.View>
   );
 }
 
 const createStyles = (colors: ReturnType<typeof useTheme>["colors"]) =>
   StyleSheet.create({
+    glow: {
+      borderRadius: 16,
+      shadowColor: colors.hero[0],
+      shadowOffset: { width: 0, height: 6 },
+      shadowOpacity: 0.22,
+      shadowRadius: 12,
+      elevation: 3,
+    },
     button: {
-      backgroundColor: colors.primary,
-      paddingVertical: 16,
+      minHeight: 56,
       paddingHorizontal: 32,
-      borderRadius: 14,
+      borderRadius: 16,
       alignItems: "center",
       justifyContent: "center",
-      minHeight: 56,
-      shadowColor: "rgba(21, 128, 61, 0.18)",
-      shadowOffset: { width: 0, height: 10 },
-      shadowOpacity: 0.25,
-      shadowRadius: 18,
-      elevation: 6,
     },
-    disabled: {
-      opacity: 0.5,
-    },
-    text: {
-      color: colors.onPrimary,
-      fontSize: 16,
-      fontWeight: "700",
-    },
+    text: { color: "#FFFFFF", fontSize: 16, fontWeight: "700", letterSpacing: 0.2 },
   });

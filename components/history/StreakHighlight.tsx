@@ -1,9 +1,14 @@
 import { useEffect, useMemo, useRef } from "react";
-import { Animated, View, Text, StyleSheet } from "react-native";
+import { Animated, View, Text, StyleSheet, Pressable } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useTranslation } from "react-i18next";
 import { useTheme } from "@/theme/ThemeProvider";
 import { getStreakColor, getStreakVisuals } from "@/utils/streakUtils";
+import { LinearGradient } from "expo-linear-gradient";
+import { Flame } from "@/components/streak/Flame";
+import { tierFor } from "@/utils/streakTiers";
+import { heroGradient } from "@/theme/colors";
+import { showCelebration } from "@/components/streak/Celebration";
 
 type Props = {
   streak: number;
@@ -17,7 +22,7 @@ export function StreakHighlight({
   needsAttention,
 }: Props) {
   const attentionColorAnim = useRef(new Animated.Value(0)).current;
-  const { colors } = useTheme();
+  const { colors, mode } = useTheme();
   const { t } = useTranslation();
   const styles = useMemo(() => createStyles(colors), [colors]);
   const visuals = getStreakVisuals(streak, colors);
@@ -72,17 +77,22 @@ export function StreakHighlight({
         },
       ]}
     >
-      <View style={styles.iconWrapper}>
-        <Ionicons
-          name={streak > 0 ? "flame" : "flame-outline"}
-          size={visuals.size}
-          color="#fff"
+      {/* Brand gradient at every tier; the flame icon carries the tier. */}
+      <LinearGradient
+        colors={heroGradient(mode)}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 1 }}
+        style={[StyleSheet.absoluteFill, { borderRadius: 20 }]}
         />
+      <View style={styles.iconWrapper}>
+        <View style={styles.flameBox}>
+          <Flame palette={tierFor(streak).flame} size={30} />
+        </View>
       </View>
       <View style={styles.content}>
         <Text style={styles.value}>{streak}</Text>
         <Text style={styles.label}>
-          {streak === 1 ? t("history.singleDay") : t("history.multipleDays")}
+          {streak === 1 ? t("history.singleDay") : t("history.multipleDays")} · {t(`streak.tiers.${tierFor(streak).id}`)}
         </Text>
         {needsAttention && (
           <Text style={styles.warningText}>
@@ -92,6 +102,17 @@ export function StreakHighlight({
           </Text>
         )}
       </View>
+      {streak > 0 && (
+        <Pressable
+          onPress={() => showCelebration(tierFor(streak), streak, false)}
+          accessibilityRole="button"
+          accessibilityLabel={t("celebrate.share")}
+          hitSlop={8}
+          style={({ pressed }) => [styles.shareButton, pressed && { opacity: 0.7 }]}
+        >
+          <Ionicons name="share-social-outline" size={20} color="#fff" />
+        </Pressable>
+      )}
       {needsAttention && (
         <Animated.View
           style={[
@@ -112,8 +133,8 @@ export function StreakHighlight({
 const createStyles = (colors: ReturnType<typeof useTheme>["colors"]) =>
   StyleSheet.create({
     card: {
-      borderRadius: 12,
-      padding: 16,
+      borderRadius: 20,
+      padding: 20,
       flexDirection: "row",
       alignItems: "center",
       gap: 12,
@@ -130,6 +151,22 @@ const createStyles = (colors: ReturnType<typeof useTheme>["colors"]) =>
       justifyContent: "center",
     },
     content: { flex: 1 },
+    shareButton: {
+      width: 40,
+      height: 40,
+      borderRadius: 12,
+      backgroundColor: "rgba(255,255,255,0.16)",
+      alignItems: "center",
+      justifyContent: "center",
+    },
+    flameBox: {
+      width: 52,
+      height: 52,
+      borderRadius: 16,
+      backgroundColor: "rgba(255,255,255,0.16)",
+      alignItems: "center",
+      justifyContent: "center",
+    },
     value: { fontSize: 24, fontWeight: "700", color: "#fff", marginBottom: 2 },
     label: { fontSize: 13, color: "rgba(255,255,255,0.8)", fontWeight: "500" },
     warningText: {

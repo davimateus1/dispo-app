@@ -1,12 +1,13 @@
-import { View, Text, StyleSheet, FlatList, ScrollView } from "react-native";
+import { View, Text, StyleSheet, FlatList, ScrollView, Pressable } from "react-native";
+import { Ionicons } from "@expo/vector-icons";
+import Animated, { FadeInDown } from "react-native-reanimated";
 import { useCallback, useMemo, useState } from "react";
-import { useFocusEffect } from "expo-router";
+import { useFocusEffect, useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
-import { useEnergyData } from "@/hooks/useEnergyData";
-import { SkeletonCard } from "@/components/Skeleton";
+import { useEnergyDataContext } from "@/hooks/EnergyDataContext";
+import { HistorySkeleton } from "@/components/Skeleton";
 import type { EnergyEntry, Period } from "@/types";
 import { useTheme } from "@/theme/ThemeProvider";
-import { calculateStreak } from "@/utils/streakUtils";
 import { getLocalDateKey } from "@/utils/dateUtils";
 import { StatsSummary } from "@/components/history/StatsSummary";
 import { StreakHighlight } from "@/components/history/StreakHighlight";
@@ -15,6 +16,9 @@ import { TrendCard } from "@/components/history/TrendCard";
 import { TrendChart } from "@/components/history/TrendChart";
 import { FilterChips } from "@/components/history/FilterChips";
 import { EntryCard } from "@/components/history/EntryCard";
+import { Sheet } from "@/components/Sheet";
+import { PrimaryButton } from "@/components/PrimaryButton";
+import { usePremium } from "@/hooks/PremiumContext";
 
 type EnergyLevel = "all" | "high" | "medium" | "low";
 type SortBy = "recent" | "highest" | "lowest";
@@ -22,8 +26,17 @@ type DateRange = "all" | "7days" | "30days";
 
 export default function HistoryScreen() {
   const { t, i18n } = useTranslation();
-  const { entries, refresh } = useEnergyData();
-  const [isInitialLoad, setIsInitialLoad] = useState(true);
+  const { entries: allEntries, refresh, loading, streak: currentStreak } = useEnergyDataContext();
+  // Free plan: the last 30 days; older check-ins stay saved and come back with Dispo+.
+  const { isPremium } = usePremium();
+  const router = useRouter();
+  const entries = useMemo(() => {
+    if (isPremium) return allEntries;
+    const since = Date.now() - 30 * 24 * 3600_000;
+    return allEntries.filter((e) => e.timestamp >= since);
+  }, [allEntries, isPremium]);
+  const hiddenCount = allEntries.length - entries.length;
+  const [showFilters, setShowFilters] = useState(false);
   const [selectedPeriod, setSelectedPeriod] = useState<Period | "all">("all");
   const [selectedEnergyLevel, setSelectedEnergyLevel] =
     useState<EnergyLevel>("all");
@@ -80,7 +93,6 @@ export default function HistoryScreen() {
 
   useFocusEffect(
     useCallback(() => {
-      setIsInitialLoad(false);
       refresh();
     }, [refresh])
   );
@@ -141,7 +153,7 @@ export default function HistoryScreen() {
       };
     })();
 
-    const streak = calculateStreak(entries);
+    const streak = currentStreak;
 
     const { missingToday, needsAttention } = (() => {
       const counts: Record<string, number> = {};
@@ -231,7 +243,7 @@ export default function HistoryScreen() {
         const avg =
           dayEntries.length > 0
             ? Math.round(
-                (dayEntries.reduce((a, b) => a + b.score, 0) / 3) * 10
+                (dayEntries.reduce((a, b) => a + b.score, 0) / dayEntries.length) * 10
               ) / 10
             : 0;
 
@@ -266,47 +278,53 @@ export default function HistoryScreen() {
     selectedEnergyLevel,
     getEnergyLevel,
     localeCode,
+    currentStreak,
   ]);
 
-  const renderEntry = ({ item }: { item: EnergyEntry }) => (
-    <EntryCard
-      entry={item}
-      getPeriodLabel={getPeriodLabel}
-      getEnergyLevel={getEnergyLevel}
-    />
+  // First screenful cascades in; later rows appear without delay.
+  const activeFilters = [
+    dateRange !== "all",
+    sortBy !== "recent",
+    selectedPeriod !== "all",
+    selectedEnergyLevel !== "all",
+  ].filter(Boolean).length;
+
+  const renderEntry = ({ item, index }: { item: EnergyEntry; index: number }) => (
+    <Animated.View entering={FadeInDown.delay(Math.min(index, 6) * 30).duration(250)}>
+      <EntryCard
+        entry={item}
+        getPeriodLabel={getPeriodLabel}
+        getEnergyLevel={getEnergyLevel}
+      />
+    </Animated.View>
   );
 
   return (
     <View style={styles.container}>
       <View style={styles.header}>
-        <Text style={styles.title}>{t("history.pageTitle")}</Text>
         <Text style={styles.subtitle}>
           {filteredEntries.length}{" "}
           {filteredEntries.length === 1
-            ? t("history.registroFound")
-            : t("history.registrosFound")}{" "}
-          {t("history.filtered")}
-          {filteredEntries.length !== 1 ? "s" : ""}
+            ? `${t("history.registroFound")} ${t("history.filtered")}`
+            : `${t("history.registrosFound")} ${t("history.filteredPlural")}`}
         </Text>
+        <Pressable
+          onPress={() => setShowFilters(true)}
+          style={({ pressed }) => [styles.filterButton, pressed && { opacity: 0.8 }]}
+          accessibilityRole="button"
+        >
+          <Ionicons name="options-outline" size={18} color={colors.primary} />
+          <Text style={styles.filterButtonText}>{t("history.filters")}</Text>
+          {activeFilters > 0 && (
+            <View style={styles.filterBadge}>
+              <Text style={styles.filterBadgeText}>{activeFilters}</Text>
+            </View>
+          )}
+        </Pressable>
       </View>
 
-      {isInitialLoad ? (
-        <ScrollView showsVerticalScrollIndicator={false}>
-          <View style={{ paddingHorizontal: 24 }}>
-            <View style={{ flexDirection: "row", gap: 12, marginBottom: 20 }}>
-              <SkeletonCard marginVertical={8} />
-              <SkeletonCard marginVertical={8} />
-              <SkeletonCard marginVertical={8} />
-            </View>
-            <SkeletonCard marginVertical={8} />
-            <View style={{ marginBottom: 16 }} />
-            <SkeletonCard marginVertical={8} />
-            <View style={{ marginBottom: 16 }} />
-            <SkeletonCard marginVertical={8} />
-            <SkeletonCard marginVertical={8} />
-            <SkeletonCard marginVertical={8} />
-          </View>
-        </ScrollView>
+      {loading && entries.length === 0 ? (
+        <HistorySkeleton />
       ) : entries.length === 0 ? (
         <View
           style={{
@@ -340,6 +358,22 @@ export default function HistoryScreen() {
         <FlatList
           data={filteredEntries}
           renderItem={renderEntry}
+          ListFooterComponent={
+            hiddenCount > 0 ? (
+              <Pressable
+                onPress={() => router.push("/plus")}
+                accessibilityRole="button"
+                style={({ pressed }) => [styles.olderCard, pressed && { opacity: 0.8 }]}
+              >
+                <Ionicons name="lock-closed" size={20} color={colors.primary} />
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.olderTitle}>{t("plus.olderTitle", { count: hiddenCount })}</Text>
+                  <Text style={styles.olderHint}>{t("plus.olderHint")}</Text>
+                </View>
+                <Ionicons name="chevron-forward" size={18} color={colors.primary} />
+              </Pressable>
+            ) : undefined
+          }
           keyExtractor={(item) => item.id}
           contentContainerStyle={styles.list}
           showsVerticalScrollIndicator={false}
@@ -373,51 +407,13 @@ export default function HistoryScreen() {
 
               <TrendChart data={chartData} />
 
-              <FilterChips
-                title={t("history.period")}
-                options={[
-                  { label: t("history.all"), value: "all" },
-                  { label: t("history.last7Days"), value: "7days" },
-                  { label: t("history.last30Days"), value: "30days" },
-                ]}
-                value={dateRange}
-                onChange={setDateRange}
-              />
-
-              <FilterChips
-                title={t("history.sortBy")}
-                options={[
-                  { label: t("history.mostRecent"), value: "recent" },
-                  { label: t("history.highestScore"), value: "highest" },
-                  { label: t("history.lowestScore"), value: "lowest" },
-                ]}
-                value={sortBy}
-                onChange={setSortBy}
-              />
-
-              <FilterChips
-                title={t("history.timeOfDay")}
-                options={[
-                  { label: t("history.all"), value: "all" },
-                  { label: t("history.morning"), value: "morning" },
-                  { label: t("history.afternoon"), value: "afternoon" },
-                  { label: t("history.night"), value: "night" },
-                ]}
-                value={selectedPeriod}
-                onChange={setSelectedPeriod}
-              />
-
-              <FilterChips
-                title={t("history.energyLevel")}
-                options={[
-                  { label: t("history.all"), value: "all" },
-                  { label: t("history.high"), value: "high" },
-                  { label: t("history.medium"), value: "medium" },
-                  { label: t("history.low"), value: "low" },
-                ]}
-                value={selectedEnergyLevel}
-                onChange={setSelectedEnergyLevel}
-              />
+              {/* Separates the overview above from the user's own check-ins below. */}
+              <View style={styles.listHeader}>
+                <Text style={styles.listTitle} accessibilityRole="header">
+                  {t("history.entriesTitle")}
+                </Text>
+                <Text style={styles.listCount}>{filteredEntries.length}</Text>
+              </View>
 
               {filteredEntries.length === 0 && (
                 <View style={styles.noResults}>
@@ -430,21 +426,162 @@ export default function HistoryScreen() {
           }
         />
       )}
+      <Sheet
+        visible={showFilters}
+        title={t("history.filters")}
+        onClose={() => setShowFilters(false)}
+        footer={
+          <View style={{ flexDirection: "row", gap: 10 }}>
+            <Pressable
+              onPress={() => {
+                setDateRange("all");
+                setSortBy("recent");
+                setSelectedPeriod("all");
+                setSelectedEnergyLevel("all");
+              }}
+              style={({ pressed }) => [styles.clearButton, pressed && { opacity: 0.8 }]}
+              accessibilityRole="button"
+            >
+              <Text style={styles.clearText}>{t("history.clearFilters")}</Text>
+            </Pressable>
+            <View style={{ flex: 1 }}>
+              <PrimaryButton
+                title={t("history.showResults", { count: filteredEntries.length })}
+                onPress={() => setShowFilters(false)}
+              />
+            </View>
+          </View>
+        }
+      >
+        <FilterChips
+          title={t("history.period")}
+          options={[
+            { label: t("history.all"), value: "all" },
+            { label: t("history.last7Days"), value: "7days" },
+            { label: t("history.last30Days"), value: "30days" },
+          ]}
+          value={dateRange}
+          onChange={setDateRange}
+        />
+
+        <FilterChips
+          title={t("history.sortBy")}
+          options={[
+            { label: t("history.mostRecent"), value: "recent" },
+            { label: t("history.highestScore"), value: "highest" },
+            { label: t("history.lowestScore"), value: "lowest" },
+          ]}
+          value={sortBy}
+          onChange={setSortBy}
+        />
+
+        <FilterChips
+          title={t("history.timeOfDay")}
+          options={[
+            { label: t("history.all"), value: "all" },
+            { label: t("history.morning"), value: "morning" },
+            { label: t("history.afternoon"), value: "afternoon" },
+            { label: t("history.night"), value: "night" },
+          ]}
+          value={selectedPeriod}
+          onChange={setSelectedPeriod}
+        />
+
+        <FilterChips
+          title={t("history.energyLevel")}
+          options={[
+            { label: t("history.all"), value: "all" },
+            { label: t("history.high"), value: "high" },
+            { label: t("history.medium"), value: "medium" },
+            { label: t("history.low"), value: "low" },
+          ]}
+          value={selectedEnergyLevel}
+          onChange={setSelectedEnergyLevel}
+        />
+
+      </Sheet>
     </View>
   );
 }
 
 const createStyles = (colors: ReturnType<typeof useTheme>["colors"]) =>
   StyleSheet.create({
+    olderCard: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 12,
+      padding: 16,
+      marginTop: 4,
+      marginBottom: 24,
+      borderRadius: 16,
+      borderWidth: 1.5,
+      borderColor: colors.primary + "40",
+      backgroundColor: colors.primary + "10",
+    },
+    olderTitle: { fontSize: 15, fontWeight: "800", color: colors.text },
+    olderHint: { fontSize: 13, color: colors.textSecondary, marginTop: 2 },
+    listHeader: {
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "space-between",
+      marginTop: 16,
+      marginBottom: 12,
+      paddingTop: 20,
+      borderTopWidth: StyleSheet.hairlineWidth,
+      borderTopColor: colors.border,
+    },
+    listTitle: { fontSize: 20, fontWeight: "800", color: colors.text },
+    listCount: {
+      fontSize: 13,
+      fontWeight: "800",
+      color: colors.primary,
+      backgroundColor: colors.primary + "1A",
+      paddingHorizontal: 10,
+      paddingVertical: 4,
+      borderRadius: 999,
+      overflow: "hidden",
+    },
     container: { flex: 1, backgroundColor: colors.background },
-    header: { paddingHorizontal: 24, paddingTop: 24, paddingBottom: 16 },
-    title: {
-      fontSize: 24,
-      fontWeight: "700",
-      color: colors.text,
-      marginBottom: 4,
+    header: {
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "space-between",
+      paddingHorizontal: 24,
+      paddingTop: 8,
+      paddingBottom: 16,
     },
     subtitle: { fontSize: 14, color: colors.textSecondary },
+    filterButton: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 6,
+      minHeight: 40,
+      paddingHorizontal: 14,
+      borderRadius: 999,
+      backgroundColor: colors.cardBackground,
+      borderWidth: 1,
+      borderColor: colors.border,
+    },
+    filterButtonText: { fontSize: 14, fontWeight: "700", color: colors.primary },
+    filterBadge: {
+      minWidth: 20,
+      height: 20,
+      borderRadius: 10,
+      paddingHorizontal: 5,
+      backgroundColor: colors.primary,
+      alignItems: "center",
+      justifyContent: "center",
+    },
+    filterBadgeText: { fontSize: 11, fontWeight: "800", color: colors.onPrimary },
+    clearButton: {
+      minHeight: 56,
+      paddingHorizontal: 18,
+      borderRadius: 14,
+      backgroundColor: colors.surface,
+      alignItems: "center",
+      justifyContent: "center",
+    },
+    clearText: { fontSize: 15, fontWeight: "700", color: colors.text },
     list: { paddingHorizontal: 24, paddingBottom: 24 },
     insightsRow: { marginBottom: 16 },
     noResults: { paddingVertical: 32, alignItems: "center" },

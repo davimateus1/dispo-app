@@ -32,6 +32,31 @@ const DEFAULT_SETTINGS: UserSettings = {
   nightTime: "20:00",
 };
 
+// Cache local por usuário: o logout não apaga o cache, então sem o uid
+// os registros de uma conta apareceriam (e seriam reenviados) em outra.
+export const entriesKey = () =>
+  `@dispo_energy_entries:${AuthService.getCurrentUser()?.uid ?? "guest"}`;
+
+// Ids saved locally but not yet confirmed by the server. Only these are
+// re-sent; anything else missing from the server was deleted there and
+// must not be resurrected from the local cache.
+export const pendingKey = () =>
+  `@dispo_pending_entries:${AuthService.getCurrentUser()?.uid ?? "guest"}`;
+
+async function readPending(): Promise<Set<string>> {
+  try {
+    return new Set(JSON.parse((await AsyncStorage.getItem(pendingKey())) ?? "[]"));
+  } catch {
+    return new Set();
+  }
+}
+
+async function updatePending(change: (ids: Set<string>) => void) {
+  const ids = await readPending();
+  change(ids);
+  await AsyncStorage.setItem(pendingKey(), JSON.stringify([...ids])).catch(() => {});
+}
+
 /**
  * Serviço de Storage usando Firebase Firestore
  * Todos os dados são salvos por usuário autenticado
@@ -135,7 +160,8 @@ export const FirestoreService = {
   /**
    * Salva configurações do usuário
    */
-  async saveUserSettings(settings: UserSettings): Promise<void> {
+  /** Saves only the given fields (merge), so screens holding an older copy can't erase newer ones. */
+  async saveUserSettings(patch: Partial<UserSettings>): Promise<void> {
     const user = AuthService.getCurrentUser();
     if (!user) return;
     const settingsRef = doc(
@@ -145,10 +171,7 @@ export const FirestoreService = {
       "settings",
       "preferences"
     );
-    await setDoc(settingsRef, {
-      ...settings,
-      updatedAt: serverTimestamp(),
-    });
+    await setDoc(settingsRef, { ...patch, updatedAt: serverTimestamp() }, { merge: true });
   },
 
   /**
@@ -168,7 +191,7 @@ export const FirestoreService = {
       const settingsSnap = await getDoc(settingsRef);
 
       if (settingsSnap.exists()) {
-        return settingsSnap.data() as UserSettings;
+        return { ...DEFAULT_SETTINGS, ...(settingsSnap.data() as Partial<UserSettings>) };
       }
       return DEFAULT_SETTINGS;
     } catch (error) {
@@ -182,38 +205,36 @@ export const FirestoreService = {
   async saveEnergyEntry(entry: EnergyEntry): Promise<void> {
     // Salva em AsyncStorage primeiro (sempre disponível)
     try {
-      const localData = await AsyncStorage.getItem("@dispo_energy_entries");
+      const localData = await AsyncStorage.getItem(entriesKey());
       const entries: EnergyEntry[] = localData ? JSON.parse(localData) : [];
       entries.push(entry);
       await AsyncStorage.setItem(
-        "@dispo_energy_entries",
+        entriesKey(),
         JSON.stringify(entries)
       );
+      await updatePending((ids) => ids.add(entry.id));
     } catch (error) {
       console.error("Erro ao salvar entry localmente:", error);
     }
 
-    // Tenta salvar no Firestore se usuário autenticado
     const user = AuthService.getCurrentUser();
-    if (user) {
-      try {
-        const entriesRef = collection(
-          firestore,
-          "users",
-          user.uid,
-          "energyEntries"
-        );
-        const { comment, ...rest } = entry;
-        await addDoc(entriesRef, {
-          ...rest,
-          comment: comment ?? null,
-          createdAt: serverTimestamp(),
-        });
-      } catch (error) {
-        console.log("Erro ao salvar entry no Firestore:", error);
-        // Já salvou localmente, então não falha
-      }
-    }
+    if (user) this.pushEntry(user.uid, entry);
+  },
+
+  /**
+   * Envia a entry usando o próprio id como id do doc (idempotente).
+   * Sem await: offline o SDK só resolve quando o servidor confirma, o que
+   * travaria o check-in. Se o app fechar antes, getEnergyEntries reenvia.
+   */
+  pushEntry(uid: string, entry: EnergyEntry): void {
+    const { comment, ...rest } = entry;
+    setDoc(doc(firestore, "users", uid, "energyEntries", entry.id), {
+      ...rest,
+      comment: comment ?? null,
+      createdAt: serverTimestamp(),
+    })
+      .then(() => updatePending((ids) => ids.delete(entry.id)))
+      .catch((error) => console.log("Erro ao salvar entry no Firestore:", error));
   },
 
   /**
@@ -225,7 +246,7 @@ export const FirestoreService = {
 
       if (!user) {
         // Se não há usuário autenticado, tenta AsyncStorage
-        const localData = await AsyncStorage.getItem("@dispo_energy_entries");
+        const localData = await AsyncStorage.getItem(entriesKey());
         return localData ? JSON.parse(localData) : [];
       }
 
@@ -253,20 +274,31 @@ export const FirestoreService = {
         });
       });
 
-      // Cache em AsyncStorage para acesso offline
-      if (entries.length > 0) {
-        await AsyncStorage.setItem(
-          "@dispo_energy_entries",
-          JSON.stringify(entries)
-        );
+      // Re-send only entries still pending (saved offline, never confirmed).
+      const localData = await AsyncStorage.getItem(entriesKey());
+      const local: EnergyEntry[] = localData ? JSON.parse(localData) : [];
+      const serverIds = new Set(entries.map((e) => e.id));
+      const pending = await readPending();
+      const unsynced = local.filter((e) => pending.has(e.id) && !serverIds.has(e.id));
+      if ([...pending].some((id) => serverIds.has(id))) {
+        await updatePending((ids) => serverIds.forEach((id) => ids.delete(id)));
       }
+      unsynced.forEach((e) => this.pushEntry(userId, e));
+      const merged = [...unsynced, ...entries].sort(
+        (a, b) => b.timestamp - a.timestamp
+      );
 
-      return entries;
+      await AsyncStorage.setItem(
+        entriesKey(),
+        JSON.stringify(merged)
+      );
+
+      return merged;
     } catch (error) {
       console.error("Erro ao carregar entries do Firestore:", error);
       // Fallback para AsyncStorage
       try {
-        const localData = await AsyncStorage.getItem("@dispo_energy_entries");
+        const localData = await AsyncStorage.getItem(entriesKey());
         return localData ? JSON.parse(localData) : [];
       } catch {
         return [];
@@ -311,6 +343,23 @@ export const FirestoreService = {
         movement: false,
         focusBlock: false,
       };
+    }
+  },
+
+  /**
+   * Todos os checklists de hábitos salvos (um doc por dia)
+   */
+  async getHabitHistory(): Promise<HabitChecklist[]> {
+    const user = AuthService.getCurrentUser();
+    if (!user) return [];
+    try {
+      const snap = await getDocs(
+        collection(firestore, "users", user.uid, "habits")
+      );
+      return snap.docs.map((d) => d.data() as HabitChecklist);
+    } catch (error) {
+      console.log("Erro ao carregar histórico de hábitos:", error);
+      return [];
     }
   },
 
@@ -454,7 +503,7 @@ export const FirestoreService = {
       const user = AuthService.getCurrentUser();
       if (!user) {
         // Se não tem usuário, apenas limpa AsyncStorage
-        await AsyncStorage.removeItem("@dispo_energy_entries");
+        await AsyncStorage.multiRemove([entriesKey(), pendingKey()]);
         await AsyncStorage.removeItem("@dispo_theme_mode");
         clearUser && (await AsyncStorage.removeItem("@dispo_user_data"));
         return;
@@ -497,7 +546,7 @@ export const FirestoreService = {
       await batch.commit();
 
       // Limpa AsyncStorage (mantém credenciais do usuário)
-      await AsyncStorage.removeItem("@dispo_energy_entries");
+      await AsyncStorage.multiRemove([entriesKey(), pendingKey()]);
       await AsyncStorage.removeItem("@dispo_theme_mode");
       await AsyncStorage.removeItem("@dispo_user_data");
 
@@ -556,6 +605,36 @@ export const FirestoreService = {
       console.error("Erro ao deletar dados do Firestore:", error);
       throw error;
     }
+  },
+
+  /**
+   * LGPD portability: everything stored for the current user, as plain JSON.
+   */
+  async exportUserData(): Promise<Record<string, unknown>> {
+    const user = AuthService.getCurrentUser();
+    if (!user) throw new Error("Usuário não autenticado");
+    const uid = user.uid;
+    const docs = async (name: string) =>
+      (await getDocs(collection(firestore, "users", uid, name))).docs.map((d) => ({
+        id: d.id,
+        ...d.data(),
+      }));
+    const profile = await getDoc(doc(firestore, "users", uid));
+    return {
+      exportedAt: new Date().toISOString(),
+      account: {
+        uid,
+        email: user.email,
+        name: user.displayName,
+        createdAt: user.metadata.creationTime,
+        providers: user.providerData.map((p) => p.providerId),
+      },
+      profile: profile.exists() ? profile.data() : null,
+      energyEntries: await docs("energyEntries"),
+      habits: await docs("habits"),
+      settings: await docs("settings"),
+      data: await docs("data"),
+    };
   },
 
   /**

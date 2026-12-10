@@ -2,6 +2,7 @@ import { View, Text, StyleSheet, Pressable } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useMemo } from "react";
 import { useTheme } from "@/theme/ThemeProvider";
+import { cardElevation, type ThemeMode } from "@/theme/colors";
 import { useTranslation } from "react-i18next";
 import type { EnergyEntry, UserSettings } from "@/types";
 import { getTodayKey } from "@/utils/dateUtils";
@@ -13,9 +14,9 @@ interface EnergyGoalProps {
 }
 
 export function EnergyGoal({ entries, settings, onPress }: EnergyGoalProps) {
-  const { colors } = useTheme();
+  const { colors, mode } = useTheme();
   const { t } = useTranslation();
-  const styles = useMemo(() => createStyles(colors), [colors]);
+  const styles = useMemo(() => createStyles(colors, mode), [colors, mode]);
 
   const { todayAverage, hasEntriesToday } = useMemo(() => {
     if (entries.length === 0)
@@ -26,7 +27,7 @@ export function EnergyGoal({ entries, settings, onPress }: EnergyGoalProps) {
 
     const todayAvg =
       todayEntries.length > 0
-        ? todayEntries.reduce((sum, e) => sum + e.score, 0) / 3
+        ? todayEntries.reduce((sum, e) => sum + e.score, 0) / todayEntries.length
         : 0;
 
     return { todayAverage: todayAvg, hasEntriesToday: todayEntries.length > 0 };
@@ -76,14 +77,13 @@ export function EnergyGoal({ entries, settings, onPress }: EnergyGoalProps) {
   );
 }
 
-const createStyles = (colors: ReturnType<typeof useTheme>["colors"]) =>
+const createStyles = (colors: ReturnType<typeof useTheme>["colors"], mode: ThemeMode) =>
   StyleSheet.create({
     card: {
       backgroundColor: colors.cardBackground,
       borderRadius: 16,
       padding: 16,
-      borderWidth: 1,
-      borderColor: colors.border,
+      ...cardElevation(mode),
       gap: 12,
     },
     header: {

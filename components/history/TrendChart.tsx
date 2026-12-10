@@ -2,6 +2,7 @@ import { useMemo } from "react";
 import { View, Text, StyleSheet } from "react-native";
 import { useTranslation } from "react-i18next";
 import { useTheme } from "@/theme/ThemeProvider";
+import { cardElevation, type ThemeMode } from "@/theme/colors";
 
 type ChartPoint = {
   day: string;
@@ -14,9 +15,9 @@ type Props = {
 };
 
 export function TrendChart({ data }: Props) {
-  const { colors } = useTheme();
+  const { colors, mode } = useTheme();
   const { t } = useTranslation();
-  const styles = useMemo(() => createStyles(colors), [colors]);
+  const styles = useMemo(() => createStyles(colors, mode), [colors, mode]);
   const maxValue = Math.max(...data.map((d) => d.value), 10);
 
   return (
@@ -35,21 +36,23 @@ export function TrendChart({ data }: Props) {
                   <Text style={styles.chartValue}>{point.value}</Text>
                 )}
                 <View style={styles.chartBarBackground}>
+                  {point.value > 0 && (
                   <View
                     style={[
                       styles.chartBar,
                       {
-                        height: `${heightPercentage || 10}%`,
+                        height: `${heightPercentage}%`,
                         backgroundColor:
                           point.value >= 7
                             ? colors.success
                             : point.value >= 4
                             ? colors.warning
                             : colors.error,
-                        opacity: isToday ? 1 : 0.7,
+                        opacity: isToday ? 1 : 0.75,
                       },
                     ]}
                   />
+                  )}
                 </View>
               </View>
             );
@@ -67,22 +70,21 @@ export function TrendChart({ data }: Props) {
   );
 }
 
-const createStyles = (colors: ReturnType<typeof useTheme>["colors"]) =>
+const createStyles = (colors: ReturnType<typeof useTheme>["colors"], mode: ThemeMode) =>
   StyleSheet.create({
     card: {
       backgroundColor: colors.cardBackground,
-      borderRadius: 12,
+      borderRadius: 16,
       padding: 16,
       marginBottom: 20,
-      borderWidth: 1,
-      borderColor: colors.border,
+      ...cardElevation(mode),
       overflow: "hidden",
     },
     title: {
-      fontSize: 14,
-      fontWeight: "600",
+      fontSize: 16,
+      fontWeight: "700",
       color: colors.text,
-      marginBottom: 24,
+      marginBottom: 20,
     },
     chartWrapper: { gap: 8 },
     chartContainer: {
@@ -101,15 +103,14 @@ const createStyles = (colors: ReturnType<typeof useTheme>["colors"]) =>
     chartBarBackground: {
       width: "100%",
       height: "100%",
-      backgroundColor: colors.border,
-      borderRadius: 4,
+      backgroundColor: colors.surface,
+      borderRadius: 8,
       overflow: "hidden",
       justifyContent: "flex-end",
     },
     chartBar: {
       width: "100%",
-      borderTopLeftRadius: 4,
-      borderTopRightRadius: 4,
+      borderRadius: 8,
     },
     chartValue: {
       fontSize: 10,

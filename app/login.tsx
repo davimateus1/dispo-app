@@ -7,7 +7,6 @@ import {
   KeyboardAvoidingView,
   Platform,
   ScrollView,
-  Alert,
   Pressable,
 } from "react-native";
 import { useRouter } from "expo-router";
@@ -16,19 +15,30 @@ import { useTranslation } from "react-i18next";
 import { PrimaryButton } from "@/components/PrimaryButton";
 import { useAuth } from "@/hooks/AuthContext";
 import { useTheme } from "@/theme/ThemeProvider";
+import { showDialog } from "@/components/Dialog";
+import { cardElevation, heroGradient, type ThemeMode } from "@/theme/colors";
+import { LinearGradient } from "expo-linear-gradient";
+import Animated, { ZoomIn } from "react-native-reanimated";
 import { StorageService } from "@/services/storage";
+import { AuthService } from "@/services/auth";
+import { Sheet } from "@/components/Sheet";
+import { SocialSignIn } from "@/components/SocialSignIn";
+import { showToast } from "@/components/Toast";
 
 export default function LoginScreen() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [showReset, setShowReset] = useState(false);
+  const [resetEmail, setResetEmail] = useState("");
+  const [resetting, setResetting] = useState(false);
 
   const { t } = useTranslation();
   const { signIn, user } = useAuth();
   const router = useRouter();
-  const { colors } = useTheme();
-  const styles = useMemo(() => createStyles(colors), [colors]);
+  const { colors, mode } = useTheme();
+  const styles = useMemo(() => createStyles(colors, mode), [colors, mode]);
 
   useEffect(() => {
     if (user) {
@@ -50,9 +60,26 @@ export default function LoginScreen() {
     }
   };
 
+  const handleReset = async () => {
+    if (!resetEmail.trim()) {
+      showDialog(t("common.error"), t("auth.errors.missing-email"));
+      return;
+    }
+    setResetting(true);
+    try {
+      await AuthService.resetPassword(resetEmail.trim());
+      setShowReset(false);
+      showToast(t("auth.resetSent"));
+    } catch (error: any) {
+      showDialog(t("common.error"), error.message);
+    } finally {
+      setResetting(false);
+    }
+  };
+
   const handleLogin = async () => {
     if (!email.trim() || !password.trim()) {
-      Alert.alert(t("common.error"), t("auth.fillAllFields"));
+      showDialog(t("common.error"), t("auth.fillAllFields"));
       return;
     }
 
@@ -60,7 +87,7 @@ export default function LoginScreen() {
     try {
       await signIn(email.trim(), password);
     } catch (error: any) {
-      Alert.alert(t("auth.loginError"), error.message);
+      showDialog(t("auth.loginError"), error.message);
     } finally {
       setLoading(false);
     }
@@ -76,7 +103,16 @@ export default function LoginScreen() {
         keyboardShouldPersistTaps="handled"
       >
         <View style={styles.header}>
-          <Ionicons name="flash" size={64} color={colors.primary} />
+          <Animated.View entering={ZoomIn.duration(350)}>
+            <LinearGradient
+              colors={heroGradient(mode)}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 1 }}
+              style={styles.logoBadge}
+            >
+              <Ionicons name="flash" size={40} color="#FFFFFF" />
+            </LinearGradient>
+          </Animated.View>
           <Text style={styles.title}>Dispo</Text>
           <Text style={styles.subtitle}>{t("auth.welcomeBack")}</Text>
         </View>
@@ -122,11 +158,25 @@ export default function LoginScreen() {
             </View>
           </View>
 
+          <Pressable
+            onPress={() => {
+              setResetEmail(email);
+              setShowReset(true);
+            }}
+            hitSlop={8}
+            accessibilityRole="button"
+            style={styles.forgot}
+          >
+            <Text style={styles.linkText}>{t("auth.forgotPassword")}</Text>
+          </Pressable>
+
           <PrimaryButton
             title={t("auth.login")}
             onPress={handleLogin}
             loading={loading}
           />
+
+          <SocialSignIn />
 
           <View style={styles.footer}>
             <Text style={styles.footerText}>{t("auth.noAccount")}</Text>
@@ -136,11 +186,31 @@ export default function LoginScreen() {
           </View>
         </View>
       </ScrollView>
+
+      <Sheet
+        visible={showReset}
+        title={t("auth.resetTitle")}
+        onClose={() => setShowReset(false)}
+        footer={<PrimaryButton title={t("auth.resetSend")} onPress={handleReset} loading={resetting} />}
+      >
+        <Text style={styles.resetText}>{t("auth.resetText")}</Text>
+        <TextInput
+          style={[styles.input, { marginTop: 16 }]}
+          placeholder={t("auth.emailPlaceholder")}
+          placeholderTextColor={colors.textSecondary}
+          value={resetEmail}
+          onChangeText={setResetEmail}
+          keyboardType="email-address"
+          autoCapitalize="none"
+          autoCorrect={false}
+          autoFocus
+        />
+      </Sheet>
     </KeyboardAvoidingView>
   );
 }
 
-const createStyles = (colors: ReturnType<typeof useTheme>["colors"]) =>
+const createStyles = (colors: ReturnType<typeof useTheme>["colors"], mode: ThemeMode) =>
   StyleSheet.create({
     container: {
       flex: 1,
@@ -148,9 +218,21 @@ const createStyles = (colors: ReturnType<typeof useTheme>["colors"]) =>
     },
     content: {
       flexGrow: 1,
+      justifyContent: "center",
       paddingHorizontal: 24,
-      paddingTop: 60,
-      paddingBottom: 40,
+      paddingVertical: 40,
+    },
+    logoBadge: {
+      width: 84,
+      height: 84,
+      borderRadius: 26,
+      alignItems: "center",
+      justifyContent: "center",
+      shadowColor: colors.hero[0],
+      shadowOffset: { width: 0, height: 10 },
+      shadowOpacity: 0.3,
+      shadowRadius: 18,
+      elevation: 8,
     },
     header: {
       alignItems: "center",
@@ -180,9 +262,8 @@ const createStyles = (colors: ReturnType<typeof useTheme>["colors"]) =>
     },
     input: {
       backgroundColor: colors.cardBackground,
-      borderWidth: 1,
-      borderColor: colors.border,
-      borderRadius: 12,
+      borderRadius: 14,
+      ...cardElevation(mode),
       paddingHorizontal: 16,
       paddingVertical: 14,
       fontSize: 16,
@@ -192,9 +273,8 @@ const createStyles = (colors: ReturnType<typeof useTheme>["colors"]) =>
       flexDirection: "row",
       alignItems: "center",
       backgroundColor: colors.cardBackground,
-      borderWidth: 1,
-      borderColor: colors.border,
-      borderRadius: 12,
+      borderRadius: 14,
+      ...cardElevation(mode),
     },
     passwordInput: {
       flex: 1,
@@ -222,4 +302,6 @@ const createStyles = (colors: ReturnType<typeof useTheme>["colors"]) =>
       fontWeight: "600",
       color: colors.primary,
     },
+    forgot: { alignSelf: "flex-end", marginTop: -8 },
+    resetText: { fontSize: 15, lineHeight: 22, color: colors.textSecondary },
   });

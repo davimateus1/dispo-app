@@ -2,6 +2,7 @@ import { View, Text, StyleSheet } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useMemo } from "react";
 import { useTheme } from "@/theme/ThemeProvider";
+import { cardElevation, type ThemeMode } from "@/theme/colors";
 import { useTranslation } from "react-i18next";
 
 interface WeekMonthSummaryProps {
@@ -15,11 +16,13 @@ export function WeekMonthSummary({
   weeklyLowDays,
   monthlyBestDays,
 }: WeekMonthSummaryProps) {
-  const { colors } = useTheme();
+  const { colors, mode } = useTheme();
   const { t } = useTranslation();
-  const styles = useMemo(() => createStyles(colors), [colors]);
+  const styles = useMemo(() => createStyles(colors, mode), [colors, mode]);
 
-  const hasWeekly = weeklyBestDays.length > 0 || weeklyLowDays.length > 0;
+  // A day can't be both the best and the most challenging one.
+  const lowDays = weeklyLowDays.filter((d) => !weeklyBestDays.includes(d));
+  const hasWeekly = weeklyBestDays.length > 0;
   const hasMonthly = monthlyBestDays.length > 0;
 
   if (!hasWeekly && !hasMonthly) return null;
@@ -49,10 +52,10 @@ export function WeekMonthSummary({
               <Text style={styles.highlight}>{listJoin(weeklyBestDays)}</Text>
             </Text>
           )}
-          {weeklyLowDays.length > 0 && (
+          {lowDays.length > 0 && (
             <Text style={styles.text}>
               {t("summary.challengingDays")}{" "}
-              <Text style={styles.dim}>{listJoin(weeklyLowDays)}</Text>
+              <Text style={styles.dim}>{listJoin(lowDays)}</Text>
             </Text>
           )}
         </View>
@@ -72,14 +75,13 @@ export function WeekMonthSummary({
   );
 }
 
-const createStyles = (colors: ReturnType<typeof useTheme>["colors"]) =>
+const createStyles = (colors: ReturnType<typeof useTheme>["colors"], mode: ThemeMode) =>
   StyleSheet.create({
     card: {
       backgroundColor: colors.cardBackground,
       borderRadius: 16,
       padding: 16,
-      borderWidth: 1,
-      borderColor: colors.border,
+      ...cardElevation(mode),
       gap: 12,
     },
     headerRow: { flexDirection: "row", alignItems: "center", gap: 8 },

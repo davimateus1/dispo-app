@@ -1,35 +1,44 @@
-import { Stack, useNavigation } from "expo-router";
-import { useEffect, useMemo, useState, useLayoutEffect } from "react";
-import { View, ActivityIndicator, StyleSheet } from "react-native";
+import { Stack, useNavigation, router } from "expo-router";
+import * as Notifications from "expo-notifications";
+import { useEffect, useLayoutEffect } from "react";
 import { NotificationService } from "@/services/notifications";
 import { ThemeProvider, useTheme } from "@/theme/ThemeProvider";
 import { EnergyDataProvider } from "@/hooks/EnergyDataProvider";
 import { AuthProvider } from "@/hooks/AuthContext";
+import { PremiumProvider } from "@/hooks/PremiumContext";
 import { LanguageProvider } from "@/hooks/LanguageContext";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { useTranslation } from "react-i18next";
 import "@/config/i18n";
+import { withMonitoring } from "@/config/monitoring";
+import { DialogHost } from "@/components/Dialog";
+import { ToastHost } from "@/components/Toast";
+import { TourProvider } from "@/components/tour/Tour";
+import { CelebrationHost } from "@/components/streak/Celebration";
+import { AppHeader } from "@/components/AppHeader";
 
-export default function RootLayout() {
+function RootLayout() {
   return (
     <ThemeProvider>
       <LanguageProvider>
         <AuthProvider>
-          <EnergyDataProvider>
-            <SafeAreaProvider>
-              <RootLayoutContent />
-            </SafeAreaProvider>
-          </EnergyDataProvider>
+          <PremiumProvider>
+            <EnergyDataProvider>
+              <SafeAreaProvider>
+                <RootLayoutContent />
+              </SafeAreaProvider>
+            </EnergyDataProvider>
+          </PremiumProvider>
         </AuthProvider>
       </LanguageProvider>
     </ThemeProvider>
   );
 }
 
+export default withMonitoring(RootLayout);
+
 function RootLayoutContent() {
   const { colors } = useTheme();
-  const [isReady, setIsReady] = useState(false);
-  const styles = useMemo(() => createStyles(colors), [colors]);
   const { t } = useTranslation();
   const navigation = useNavigation();
 
@@ -48,30 +57,24 @@ function RootLayoutContent() {
     });
   }, [colors, t, navigation]);
 
+  // Ask for notification permission in the background; never block the splash on it.
+  // Scheduling happens in (tabs) once the user's settings are known.
   useEffect(() => {
-    async function prepare() {
-      try {
-        await NotificationService.requestPermissions();
-        await NotificationService.scheduleDailyReminders();
-      } finally {
-        setIsReady(true);
-      }
-    }
-
-    prepare();
+    NotificationService.requestPermissions();
   }, []);
 
-  if (!isReady) {
-    return (
-      <View style={styles.loading}>
-        <ActivityIndicator size="large" color={colors.primary} />
-      </View>
-    );
-  }
+  // Tapping a notification opens the screen it points to (check-in, weekly report).
+  const lastResponse = Notifications.useLastNotificationResponse();
+  useEffect(() => {
+    const url = lastResponse?.notification.request.content.data?.url;
+    if (typeof url === "string") router.push(url as any);
+  }, [lastResponse]);
 
   return (
+    <TourProvider>
     <Stack
       screenOptions={{
+        header: ({ route, options }) => <AppHeader route={route} options={options} />,
         headerStyle: {
           backgroundColor: colors.background,
         },
@@ -92,44 +95,46 @@ function RootLayoutContent() {
         name="notifications-settings"
         options={{
           title: t("notifications.title"),
-          headerTitleStyle: { fontSize: 18, fontWeight: "600" },
-          headerBackVisible: false,
         }}
+      />
+      <Stack.Screen
+        name="coach"
+        options={{
+          title: t("coach.title"),
+        }}
+      />
+      <Stack.Screen
+        name="weekly"
+        options={{
+          title: t("weekly.title"),
+        }}
+      />
+      <Stack.Screen
+        name="plus"
+        options={{ title: "Dispo+" }}
       />
       <Stack.Screen
         name="about"
         options={{
           title: t("profile.about"),
-          headerTitleStyle: { fontSize: 18, fontWeight: "600" },
-          headerBackVisible: false,
         }}
       />
       <Stack.Screen
         name="help"
         options={{
           title: t("profile.help"),
-          headerTitleStyle: { fontSize: 18, fontWeight: "600" },
-          headerBackVisible: false,
         }}
       />
       <Stack.Screen
         name="achievements"
         options={{
           title: t("achievements.title"),
-          headerTitleStyle: { fontSize: 18, fontWeight: "600" },
-          headerBackVisible: false,
         }}
       />
     </Stack>
+    <DialogHost />
+    <ToastHost />
+    <CelebrationHost />
+    </TourProvider>
   );
 }
-
-const createStyles = (colors: ReturnType<typeof useTheme>["colors"]) =>
-  StyleSheet.create({
-    loading: {
-      flex: 1,
-      backgroundColor: colors.background,
-      alignItems: "center",
-      justifyContent: "center",
-    },
-  });

@@ -16,6 +16,13 @@ export interface HabitChecklist {
   mealQuality: boolean;
   movement: boolean;
   focusBlock: boolean;
+  custom?: Record<string, boolean>; // user-created habits, by CustomHabit.id
+}
+
+export interface CustomHabit {
+  id: string;
+  name: string;
+  icon: string; // Ionicons glyph name
 }
 
 export interface ReminderItem {
@@ -37,8 +44,13 @@ export interface DailyStats {
   average: number;
 }
 
+export type Focus = "sleep" | "focus" | "stress" | "fitness" | "balance";
+
 export interface UserSettings {
   energyGoal: number;
+  focus?: Focus;
+  smartReminders?: boolean;
+  customHabits?: CustomHabit[];
   notificationsEnabled: boolean;
   morningTime: string; 
   afternoonTime: string; 

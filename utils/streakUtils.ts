@@ -6,8 +6,13 @@ import { getLocalDateKey } from "./dateUtils";
  * Um dia conta como completo quando há 3 ou mais registros de disposição
  * Preserva a ofensiva mesmo que hoje não esteja completo (desde que ontem esteja)
  */
-export function calculateStreak(entries: EnergyEntry[]): number {
+export function calculateStreak(
+  entries: EnergyEntry[],
+  frozen: string[] = [], // protected days: don't break the streak, don't add to it
+  today = new Date()
+): number {
   if (entries.length === 0) return 0;
+  const frozenSet = new Set(frozen);
 
   const periodCounts: Record<string, Set<string>> = {};
   entries.forEach((e) => {
@@ -17,7 +22,6 @@ export function calculateStreak(entries: EnergyEntry[]): number {
     periodCounts[e.date].add(e.period);
   });
 
-  const today = new Date();
   const todayKey = getLocalDateKey(today);
   const todayPeriods = periodCounts[todayKey] || new Set();
   const todayCompleted =
@@ -36,7 +40,7 @@ export function calculateStreak(entries: EnergyEntry[]): number {
       dayPeriods.has("afternoon") &&
       dayPeriods.has("night");
     if (dayComplete) streak++;
-    else break;
+    else if (!frozenSet.has(key)) break;
   }
 
   return streak;

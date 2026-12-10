@@ -1,68 +1,114 @@
 {
+  "termsUpdate": {
+    "title": "Atualizamos nossos termos",
+    "message": "Incluímos o login com Google/Apple, a verificação de segurança do app e os relatórios de erros. Ao continuar, você concorda com a nova versão.",
+    "read": "Ler termos",
+    "accept": "Concordo"
+  },
+  "tour": {
+    "hero": {
+      "title": "Seu dia em 3 momentos",
+      "text": "Registre sua energia de manhã, à tarde e à noite. Toque em um período para registrar na hora."
+    },
+    "checkin": {
+      "title": "Registro em segundos",
+      "text": "Use este botão a qualquer momento para contar como você está se sentindo."
+    },
+    "coach": {
+      "title": "Seu coach com IA",
+      "text": "Com alguns dias de registros, a IA encontra seus padrões e sugere um plano para o dia seguinte."
+    },
+    "streak": {
+      "title": "Mantenha a chama acesa",
+      "text": "Registre os 3 períodos todos os dias para subir de nível na sua ofensiva."
+    },
+    "tabs": {
+      "title": "Explore o Dispo",
+      "text": "No Histórico você acompanha sua evolução; no Perfil ficam conquistas, lembretes e configurações."
+    },
+    "next": "Próximo",
+    "skip": "Pular",
+    "done": "Começar!",
+    "replay": "Tour do app",
+    "replaySubtitle": "Rever o guia de primeiros passos"
+  },
+  "toast": {
+    "avatarSaved": "Avatar atualizado",
+    "dataCleared": "Seus registros foram apagados",
+    "languageChanged": "Idioma alterado",
+    "reminderSaved": "Lembrete atualizado",
+    "testSent": "Notificação de teste enviada"
+  },
   "common": {
+    "close": "Fechar",
+    "saveError": "Não foi possível salvar. Tente novamente.",
     "terms": {
-      "title": "POLÍTICA DE PRIVACIDADE DO DISPO",
-      "date": "Dispo - 12 de Janeiro de 2026",
+      "title": "POLÍTICA DE PRIVACIDADE E TERMOS DE USO DO DISPO",
+      "date": "Última atualização: 10 de dezembro de 2026",
       "sections": [
         {
           "title": "1. INTRODUÇÃO",
-          "text": "Bem-vindo ao Dispo! Este aplicativo foi desenvolvido para ajudar você a rastrear e compreender seus níveis de energia pessoal ao longo do dia. Valorizamos sua privacidade e nos comprometemos a proteger suas informações pessoais. Esta Política de Privacidade explica como coletamos, usamos, armazenamos e protegemos seus dados quando você utiliza o aplicativo Dispo."
+          "text": "Bem-vindo ao Dispo! O aplicativo ajuda você a registrar e compreender seus níveis de energia ao longo do dia. Este documento reúne a Política de Privacidade (como tratamos seus dados) e os Termos de Uso (as regras para usar o app). Ao criar uma conta, você declara que leu e concorda com ambos."
         },
         {
           "title": "2. INFORMAÇÕES QUE COLETAMOS",
-          "text": "O Dispo coleta as seguintes informações: • Informações de Conta: Email, nome e senha (criptografada) • Dados de Energia: Níveis de energia que você registra diariamente • Hábitos e Metas: Listas de tarefas, metas pessoais e hábitos que você cria • Configurações: Preferências do aplicativo, avatar selecionado, tema escolhido • Conquistas: Progresso e conquistas desbloqueadas • Identificadores Únicos: ID do usuário gerado pelo Firebase para autenticação • Dados de Uso: Informações sobre como você utiliza o app (frequência, recursos utilizados)"
+          "text": "• Conta: nome, e-mail e senha, ou os dados básicos da sua conta Google/Apple se você entrar por elas (a senha é gerenciada pelo Firebase Authentication e nunca fica visível para nós) • Registros de energia: nota de 0 a 10, período do dia, data e as anotações opcionais que você escrever • Hábitos, lembretes e metas que você cria • Configurações: tema, idioma, avatar e horários de notificação • Conquistas e progresso • Identificador único da conta gerado pelo Firebase. Não coletamos localização, contatos, fotos nem dados de navegação, e não usamos ferramentas de análise de uso ou publicidade. • Assinatura Dispo+ (se você assinar): status da assinatura e histórico de compras, recebidos da Google Play ou App Store por meio do RevenueCat. Não recebemos nem armazenamos dados de cartão."
         },
         {
           "title": "3. COMO USAMOS SUAS INFORMAÇÕES",
-          "text": "Utilizamos seus dados exclusivamente para: • Autenticar e gerenciar sua conta de forma segura • Sincronizar suas informações entre diferentes dispositivos • Gerar gráficos, insights e análises personalizadas sobre seus níveis de energia • Exibir seu progresso e conquistas • Enviar notificações e lembretes (se você habilitar) • Melhorar a experiência do usuário e funcionalidades do app • Garantir a segurança e prevenir fraudes"
+          "text": "Usamos seus dados exclusivamente para: • Autenticar e gerenciar sua conta • Sincronizar suas informações entre dispositivos • Gerar gráficos, padrões e insights sobre sua energia • Gerar dicas personalizadas com inteligência artificial (ver seção 5) • Exibir seu progresso e conquistas • Enviar lembretes no horário que você escolher • Manter a segurança do serviço."
         },
         {
-          "title": "4. COMPARTILHAMENTO DE DADOS",
-          "text": "Sua privacidade é nossa prioridade: • NÃO vendemos seus dados pessoais para terceiros • NÃO alugamos suas informações • NÃO compartilhamos seus dados com empresas de marketing ou publicidade • NÃO utilizamos seus dados para propaganda direcionada Exceções: Podemos compartilhar informações apenas quando: • Exigido por lei ou ordem judicial • Necessário para proteger nossos direitos legais • Com seu consentimento explícito"
+          "title": "4. BASE LEGAL (LGPD)",
+          "text": "Tratamos seus dados com base no seu consentimento (art. 7º, I, e art. 11, II, \"a\" da LGPD, já que registros de energia e bem-estar podem revelar informações relacionadas à saúde) e na execução do serviço que você solicitou (art. 7º, V). Você pode revogar o consentimento a qualquer momento excluindo sua conta em Perfil > Excluir conta."
         },
         {
-          "title": "5. ARMAZENAMENTO E SEGURANÇA",
-          "text": "Seus dados são protegidos com os seguintes mecanismos: • Armazenamento em Nuvem: Firebase (Google Cloud Platform) • Criptografia: Todas as conexões utilizam HTTPS/SSL • Autenticação Segura: Senhas criptografadas e não armazenadas em texto simples • Acesso Restrito: Apenas você pode acessar seus dados através de autenticação • Backup Automático: Sincronização segura entre dispositivos • Localização: Servidores localizados em centros de dados certificados do Google"
+          "title": "5. INTELIGÊNCIA ARTIFICIAL",
+          "text": "Para gerar dicas personalizadas, o Dispo envia à API Google Gemini seus registros de energia mais recentes (data, período, nota e anotações), estatísticas dos seus hábitos e sua meta de energia. Seu nome, e-mail e identificador da conta não são enviados. As dicas geradas são sugestões automáticas, podem conter imprecisões e não substituem orientação profissional. Se nenhuma IA estiver disponível, as dicas são geradas localmente no seu aparelho. Evite escrever nas anotações informações que você não deseja compartilhar com esse serviço. Se você usar o chat com o coach, as mensagens que você escrever também são enviadas ao serviço para gerar as respostas."
         },
         {
-          "title": "6. RETENÇÃO DE DADOS",
-          "text": "Seus dados permanecem armazenados enquanto sua conta estiver ativa. Você pode solicitar a exclusão completa a qualquer momento. Após exclusão da conta: • Todos os dados pessoais são removidos permanentemente em até 30 dias • Dados anônimos agregados podem ser mantidos para estatísticas gerais"
+          "title": "6. COMPARTILHAMENTO DE DADOS",
+          "text": "• NÃO vendemos, alugamos ou compartilhamos seus dados com empresas de marketing ou publicidade • NÃO usamos seus dados para propaganda direcionada. Seus dados são tratados apenas pelos provedores que operam o app (seções 5 e 10) e podem ser compartilhados somente quando exigido por lei ou ordem judicial, para proteger direitos legais ou com seu consentimento explícito."
         },
         {
-          "title": "7. SEUS DIREITOS",
-          "text": "De acordo com a LGPD (Lei Geral de Proteção de Dados), você tem direito a: • Acessar: Visualizar todos os seus dados a qualquer momento • Corrigir: Editar informações incorretas ou desatualizadas • Excluir: Solicitar remoção completa da conta e dados • Exportar: Baixar uma cópia de todas as suas informações • Revogar: Cancelar permissões concedidas anteriormente • Oposição: Opor-se ao processamento de determinados dados Para exercer esses direitos, entre em contato conosco através do email fornecido ao final desta política."
+          "title": "7. ARMAZENAMENTO, SEGURANÇA E TRANSFERÊNCIA INTERNACIONAL",
+          "text": "Seus dados ficam no Firebase (Google Cloud), com conexões protegidas por HTTPS/TLS e acesso restrito à sua conta autenticada. Os servidores do Google podem estar fora do Brasil; essa transferência internacional ocorre com provedores que adotam garantias de proteção compatíveis com a LGPD. Nenhum sistema é 100% seguro, mas adotamos as medidas razoáveis ao nosso alcance."
         },
         {
-          "title": "8. SERVIÇOS DE TERCEIROS",
-          "text": "O Dispo utiliza os seguintes serviços de terceiros: • Firebase Authentication: Gerenciamento seguro de contas e autenticação • Firebase Firestore: Armazenamento de dados em nuvem • Google Cloud Platform: Infraestrutura de servidores • Expo Notifications: Envio de notificações push (opcional) Estes serviços seguem suas próprias políticas de privacidade e são certificados em segurança."
+          "title": "8. RETENÇÃO DE DADOS",
+          "text": "Seus dados ficam armazenados enquanto sua conta estiver ativa. Ao excluir a conta pelo app, seus dados são removidos da nuvem imediatamente; cópias residuais em backups dos provedores são eliminadas em até 30 dias. A cópia local no seu aparelho é apagada ao sair da conta ou desinstalar o app."
         },
         {
-          "title": "9. COOKIES E TECNOLOGIAS SIMILARES",
-          "text": "O Dispo utiliza armazenamento local (AsyncStorage) para: • Manter sua sessão ativa • Salvar preferências do app • Melhorar a performance Não utilizamos cookies de rastreamento ou publicidade."
+          "title": "9. SEUS DIREITOS",
+          "text": "Pela LGPD, você pode: • Confirmar e acessar seus dados • Corrigir dados incompletos ou desatualizados • Excluir sua conta e seus dados (diretamente no app) • Solicitar uma cópia (portabilidade) dos seus dados • Revogar o consentimento • Obter informações sobre com quem seus dados são compartilhados. Para exercer direitos que não estão disponíveis diretamente no app, entre em contato pelo e-mail da seção 15."
         },
         {
-          "title": "10. PRIVACIDADE DE CRIANÇAS",
-          "text": "O Dispo não é destinado a menores de 13 anos. Não coletamos intencionalmente informações de crianças. Se você acredita que coletamos dados de uma criança inadvertidamente, entre em contato imediatamente."
+          "title": "10. SERVIÇOS DE TERCEIROS",
+          "text": "• Firebase Authentication e Cloud Firestore (Google): contas e armazenamento • Login com Google e Sign in with Apple (opcionais): autenticação da sua conta • Firebase App Check: verificação de que as requisições vêm do app oficial • Sentry: relatórios de erros técnicos (rastreamento de falhas e dados do aparelho, sem nome, e-mail ou conteúdo dos seus registros) • Google Gemini API: geração de dicas por IA • Expo: atualizações do aplicativo e notificações locais. Cada serviço possui sua própria política de privacidade. • RevenueCat: gerenciamento da assinatura Dispo+ (status e histórico de compras, vinculados ao identificador da conta) • Google Play e App Store: processamento dos pagamentos da assinatura."
         },
         {
-          "title": "11. ALTERAÇÕES NESTA POLÍTICA",
-          "text": "Podemos atualizar esta Política de Privacidade periodicamente. Quando houver mudanças significativas: • A data de 'Última atualização' será modificada • Você será notificado por email ou notificação no app • As alterações entrarão em vigor 7 dias após a notificação Recomendamos revisar esta política regularmente."
+          "title": "11. ARMAZENAMENTO LOCAL",
+          "text": "O Dispo usa o armazenamento local do aparelho (AsyncStorage) para manter sua sessão, guardar preferências e permitir uso offline. Não usamos cookies nem tecnologias de rastreamento."
         },
         {
-          "title": "12. TRANSFERÊNCIAS INTERNACIONAIS",
-          "text": "Seus dados podem ser armazenados em servidores localizados em diferentes países, sempre garantindo o mesmo nível de proteção e segurança conforme as leis brasileiras e internacionais."
+          "title": "12. PRIVACIDADE DE CRIANÇAS",
+          "text": "O Dispo não é destinado a menores de 13 anos e não coleta intencionalmente dados de crianças. Adolescentes entre 13 e 18 anos devem usar o app com autorização de um responsável. Se você acredita que coletamos dados de uma criança, entre em contato para que sejam excluídos."
         },
         {
-          "title": "13. CONFORMIDADE LEGAL",
-          "text": "Esta Política está em conformidade com: • LGPD - Lei Geral de Proteção de Dados (Brasil) • Políticas de Dados do Usuário do Google Play • Termos de Serviço do Firebase/Google Cloud"
+          "title": "13. TERMOS DE USO",
+          "text": "• Aviso de saúde: o Dispo é uma ferramenta de autoconhecimento e bem-estar. Não é um dispositivo médico, não faz diagnósticos e não substitui médicos, psicólogos ou outros profissionais de saúde. Em caso de cansaço persistente, sintomas físicos ou sofrimento emocional, procure um profissional. Em emergência, ligue 192 (SAMU) ou 188 (CVV). • Sua conta: você é responsável por manter sua senha em sigilo e pelas informações que registra. • Uso aceitável: é proibido tentar acessar dados de outros usuários, burlar a segurança, sobrecarregar ou fazer engenharia reversa do serviço. • Disponibilidade: o app é oferecido \"no estado em que se encontra\", podendo passar por mudanças, interrupções ou ser descontinuado. • Responsabilidade: na extensão permitida por lei, não nos responsabilizamos por decisões tomadas com base nos insights ou dicas do app. • Podemos suspender contas que violem estes termos. • Lei aplicável: legislação brasileira, incluindo a LGPD e o Código de Defesa do Consumidor. • Dispo+ (assinatura): os planos mensal e anual são cobrados pela Google Play ou pela App Store, na conta da loja. A assinatura renova automaticamente ao fim de cada período, salvo se cancelada com pelo menos 24 horas de antecedência nas configurações de assinaturas da loja. O teste grátis, quando oferecido, vira assinatura paga ao final do período de teste, salvo cancelamento antes. Ao cancelar, você mantém o acesso até o fim do período já pago. Reembolsos seguem as políticas da loja e o Código de Defesa do Consumidor, incluindo o direito de arrependimento quando aplicável. Recursos e preços do Dispo+ podem mudar, com aviso prévio no app."
         },
         {
-          "title": "14. CONTATO",
-          "text": "Para dúvidas, solicitações ou reclamações sobre privacidade e proteção de dados: Email: davimateusga@gmail.com Responsável: Davi Mateus Gomes de Almeida Responderemos sua solicitação em até 5 dias úteis."
+          "title": "14. ALTERAÇÕES",
+          "text": "Podemos atualizar este documento. Quando houver mudanças relevantes, a data de \"Última atualização\" será alterada e você será avisado no app antes de as mudanças entrarem em vigor."
         },
         {
-          "title": "15. CONSENTIMENTO",
-          "text": "Ao utilizar o Dispo, você concorda com esta Política de Privacidade e com o processamento de seus dados conforme descrito. © 2026 Dispo. Todos os direitos reservados."
+          "title": "15. CONTATO",
+          "text": "Dúvidas, solicitações ou reclamações sobre privacidade: E-mail: davimateusga@gmail.com Responsável (controlador): Davi Mateus Gomes de Almeida. Respondemos em até 15 dias, conforme a LGPD."
+        },
+        {
+          "title": "16. CONSENTIMENTO",
+          "text": "Ao marcar a caixa de aceite e criar sua conta, você consente com o tratamento dos seus dados conforme descrito e concorda com estes Termos de Uso. © 2026 Dispo."
         }
       ]
     },
@@ -72,7 +118,6 @@
     "save": "Salvar",
     "delete": "Excluir",
     "edit": "Editar",
-    "close": "Fechar",
     "loading": "Carregando...",
     "success": "Sucesso!",
     "error": "Erro",
@@ -89,6 +134,29 @@
     "profile": "Perfil"
   },
   "auth": {
+    "errors": {
+      "email-already-in-use": "Este e-mail já está em uso.",
+      "invalid-email": "E-mail inválido.",
+      "operation-not-allowed": "Este método de login não está habilitado.",
+      "weak-password": "A senha deve ter pelo menos 6 caracteres.",
+      "user-disabled": "Esta conta foi desativada.",
+      "user-not-found": "Não encontramos uma conta com esse e-mail.",
+      "wrong-password": "Senha incorreta.",
+      "invalid-credential": "E-mail ou senha incorretos.",
+      "network-request-failed": "Sem conexão. Verifique sua internet.",
+      "too-many-requests": "Muitas tentativas. Tente novamente em alguns minutos.",
+      "account-exists-with-different-credential": "Já existe uma conta com esse e-mail usando outro método de login.",
+      "missing-email": "Informe seu e-mail.",
+      "default": "Algo deu errado. Tente novamente."
+    },
+    "resetTitle": "Recuperar senha",
+    "resetText": "Informe o e-mail da sua conta. Enviaremos um link para você criar uma nova senha.",
+    "resetSend": "Enviar link",
+    "resetSent": "Se existir uma conta com esse e-mail, você receberá o link em instantes.",
+    "orContinueWith": "ou continue com",
+    "continueWithGoogle": "Continuar com Google",
+    "continueWithApple": "Continuar com Apple",
+    "socialConsent": "Ao continuar, você concorda com a",
     "login": "Entrar",
     "signup": "Criar Conta",
     "email": "E-mail",
@@ -121,6 +189,10 @@
     "acceptTermsLink": "Política de Privacidade e Termos de Uso"
   },
   "home": {
+    "goalSaved": "Meta atualizada",
+    "chartEmpty": "Registre mais alguns dias para ver sua evolução aqui.",
+    "tomorrowPlan": "Plano para amanhã",
+    "coachTitle": "Seu coach",
     "welcome": "Bem-vindo",
     "registerNow": "Registrar disposição agora",
     "today": "Hoje",
@@ -157,9 +229,16 @@
     "daysToggle": "Dias",
     "monthsToggle": "Meses",
     "actionPlanTitle": "Plano de ação automático",
-    "actionSuggested": "Ação sugerida"
+    "actionSuggested": "Ação sugerida",
+    "sectionCoach": "Seu coach",
+    "sectionToday": "Hoje",
+    "sectionProgress": "Sua evolução",
+    "sectionIdeas": "Ideias para você",
+    "weeklyLink": "Resumo da semana"
   },
   "checkIn": {
+    "done": "Feito",
+    "close": "Fechar",
     "title": "Como você está se sentindo?",
     "subtitle": "Selecione o período do dia",
     "selectPeriod": "Selecione um período para registrar.",
@@ -192,6 +271,9 @@
     "periodComparison": "Comparação entre manhã, tarde e noite"
   },
   "history": {
+    "filters": "Filtros",
+    "clearFilters": "Limpar",
+    "showResults": "Ver {{count}} registros",
     "title": "Histórico",
     "pageTitle": "Histórico de Disposição",
     "filter": "Filtrar",
@@ -229,9 +311,14 @@
     "singleDay": "dia consecutivo",
     "multipleDays": "dias consecutivos",
     "missingRecords": "Faltam {{count}} registro",
-    "missingRecordsPlural": "Faltam {{count}} registros"
+    "missingRecordsPlural": "Faltam {{count}} registros",
+    "entriesTitle": "Seus registros"
   },
   "profile": {
+    "exportData": "Exportar meus dados",
+    "exportDataSubtitle": "Baixe uma cópia de tudo (LGPD)",
+    "exportError": "Não foi possível exportar. Tente novamente.",
+    "useAvatar": "Usar este avatar",
     "title": "Perfil",
     "settings": "Configurações",
     "notifications": "Notificações",
@@ -241,7 +328,7 @@
     "themeLight": "Modo claro",
     "themeDark": "Modo escuro",
     "about": "Sobre o Dispo",
-    "aboutSubtitle": "Versão 1.0.1",
+    "aboutSubtitle": "Versão {{version}}",
     "help": "Ajuda",
     "helpSubtitle": "Dúvidas e suporte",
     "privacy": "Privacidade",
@@ -268,12 +355,13 @@
     "disconnect": "Desconectar",
     "clear": "Limpar",
     "delete": "Apagar",
-    "reauthRequired": "Reauthenticação Necessária",
-    "reauthRequiredMessage": "Por segurança, faça login novamente antes de apagar sua conta.",
     "userNotAuthenticated": "Usuário não autenticado.",
     "account": "Conta",
     "aboutSection": "Sobre",
-    "settings": "Configurações"
+    "reauthTitle": "Confirme que é você",
+    "reauthHint": "Digite sua senha para apagar a conta e todos os seus dados. Isso não pode ser desfeito.",
+    "reauthConfirm": "Confirmar e apagar conta",
+    "accountDeleted": "Sua conta e seus dados foram apagados"
   },
   "achievements": {
     "title": "Conquistas",
@@ -346,6 +434,17 @@
     }
   },
   "streak": {
+    "toNext": "Faltam {{count}} dias para {{tier}}",
+    "journey": "Sua jornada",
+    "tiers": {
+      "out": "Apagada",
+      "spark": "Faísca",
+      "flame": "Chama",
+      "bonfire": "Fogueira",
+      "blaze": "Labareda",
+      "comet": "Cometa",
+      "legend": "Lendária"
+    },
     "title": "Ofensiva",
     "consecutiveDays": "dias consecutivos",
     "consecutiveDay": "dia consecutivo",
@@ -358,7 +457,7 @@
     "missingToday": "Faltam {{count}} {{type}} hoje\npara manter a ofensiva!",
     "record": "registro",
     "records": "registros",
-    "milestoneUnlocked": "Milestone desbloqueado!",
+    "milestoneUnlocked": "Novo marco desbloqueado!",
     "streakLabel": "Ofensiva: {{count}} dia",
     "streakLabelPlural": "Ofensiva: {{count}} dias",
     "daysLabel": "Dias",
@@ -369,7 +468,18 @@
     "uncommon": "INCOMUM",
     "rare": "RARO",
     "epic": "ÉPICO",
-    "legendary": "LENDÁRIO"
+    "legendary": "LENDÁRIO",
+    "freezeReady": "Proteção de ofensiva pronta",
+    "freezeHint": "Se você esquecer um dia, ela é usada sozinha e sua ofensiva continua. 1 por semana.",
+    "freezeUsedOn": "Proteção usada em {{date}}",
+    "freezeBack_one": "Volta em {{count}} dia.",
+    "freezeBack_other": "Volta em {{count}} dias.",
+    "freezeUsed": "Proteção usada: sua ofensiva de {{count}} dias foi salva",
+    "statusMissing_one": "Falta {{count}} registro hoje",
+    "statusMissing_other": "Faltam {{count}} registros hoje",
+    "statusMissingHint": "Registre os 3 períodos para manter a ofensiva.",
+    "statusDone": "Dia garantido!",
+    "statusDoneHint": "Você registrou os 3 períodos. Sua ofensiva está segura."
   },
   "notifications": {
     "title": "Notificações",
@@ -389,9 +499,25 @@
     "mustBeNight": "Deve ser noite ({{range}})",
     "morningMessage": "Bom dia! 🌅 Que tal registrar sua disposição agora?",
     "afternoonMessage": "Boa tarde! ☀️ Como está sua energia?",
-    "nightMessage": "Boa noite! 🌙 Registre sua disposição do dia."
+    "nightMessage": "Boa noite! 🌙 Registre sua disposição do dia.",
+    "smart": "Lembretes inteligentes",
+    "smartHint": "Lembra 15 min antes do horário em que você costuma registrar.",
+    "smartAuto": "Ajustado ao seu ritmo",
+    "smartLearning": "Aprendendo seu horário (5 registros)",
+    "planTitle": {
+      "morning": "🌅 Seu plano para a manhã",
+      "afternoon": "☀️ Seu plano para a tarde",
+      "night": "🌙 Seu plano para a noite"
+    }
   },
   "onboarding": {
+    "subtitle": "Sua disposição, no seu tempo. Veja como o Dispo funciona:",
+    "f1Title": "3 registros por dia",
+    "f1Desc": "Manhã, tarde e noite. Leva poucos segundos e a gente te lembra na hora certa.",
+    "f2Title": "Padrões de verdade",
+    "f2Desc": "Descubra em que horários e dias sua energia rende mais.",
+    "f3Title": "Coach com IA",
+    "f3Desc": "Dicas e um plano para amanhã baseados nos seus próprios dados.",
     "welcome": "Bem-vindo, {{name}}! 👋",
     "description1": "O app enviará 3 lembretes diários (manhã, tarde e noite) para você registrar sua disposição.",
     "description2": "Acompanhe seus níveis de energia ao longo do tempo e identifique padrões para melhorar seu bem-estar.",
@@ -411,22 +537,67 @@
     "focusDesc": "25 minutos de trabalho sem interrupções",
     "focusBlock": "Bloco de foco",
     "focusBlockDesc": "25 minutos sem interrupções",
-    "wellnessChecklist": "Checklist de bem-estar de hoje"
+    "wellnessChecklist": "Checklist de bem-estar de hoje",
+    "customize": "Personalizar",
+    "customizeTitle": "Seus hábitos",
+    "customizeHint": "Crie até 6 hábitos próprios. O Dispo mede o impacto de cada um na sua energia.",
+    "yours": "Hábito personalizado",
+    "namePlaceholder": "Ex.: Ler 10 páginas",
+    "add": "Adicionar hábito",
+    "remove": "Remover {{name}}",
+    "limit": "Você chegou ao limite de {{count}} hábitos personalizados.",
+    "sectionTitle": "Checklist de bem-estar",
+    "customizeHintFree": "Crie um hábito próprio e veja o impacto dele na sua energia."
   },
   "help": {
-    "title": "Ajuda & FAQ",
-    "intro": "Encontre respostas para as perguntas mais frequentes sobre o Dispo."
+    "title": "Ajuda",
+    "intro": "Encontre respostas para as perguntas mais frequentes sobre o Dispo.",
+    "faq1Q": "Como funciona a ofensiva?",
+    "faq1A": "Registre sua disposição nos 3 períodos do dia (manhã, tarde e noite) para o dia contar na ofensiva. Se um dia ficar incompleto, a sequência recomeça — a menos que a proteção de ofensiva seja usada: ela salva 1 dia por semana automaticamente. Toque na chama no topo da Home para ver seu nível, a jornada e o progresso de hoje.",
+    "faq2Q": "Quais são as 15 conquistas disponíveis?",
+    "faq2A": "Temos conquistas para diferentes marcos: Primeiro Passo (1º registro), Primeira Semana (7 dias de ofensiva), Ofensiva Inicial (30 dias), Lenda em Ascensão (100 dias), Ano Completo (365 dias), Dia de Ouro (pontuação 9+), Pontuação Perfeita (10 pts), Semana Perfeita (3+ registros/dia por 7 dias), Semana Energizada (média 8+), Consistência (3 períodos por 30 dias), Madrugador, Coruja Noturna, Mestre dos Hábitos e Retorno Triunfal.",
+    "faq3Q": "Como funcionam os hábitos diários?",
+    "faq3A": "O checklist tem 4 hábitos: Hidratação, Refeição equilibrada, Movimento e Bloco de foco. Em Personalizar você cria hábitos próprios (ex.: ler, meditar). O Dispo compara sua energia nos dias com e sem cada hábito e mostra quais realmente fazem diferença.",
+    "faq4Q": "Posso mudar minha meta de energia?",
+    "faq4A": "Sim! Na home, toque no card 'Meta de Energia' e ajuste o valor desejado (escala 0-10). Recomendamos começar com 7.0 pts e ajustar conforme seu progresso. A meta ajuda a visualizar se você está atingindo seus objetivos diários.",
+    "faq5Q": "Como trocar meu avatar?",
+    "faq5A": "Vá em Perfil e toque no seu avatar para escolher outro. Ele é sincronizado entre dispositivos.",
+    "faq6Q": "O que são os insights automáticos?",
+    "faq6A": "O app analisa automaticamente seus registros para identificar padrões: melhor período do dia, dias com energia baixa, tendências semanais, correlações com hábitos e muito mais. Essas análises aparecem na home e são atualizadas conforme você registra.",
+    "faq7Q": "Como funciona o coach com IA?",
+    "faq7A": "O coach usa IA (Gemini, do Google) para ler as estatísticas calculadas pelo app e seus comentários, e gera um relatório com seus padrões e um plano para cada período do dia. Você também pode conversar com ele. Seu nome e e-mail nunca são enviados. Se a IA estiver indisponível, o app mostra dicas calculadas localmente.",
+    "faq8Q": "Meus dados são sincronizados?",
+    "faq8A": "Sim! Ao fazer login, todos os dados são sincronizados em tempo real com Firebase (Google Cloud): registros de energia, hábitos, conquistas, configurações, avatar e tema. Você pode acessar de qualquer dispositivo. Os dados também ficam salvos localmente para uso offline.",
+    "faq9Q": "Como configurar notificações personalizadas?",
+    "faq9A": "Vá em Perfil > Notificações para escolher os horários de manhã, tarde e noite, ou ative os lembretes inteligentes: o Dispo aprende quando você costuma registrar e avisa um pouco antes. Quando o coach tem um plano para você, o lembrete traz a ação do período.",
+    "faq10Q": "O que significam os gráficos de evolução?",
+    "faq10A": "O app mostra dois gráficos: evolução dos últimos 7 dias e evolução mensal. Você pode alternar entre visualizações e ver médias por período (manhã/tarde/noite), identificar tendências e acompanhar progresso ao longo do tempo.",
+    "faq11Q": "Como funciona o histórico de registros?",
+    "faq11A": "Na aba Histórico você vê todos os seus registros organizados por data, com pontuação, período e comentários. Perfeito para revisar padrões e entender como sua disposição variou ao longo do tempo.",
+    "faq12Q": "Posso adicionar comentários nos registros?",
+    "faq12A": "Sim! Ao registrar sua disposição, há um campo opcional para comentários. Use para anotar o que afetou sua energia: 'dormi mal', 'reunião estressante', 'exercício pela manhã', etc. Esses comentários aparecem no histórico.",
+    "faq13Q": "Como funciona o tema escuro/claro?",
+    "faq13A": "Vá em Perfil > Tema e alterne entre modo claro e escuro. A preferência é sincronizada entre dispositivos e aplicada instantaneamente em todo o app para conforto visual.",
+    "faq14Q": "Como resetar todos os dados?",
+    "faq14A": "Vá para Perfil > Limpar Todos os Dados. Isso apagará TODOS os registros, conquistas, hábitos, configurações e avatar tanto do celular quanto da nuvem Firebase. Essa ação é irreversível e não pode ser desfeita. Use com cautela!",
+    "faq15Q": "O app consome muitos dados móveis?",
+    "faq15A": "Não! O app é extremamente leve. A sincronização Firebase é automática mas usa muito pouco dados (apenas texto). Maior consumo é apenas ao solicitar dicas por IA. Funciona perfeitamente offline usando dados locais.",
+    "faq16Q": "Como vejo minhas conquistas desbloqueadas?",
+    "faq16A": "Vá em Perfil > Conquistas para ver todas as 15 conquistas disponíveis. As desbloqueadas aparecem coloridas com data, e as bloqueadas aparecem em cinza com ícone de cadeado mostrando o que é necessário para desbloquear.",
+    "moreQuestions": "Ainda tem dúvidas?",
+    "notFoundAnswer": "Se você não encontrou a resposta aqui, envie um email para:",
+    "supportEmail": "support@dispo.app"
   },
   "about": {
     "title": "Sobre Dispo",
-    "version": "v1.0.1",
+    "version": "v{{version}}",
     "whatIs": "O que é Dispo?",
     "description": "Dispo é um aplicativo completo de monitoramento de disposição e bem-estar. Registre sua energia nos 3 períodos do dia (manhã, tarde, noite), complete hábitos saudáveis, desbloqueie conquistas e receba insights personalizados baseados em IA para transformar seu dia a dia.",
     "mainFeatures": "Funcionalidades Principais",
     "energyTracking": "⚡ Registro de Energia",
     "energyTrackingDesc": "Avalie sua disposição 3x ao dia (escala 0-10) com comentários opcionais",
     "streakSystem": "🔥 Sistema de Ofensiva",
-    "streakSystemDesc": "Mantenha sequência de dias com 3+ registros. Acompanhe seu streak em tempo real",
+    "streakSystemDesc": "Mantenha a sequência registrando os 3 períodos do dia. Acompanhe sua ofensiva em tempo real.",
     "achievements": "🏆 15 Conquistas",
     "achievementsDesc": "Desbloqueie badges como 'Primeira Semana', 'Dia de Ouro', 'Madrugador' e mais",
     "wellnessChecklist": "✅ Checklist de Bem-estar",
@@ -466,10 +637,10 @@
     "cloudSync2": "Sincronização na Nuvem:",
     "cloudSyncDesc2": "Quando você está autenticado, seus dados também são sincronizados com Firebase (Google Cloud) para backup seguro e acesso entre dispositivos.",
     "aiData": "IA:",
-    "aiDataDesc": "Requisições para gerar dicas personalizadas são feitas apenas quando você solicita.",
+    "aiDataDesc": "Quando você registra sua energia, seus registros recentes e estatísticas de hábitos são enviados ao Google Gemini para gerar as dicas do coach. Seu nome e e-mail não são enviados.",
     "dataEncryption": "Todos os dados são criptografados em trânsito. Você controla seu acesso através de autenticação segura.",
     "contactFeedback": "Contato & Feedback",
-    "feedbackText": "Gostaria de enviar feedback ou sugerir uma feature? Envie um email para: feedback@dispo.app"
+    "feedbackText": "Quer mandar uma sugestão ou ideia de funcionalidade? Escreva para: davimateusga@gmail.com"
   },
   "reminders": {
     "title": "Lembretes rápidos",
@@ -483,6 +654,20 @@
     "focusLabel": "Como planejar um bloco de foco curto"
   },
   "insights": {
+    "tips": {
+      "lowNow": "🌙 Sua energia está baixa. Faça uma pausa e respire fundo por 2 minutos.",
+      "hydrateNow": "💧 Você pode estar desidratado. Beba um copo de água agora.",
+      "nightDrop": "🌙 À noite sua energia cai. Reduza a cafeína depois das 15h e durma 15 min mais cedo.",
+      "weakMorning": "☀️ Suas manhãs estão fracas. Beba água ao acordar e pegue um pouco de sol.",
+      "hardAfternoon": "⚡ Suas tardes estão difíceis. Um lanche com proteína às 15h pode ajudar.",
+      "move": "🏃 10 minutos de caminhada leve podem aumentar sua disposição em 2 a 3 pontos.",
+      "sleep": "😴 Você pode estar precisando de mais sono. Tente dormir 8 horas.",
+      "balanced": "✨ Você está equilibrado! Mantenha a rotina e adicione um pouco de movimento.",
+      "usePeak": "🎯 Use seu pico de energia para as tarefas mais importantes.",
+      "great": "⚡ Energia excelente! Aproveite o pico para o que exige mais de você.",
+      "repeat": "📈 Identifique o que funcionou hoje e repita amanhã."
+    },
+    "habitImpact": "Nos dias com {{habit}}, sua energia média é {{withAvg}} (contra {{withoutAvg}} sem).",
     "generating": "Gerando dicas...",
     "generatingDesc": "Pedindo sugestoes personalizadas para a IA",
     "energyPattern": "Padrão de Energia",
@@ -556,6 +741,15 @@
     "minimum": "Mínima"
   },
   "avatars": {
+    "avatar_22": "Chama",
+    "avatar_23": "Pôr do sol",
+    "avatar_24": "Meditação",
+    "avatar_25": "Corrida",
+    "avatar_26": "Música",
+    "avatar_27": "Livro",
+    "avatar_28": "Equilíbrio",
+    "avatar_29": "Folha",
+    "avatar_30": "Cristal",
     "avatar_1": "Furacão",
     "avatar_2": "Sol",
     "avatar_3": "Bateria",
@@ -578,43 +772,149 @@
     "avatar_20": "Troféu",
     "avatar_21": "Plasma"
   },
-  "help": {
-    "title": "Ajuda",
-    "intro": "Encontre respostas para as perguntas mais frequentes sobre o Dispo.",
-    "faq1Q": "Como funciona o sistema de ofensiva (streak)?",
-    "faq1A": "Você precisa registrar sua disposição pelo menos 3 vezes por dia (manhã, tarde e noite) para manter a ofensiva ativa. Se registrar menos de 3 vezes em um dia, a sequência é reiniciada do zero. O contador de ofensiva aparece na home e mostra quantos dias consecutivos você manteve o hábito.",
-    "faq2Q": "Quais são as 15 conquistas disponíveis?",
-    "faq2A": "Temos conquistas para diferentes marcos: Primeiro Passo (1º registro), Primeira Semana (7 dias de ofensiva), Ofensiva Inicial (30 dias), Lenda em Ascensão (100 dias), Ano Completo (365 dias), Dia de Ouro (pontuação 9+), Pontuação Perfeita (10 pts), Semana Perfeita (3+ registros/dia por 7 dias), Semana Energizada (média 8+), Consistência (3 períodos por 30 dias), Madrugador, Coruja Noturna, Mestre dos Hábitos e Retorno Triunfal.",
-    "faq3Q": "Como funcionam os hábitos diários?",
-    "faq3A": "O checklist de bem-estar tem 4 hábitos: Hidratação (2L de água), Refeição equilibrada (proteína + fibras), Movimento (10min de alongamento/caminhada) e Bloco de foco (25min sem interrupções). Complete todos diariamente para desbloquear conquistas e melhorar insights.",
-    "faq4Q": "Posso mudar minha meta de energia?",
-    "faq4A": "Sim! Na home, toque no card 'Meta de Energia' e ajuste o valor desejado (escala 0-10). Recomendamos começar com 7.0 pts e ajustar conforme seu progresso. A meta ajuda a visualizar se você está atingindo seus objetivos diários.",
-    "faq5Q": "Como trocar meu avatar?",
-    "faq5A": "Vá em Perfil, toque no seu avatar atual e escolha entre 21 opções temáticas de energia como Furacão, Sol, Bateria, Estrela, Raio, Átomo, Plasma e muito mais. Seu avatar é sincronizado entre dispositivos.",
-    "faq6Q": "O que são os insights automáticos?",
-    "faq6A": "O app analisa automaticamente seus registros para identificar padrões: melhor período do dia, dias com energia baixa, tendências semanais, correlações com hábitos e muito mais. Essas análises aparecem na home e são atualizadas conforme você registra.",
-    "faq7Q": "Como funcionam as dicas por IA?",
-    "faq7A": "Quando configurado com uma API de IA (ex.: Gemini), o app gera sugestões personalizadas baseadas no seu histórico completo. Sem API configurada, você recebe dicas inteligentes geradas localmente a partir dos padrões dos seus dados.",
-    "faq8Q": "Meus dados são sincronizados?",
-    "faq8A": "Sim! Ao fazer login, todos os dados são sincronizados em tempo real com Firebase (Google Cloud): registros de energia, hábitos, conquistas, configurações, avatar e tema. Você pode acessar de qualquer dispositivo. Os dados também ficam salvos localmente para uso offline.",
-    "faq9Q": "Como configurar notificações personalizadas?",
-    "faq9A": "Vá em Perfil > Notificações e defina horários específicos para manhã, tarde e noite. Você pode ativar/desativar notificações e testar cada horário. Os lembretes ajudam a manter a consistência dos registros.",
-    "faq10Q": "O que significam os gráficos de evolução?",
-    "faq10A": "O app mostra dois gráficos: evolução dos últimos 7 dias e evolução mensal. Você pode alternar entre visualizações e ver médias por período (manhã/tarde/noite), identificar tendências e acompanhar progresso ao longo do tempo.",
-    "faq11Q": "Como funciona o histórico de registros?",
-    "faq11A": "Na aba Histórico você vê todos os seus registros organizados por data, com pontuação, período e comentários. Perfeito para revisar padrões e entender como sua disposição variou ao longo do tempo.",
-    "faq12Q": "Posso adicionar comentários nos registros?",
-    "faq12A": "Sim! Ao registrar sua disposição, há um campo opcional para comentários. Use para anotar o que afetou sua energia: 'dormi mal', 'reunião estressante', 'exercício pela manhã', etc. Esses comentários aparecem no histórico.",
-    "faq13Q": "Como funciona o tema escuro/claro?",
-    "faq13A": "Vá em Perfil > Tema e alterne entre modo claro e escuro. A preferência é sincronizada entre dispositivos e aplicada instantaneamente em todo o app para conforto visual.",
-    "faq14Q": "Como resetar todos os dados?",
-    "faq14A": "Vá para Perfil > Limpar Todos os Dados. Isso apagará TODOS os registros, conquistas, hábitos, configurações e avatar tanto do celular quanto da nuvem Firebase. Essa ação é irreversível e não pode ser desfeita. Use com cautela!",
-    "faq15Q": "O app consome muitos dados móveis?",
-    "faq15A": "Não! O app é extremamente leve. A sincronização Firebase é automática mas usa muito pouco dados (apenas texto). Maior consumo é apenas ao solicitar dicas por IA. Funciona perfeitamente offline usando dados locais.",
-    "faq16Q": "Como vejo minhas conquistas desbloqueadas?",
-    "faq16A": "Vá em Perfil > Conquistas para ver todas as 15 conquistas disponíveis. As desbloqueadas aparecem coloridas com data, e as bloqueadas aparecem em cinza com ícone de cadeado mostrando o que é necessário para desbloquear.",
-    "moreQuestions": "Ainda tem dúvidas?",
-    "notFoundAnswer": "Se você não encontrou a resposta aqui, envie um email para:",
-    "supportEmail": "support@dispo.app"
+  "celebrate": {
+    "eyebrow": "NOVO NÍVEL",
+    "days_one": "{{count}} dia seguido",
+    "days_other": "{{count}} dias seguidos",
+    "continue": "Continuar",
+    "share": "Compartilhar",
+    "shareTitle": "Minha ofensiva no Dispo",
+    "lines": {
+      "out": "",
+      "spark": "Primeiro dia completo. Toda chama começa assim.",
+      "flame": "Uma semana inteira. Isso já é um hábito nascendo.",
+      "bonfire": "Duas semanas de constância. Seus dados já contam uma história.",
+      "blaze": "Um mês inteiro! Poucas pessoas chegam até aqui.",
+      "comet": "Dois meses. Sua rotina ganhou órbita própria.",
+      "legend": "Cem dias. Você virou lenda."
+    },
+    "eyebrowShare": "MINHA OFENSIVA",
+    "daysLabel_one": "dia seguido",
+    "daysLabel_other": "dias seguidos"
+  },
+  "focus": {
+    "title": "Qual é o seu foco?",
+    "hint": "O coach adapta as dicas a ele. Dá para mudar depois no Perfil.",
+    "profile": "Seu foco",
+    "none": "Não definido",
+    "saved": "Foco atualizado",
+    "sleep": "Dormir melhor",
+    "focus": "Mais foco",
+    "stress": "Menos estresse",
+    "fitness": "Treinar com energia",
+    "balance": "Equilíbrio geral",
+    "hintShort": "O coach adapta as dicas e o plano ao seu foco."
+  },
+  "coach": {
+    "title": "Coach",
+    "name": "Coach Dispo",
+    "greeting": "Oi! Eu conheço seus registros e hábitos. Pergunte o que quiser sobre sua energia e sua rotina.",
+    "s1": "Por que minhas tardes rendem menos?",
+    "s2": "Qual hábito mais me ajuda?",
+    "s3": "Como ter uma manhã melhor amanhã?",
+    "placeholder": "Pergunte ao coach…",
+    "send": "Enviar",
+    "error": "Não consegui responder agora. Tente de novo em instantes.",
+    "cta": "Converse com o coach",
+    "ctaSub": "Tire dúvidas sobre sua energia e rotina",
+    "panelSub": "Baseado nos seus registros e hábitos",
+    "panelSubWeekly": "Relatório da semana · no Dispo+ ele é diário"
+  },
+  "weekly": {
+    "title": "Resumo da semana",
+    "ctaSub": "Seus últimos 7 dias e uma meta para a próxima",
+    "average": "Média dos últimos 7 dias",
+    "up": "+{{value}} vs semana anterior",
+    "down": "−{{value}} vs semana anterior",
+    "noPrevious": "Primeira semana registrada",
+    "daysLogged": "dias com registro",
+    "fullDays": "dias completos (3 períodos)",
+    "bestDay": "Melhor dia",
+    "bestPeriod": "Melhor período",
+    "weakestPeriod": "Período mais fraco",
+    "nextGoal": "Meta para a próxima semana",
+    "goalConsistency": "Complete os 3 períodos em pelo menos {{count}} dias.",
+    "goalPeriod": "Cuide da sua {{period}}: é o período em que sua energia mais cai.",
+    "goalKeep": "Mantenha o ritmo: sua semana foi equilibrada.",
+    "notificationTitle": "Seu resumo da semana 📊",
+    "notificationBody": "Média de {{average}} em {{days}} dias. Veja seus padrões e a meta para a próxima semana.",
+    "notificationEmpty": "Comece a registrar sua energia para receber seu resumo semanal."
+  },
+  "plus": {
+    "subtitle": "Seu coach de energia completo: todo dia, sem limites, com um plano feito para você.",
+    "active": "Você é Dispo+. Obrigado por apoiar o app!",
+    "annual": "Anual",
+    "monthly": "Mensal",
+    "cta": "Começar Dispo+",
+    "restore": "Restaurar compras",
+    "restored": "Assinatura restaurada",
+    "nothingToRestore": "Nenhuma assinatura encontrada",
+    "welcome": "Bem-vindo ao Dispo+!",
+    "purchaseError": "Não foi possível concluir. Nenhuma cobrança foi feita.",
+    "unavailable": "Os planos não estão disponíveis agora. Tente mais tarde.",
+    "legal": "A assinatura renova automaticamente pela loja até ser cancelada, com cobrança na conta da loja. Cancele quando quiser nas configurações de assinaturas da loja.",
+    "terms": "Termos e Política de Privacidade",
+    "chatLockedTitle": "Gostou de conversar com o coach?",
+    "chatLockedText": "Suas perguntas grátis acabaram. Com o Dispo+ você conversa sem limites, com respostas baseadas nos seus dados.",
+    "seePlans": "Ver planos",
+    "profile": "Dispo+",
+    "profileFree": "Conheça os benefícios",
+    "profileActive": "Assinatura ativa",
+    "perYear": "/ano",
+    "perMonth": "/mês",
+    "preview": {
+      "title": "🧪 Simular Dispo+ (dev)",
+      "off": "Desligado: tudo liberado, como na 2.0",
+      "free": "Usuário grátis: vê o paywall e o chat bloqueado",
+      "plus": "Assinante: tudo liberado com o Dispo+"
+    },
+    "unlockPlan": "Desbloquear meu plano",
+    "freeQuestions_one": "{{count}} pergunta grátis restante",
+    "freeQuestions_other": "{{count}} perguntas grátis restantes",
+    "missedTitle": "Sua ofensiva foi interrompida",
+    "missedText": "Ontem ficou incompleto. Com o Dispo+, a proteção de ofensiva teria salvado seus {{count}} dias seguidos.",
+    "notNow": "Agora não",
+    "freezeLockedTitle": "Proteção de ofensiva · Dispo+",
+    "freezeLockedHint": "Esqueceu um dia? Com o Dispo+ sua sequência continua. 1 por semana.",
+    "habitsLimit": "No plano grátis você tem 1 hábito personalizado. Com o Dispo+, crie até {{max}} e veja o impacto de cada um na sua energia.",
+    "olderTitle_one": "{{count}} registro mais antigo guardado",
+    "olderTitle_other": "{{count}} registros mais antigos guardados",
+    "olderHint": "O grátis mostra os últimos 30 dias. Veja tudo e suas tendências com o Dispo+.",
+    "free": "Grátis",
+    "personal": "Seu coach já analisou seus {{count}} registros. Com o Dispo+, ele te acompanha todo dia.",
+    "f": {
+      "coach": "Relatório do coach",
+      "chat": "Chat com o coach",
+      "plan": "Plano do dia nas notificações",
+      "freeze": "Proteção de ofensiva",
+      "habits": "Hábitos personalizados",
+      "history": "Histórico",
+      "basics": "Check-ins, ofensiva e widget"
+    },
+    "c": {
+      "weekly": "Semanal",
+      "daily": "Diário",
+      "three": "3 perguntas",
+      "unlimited": "Ilimitado",
+      "weekOne": "1/semana",
+      "days30": "30 dias",
+      "all": "Completo"
+    },
+    "manage": "Gerenciar ou cancelar assinatura",
+    "trialDays_one": "{{count}} dia grátis",
+    "trialDays_other": "{{count}} dias grátis"
+  },
+  "header": {
+    "back": "Voltar",
+    "coach": "Baseado nos seus registros e hábitos",
+    "weekly": "Seus últimos 7 dias",
+    "achievements": "Cada marco da sua jornada",
+    "notifications": "Lembretes no seu ritmo",
+    "plus": "Seu coach completo",
+    "about": "Versão, privacidade e termos",
+    "help": "Perguntas frequentes"
+  },
+  "widget": {
+    "cta": "Toque para registrar"
   }
 }

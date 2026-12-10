@@ -14,9 +14,20 @@ yarn-error.log*
 
 # env files
 .env*
+!.env.example
+
+# native Firebase config (provided per environment)
+google-services.json
+GoogleService-Info.plist
 
 # vercel
 .vercel
 
 # typescript
 *.tsbuildinfo
+# expo
+.expo/
+
+# Firebase deploy cache
+.firebase/
+brag-output*/

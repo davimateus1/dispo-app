@@ -1,263 +1,142 @@
 import * as Notifications from "expo-notifications";
-import { StorageService } from "./storage";
+import i18n from "@/config/i18n";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import { AuthService } from "@/services/auth";
 import type { UserSettings } from "@/types";
-import Constants from "expo-constants";
 
-const NOTIFICATION_STORAGE_KEY = "dispo_notification_ids";
-const STREAK_ALERT_STORAGE_KEY = "dispo_streak_alert_ids";
+// Every scheduled notification has a fixed identifier: rescheduling one kind
+// replaces only that kind, and never wipes the others.
+const PERIODS = ["morning", "afternoon", "night"] as const;
+const REMINDER_IDS = PERIODS.map((p) => `reminder-${p}`);
+const STREAK_ALERT_IDS = [21, 22, 23].map((h) => `streak-alert-${h}`);
+export const WEEKLY_REPORT_ID = "weekly-report";
 
-const isExpoGo = Constants.executionEnvironment === ("expo" as any);
+Notifications.setNotificationHandler({
+  handleNotification: async () => ({
+    shouldPlaySound: true,
+    shouldSetBadge: false,
+    shouldShowBanner: true,
+    shouldShowList: true,
+  }),
+});
 
-if (!isExpoGo) {
-  Notifications.setNotificationHandler({
-    handleNotification: async () => ({
-      shouldPlaySound: true,
-      shouldSetBadge: true,
-      shouldShowBanner: true,
-      shouldShowList: true,
-    }),
-  });
+type Plan = Record<(typeof PERIODS)[number], string>;
+const PLAN_MAX_AGE = 36 * 3600_000; // an old plan would just repeat; fall back to the default text
+const planKey = () => `@dispo_coach_plan:${AuthService.getCurrentUser()?.uid ?? "anon"}`;
+
+async function freshPlan(): Promise<Plan | null> {
+  try {
+    const saved = JSON.parse((await AsyncStorage.getItem(planKey())) ?? "null");
+    return saved && Date.now() - saved.at < PLAN_MAX_AGE ? saved.plan : null;
+  } catch {
+    return null;
+  }
+}
+
+const cancel = (ids: string[]) =>
+  Promise.all(ids.map((id) => Notifications.cancelScheduledNotificationAsync(id).catch(() => {})));
+
+let queue: Promise<void> = Promise.resolve();
+
+async function scheduleReminders(settings: UserSettings): Promise<void> {
+  try {
+    // Also drops leftovers with random ids scheduled by app versions before 2.0.
+    const known = new Set([...REMINDER_IDS, ...STREAK_ALERT_IDS, WEEKLY_REPORT_ID]);
+    const legacy = (await Notifications.getAllScheduledNotificationsAsync())
+      .map((n) => n.identifier)
+      .filter((id) => !known.has(id));
+    await cancel([...REMINDER_IDS, ...legacy]);
+    if (!settings.notificationsEnabled) return;
+    const times = [settings.morningTime, settings.afternoonTime, settings.nightTime];
+    const plan = await freshPlan();
+    for (const [i, period] of PERIODS.entries()) {
+      const [hour, minute] = times[i].split(":").map(Number);
+      await Notifications.scheduleNotificationAsync({
+        identifier: REMINDER_IDS[i],
+        content: {
+          // With a fresh coach plan, the reminder carries that period's action.
+          title: plan?.[period] ? i18n.t(`notifications.planTitle.${period}`) : "Dispo ⚡",
+          body: plan?.[period] ?? i18n.t(`notifications.${period}Message`),
+          sound: "default",
+          data: { url: "/check-in" },
+        },
+        trigger: { type: Notifications.SchedulableTriggerInputTypes.DAILY, hour, minute },
+      });
+    }
+  } catch (error) {
+    console.warn("Erro ao agendar notificações:", error);
+  }
 }
 
 export const NotificationService = {
   async requestPermissions(): Promise<boolean> {
-    if (isExpoGo) {
-      console.log("Notificações desabilitadas no Expo Go (Android)");
-      return false;
-    }
-
     try {
-      const { status: existingStatus } =
-        await Notifications.getPermissionsAsync();
-      let finalStatus = existingStatus;
-
-      if (existingStatus !== "granted") {
-        const { status } = await Notifications.requestPermissionsAsync();
-        finalStatus = status;
-      }
-
-      return finalStatus === "granted";
+      const { status } = await Notifications.getPermissionsAsync();
+      if (status === "granted") return true;
+      return (await Notifications.requestPermissionsAsync()).status === "granted";
     } catch (error) {
-      console.log("Erro ao solicitar permissões de notificação:", error);
+      console.warn("Erro ao solicitar permissões de notificação:", error);
       return false;
     }
   },
 
-  async scheduleNotifications(
-    settings: UserSettings,
-    messages?: {
-      morning: string;
-      afternoon: string;
-      night: string;
-    }
-  ): Promise<void> {
-    if (isExpoGo) {
-      console.log("Agendamento de notificações desabilitado no Expo Go");
-      return;
-    }
-
-    try {
-      await this.clearAllNotifications();
-
-      if (!settings.notificationsEnabled) return;
-
-      const msgs = messages || {
-        morning: "Bom dia! 🌅 Que tal registrar sua disposição agora?",
-        afternoon: "Boa tarde! ☀️ Como está sua energia?",
-        night: "Boa noite! 🌙 Registre sua disposição do dia.",
-      };
-
-      const times = [
-        {
-          period: "morning",
-          time: settings.morningTime,
-          msg: msgs.morning,
-        },
-        {
-          period: "afternoon",
-          time: settings.afternoonTime,
-          msg: msgs.afternoon,
-        },
-        { period: "night", time: settings.nightTime, msg: msgs.night },
-      ];
-
-      const notificationIds = [];
-
-      for (const { time, msg } of times) {
-        try {
-          const [hours, minutes] = time.split(":").map(Number);
-          const id = await Notifications.scheduleNotificationAsync({
-            content: {
-              title: "Dispo ⚡",
-              body: msg,
-              sound: "default",
-              badge: 1,
-            },
-            trigger: {
-              type: Notifications.SchedulableTriggerInputTypes.DAILY,
-              hour: hours,
-              minute: minutes,
-            },
-          });
-          notificationIds.push(id);
-        } catch (err) {
-          console.warn(`Erro ao agendar notificação:`, err);
-        }
-      }
-
-      await StorageService.saveValue(
-        NOTIFICATION_STORAGE_KEY,
-        JSON.stringify(notificationIds)
-      );
-    } catch (error) {
-      console.warn("Erro ao agendar notificações:", error);
-    }
+  /** Daily check-in reminders at the user's chosen times. Calls run one at a time. */
+  scheduleNotifications(settings: UserSettings): Promise<void> {
+    // Home and the background scheduler can call this together; interleaved
+    // cancel/schedule steps used to drop some reminders.
+    queue = queue.then(() => scheduleReminders(settings));
+    return queue;
   },
 
-  async clearAllNotifications(): Promise<void> {
-    try {
-      const savedIds = await StorageService.getValue(NOTIFICATION_STORAGE_KEY);
-      if (savedIds) {
-        const ids = JSON.parse(savedIds) as string[];
-        for (const id of ids) {
-          await Notifications.cancelScheduledNotificationAsync(id);
-        }
-      }
-      await Notifications.cancelAllScheduledNotificationsAsync();
-    } catch (error) {
-      console.warn("Erro ao limpar notificações:", error);
-    }
+  /** Keeps the coach's latest plan so the next reminders can use it. */
+  async saveCoachPlan(plan: Plan): Promise<void> {
+    await AsyncStorage.setItem(planKey(), JSON.stringify({ plan, at: Date.now() })).catch(() => {});
   },
 
   async clearStreakAlerts(): Promise<void> {
-    try {
-      const savedIds = await StorageService.getValue(STREAK_ALERT_STORAGE_KEY);
-      if (savedIds) {
-        const ids = JSON.parse(savedIds) as string[];
-        for (const id of ids) {
-          await Notifications.cancelScheduledNotificationAsync(id);
-        }
-      }
-      await StorageService.saveValue(STREAK_ALERT_STORAGE_KEY, "[]");
-    } catch (error) {
-      console.warn("Erro ao limpar alertas de ofensiva:", error);
-    }
+    await cancel(STREAK_ALERT_IDS);
   },
 
-  async scheduleStreakAlerts(
-    streak: number,
-    missingToday: number,
-    messages?: {
-      title: string;
-      body: string;
-    }
-  ) {
-    if (isExpoGo) return;
-
+  /** Evening nudges (21h, 22h, 23h today) while the day is still incomplete. */
+  async scheduleStreakAlerts(streak: number, missingToday: number, messages: { title: string; body: string }) {
     try {
       await this.clearStreakAlerts();
-
       if (streak <= 0 || missingToday <= 0) return;
-
-      const msgs = messages || {
-        title: "Ofensiva em risco",
-        body: `Faltam ${missingToday} registro${
-          missingToday === 1 ? "" : "s"
-        } hoje para manter sua ofensiva de ${streak} dia${
-          streak === 1 ? "" : "s"
-        }.`,
-      };
-
       const now = new Date();
-      const alertHours = [21, 22, 23];
-      const ids: string[] = [];
-
-      for (const hour of alertHours) {
-        const triggerDate = new Date();
-        triggerDate.setHours(hour, 0, 0, 0);
-        if (triggerDate <= now) continue;
-
-        const id = await Notifications.scheduleNotificationAsync({
-          content: {
-            title: msgs.title,
-            body: msgs.body,
-            sound: "default",
-            badge: 1,
-          },
-          trigger: {
-            type: Notifications.SchedulableTriggerInputTypes.DATE,
-            date: triggerDate,
-          },
+      for (const [i, hour] of [21, 22, 23].entries()) {
+        const date = new Date();
+        date.setHours(hour, 0, 0, 0);
+        if (date <= now) continue;
+        await Notifications.scheduleNotificationAsync({
+          identifier: STREAK_ALERT_IDS[i],
+          content: { title: messages.title, body: messages.body, sound: "default", data: { url: "/check-in" } },
+          trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date },
         });
-        ids.push(id);
-      }
-
-      if (ids.length) {
-        await StorageService.saveValue(
-          STREAK_ALERT_STORAGE_KEY,
-          JSON.stringify(ids)
-        );
       }
     } catch (error) {
       console.warn("Erro ao agendar alertas de ofensiva:", error);
     }
   },
 
-  async testNotification(
-    period: "morning" | "afternoon" | "night",
-    message: string
-  ): Promise<void> {
-    await Notifications.scheduleNotificationAsync({
-      content: {
-        title: "Dispo ⚡",
-        body: message,
-        sound: "default",
-        badge: 1,
-      },
-      trigger: null,
-    });
+  /** Sunday 19:00 summary. Body is refreshed whenever the data changes. */
+  async scheduleWeeklyReport(enabled: boolean, body: string): Promise<void> {
+    try {
+      await cancel([WEEKLY_REPORT_ID]);
+      if (!enabled) return;
+      await Notifications.scheduleNotificationAsync({
+        identifier: WEEKLY_REPORT_ID,
+        content: { title: i18n.t("weekly.notificationTitle"), body, sound: "default", data: { url: "/weekly" } },
+        trigger: { type: Notifications.SchedulableTriggerInputTypes.WEEKLY, weekday: 1, hour: 19, minute: 0 },
+      });
+    } catch (error) {
+      console.warn("Erro ao agendar relatório semanal:", error);
+    }
   },
 
-  async scheduleDailyReminders(): Promise<void> {
-    await Notifications.cancelAllScheduledNotificationsAsync();
-
-    const reminders = [
-      {
-        hour: 8,
-        minute: 0,
-        identifier: "morning",
-        title: "Como você está?",
-        body: "Bom dia! 🌅 Que tal registrar sua disposição agora?",
-      },
-      {
-        hour: 14,
-        minute: 0,
-        identifier: "afternoon",
-        title: "Como você está?",
-        body: "Boa tarde! ☀️ Como está sua energia?",
-      },
-      {
-        hour: 20,
-        minute: 0,
-        identifier: "night",
-        title: "Como você está?",
-        body: "Boa noite! 🌙 Registre sua disposição do dia.",
-      },
-    ];
-
-    for (const reminder of reminders) {
-      await Notifications.scheduleNotificationAsync({
-        content: {
-          title: reminder.title,
-          body: reminder.body,
-          sound: true,
-        },
-        trigger: {
-          type: Notifications.SchedulableTriggerInputTypes.DAILY,
-          hour: reminder.hour,
-          minute: reminder.minute,
-        },
-      });
-    }
+  async testNotification(message: string): Promise<void> {
+    await Notifications.scheduleNotificationAsync({
+      content: { title: "Dispo ⚡", body: message, sound: "default" },
+      trigger: null,
+    });
   },
 };

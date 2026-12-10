@@ -1,117 +1,46 @@
-import React from "react";
-import {
-  Modal,
-  View,
-  Text,
-  StyleSheet,
-  ScrollView,
-  Pressable,
-} from "react-native";
+import React, { useMemo } from "react";
+import { View, Text, StyleSheet } from "react-native";
 import { useTranslation } from "react-i18next";
 import { useTheme } from "@/theme/ThemeProvider";
+import { Sheet } from "@/components/Sheet";
+import { PrimaryButton } from "@/components/PrimaryButton";
 
 interface TermsModalProps {
   visible: boolean;
   onClose: () => void;
 }
 
+type Terms = { title: string; date: string; sections: { title: string; text: string }[] };
+
 export const TermsModal: React.FC<TermsModalProps> = ({ visible, onClose }) => {
   const { t } = useTranslation();
   const { colors } = useTheme();
-
-  const terms = t("common.terms", { returnObjects: true }) as any;
+  const styles = useMemo(() => createStyles(colors), [colors]);
+  const terms = t("common.terms", { returnObjects: true }) as Terms;
 
   return (
-    <Modal
+    <Sheet
       visible={visible}
-      animationType="slide"
-      transparent
-      onRequestClose={onClose}
+      title={terms.title}
+      onClose={onClose}
+      footer={<PrimaryButton title={t("common.close")} onPress={onClose} />}
     >
-      <View style={[styles.overlay, { backgroundColor: "rgba(0,0,0,0.5)" }]}>
-        <View
-          style={[
-            styles.modalContent,
-            { backgroundColor: colors.cardBackground },
-          ]}
-        >
-          <ScrollView contentContainerStyle={styles.scrollContent}>
-            <Text style={[styles.title, { color: colors.text }]}>
-              {terms.title}
-            </Text>
-            <Text style={[styles.date, { color: colors.textSecondary }]}>
-              {terms.date}
-            </Text>
-            {terms.sections &&
-              terms.sections.map((section: any, idx: number) => (
-                <View key={idx}>
-                  <Text style={[styles.sectionTitle, { color: colors.text }]}>
-                    {section.title}
-                  </Text>
-                  <Text style={[styles.text, { color: colors.textSecondary }]}>
-                    {section.text}
-                  </Text>
-                </View>
-              ))}
-          </ScrollView>
-          <Pressable
-            style={[styles.closeButton, { backgroundColor: colors.primary }]}
-            onPress={onClose}
-          >
-            <Text style={[styles.closeButtonText, { color: colors.onPrimary }]}>
-              {t("common.close")}
-            </Text>
-          </Pressable>
+      <Text style={styles.date}>{terms.date}</Text>
+      {terms.sections?.map((section) => (
+        <View key={section.title} style={styles.section}>
+          <Text style={styles.sectionTitle}>{section.title}</Text>
+          {/* Bullets are inline in the source text; break them onto lines. */}
+          <Text style={styles.text}>{section.text.replace(/\s•\s/g, "\n• ")}</Text>
         </View>
-      </View>
-    </Modal>
+      ))}
+    </Sheet>
   );
 };
 
-const styles = StyleSheet.create({
-  overlay: {
-    flex: 1,
-    justifyContent: "center",
-    alignItems: "center",
-  },
-  modalContent: {
-    borderRadius: 16,
-    width: "90%",
-    maxHeight: "80%",
-    padding: 20,
-  },
-  scrollContent: {
-    paddingBottom: 20,
-  },
-  title: {
-    fontSize: 20,
-    fontWeight: "bold",
-    marginBottom: 8,
-    textAlign: "center",
-  },
-  date: {
-    fontSize: 12,
-    marginBottom: 12,
-    textAlign: "center",
-  },
-  sectionTitle: {
-    fontSize: 16,
-    fontWeight: "bold",
-    marginTop: 16,
-    marginBottom: 4,
-  },
-  text: {
-    fontSize: 14,
-    marginBottom: 8,
-  },
-  closeButton: {
-    marginTop: 16,
-    borderRadius: 8,
-    paddingVertical: 10,
-    alignItems: "center",
-  },
-  closeButtonText: {
-    fontWeight: "bold",
-    fontSize: 16,
-  },
-});
+const createStyles = (colors: ReturnType<typeof useTheme>["colors"]) =>
+  StyleSheet.create({
+    date: { fontSize: 13, color: colors.textSecondary, marginBottom: 8 },
+    section: { gap: 6, paddingVertical: 10 },
+    sectionTitle: { fontSize: 15, fontWeight: "800", color: colors.text },
+    text: { fontSize: 14, lineHeight: 21, color: colors.textSecondary },
+  });
