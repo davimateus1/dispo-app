@@ -68,7 +68,6 @@ def main():
     solid((91, 75, 219), bolt_mask(512, 0.9)).save("assets/splash-icon.png")
     solid((139, 124, 255), bolt_mask(512, 0.9)).save("assets/splash-icon-dark.png")
     feature_graphic()
-    widget_preview()
     print("brand assets written to assets/ and docs/store/")
 
 
@@ -116,30 +115,3 @@ def feature_graphic():
 if __name__ == "__main__":
     main()
 
-
-def widget_preview():
-    """Preview shown in the Android widget picker (mirrors widgets/StreakWidget.tsx)."""
-    W, H, S = 750, 330, 3  # 250x110dp at 3x
-    img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    mask = Image.new("L", (W, H), 0)
-    ImageDraw.Draw(mask).rounded_rectangle((0, 0, W - 1, H - 1), 24 * S, fill=255)
-    grad = diagonal_gradient(W, H).convert("RGBA")
-    img.paste(grad, (0, 0), mask)
-    d = ImageDraw.Draw(img)
-    # flame: simple teardrop in the bonfire colors
-    fx, fy = 42 * S, 55 * S
-    d.ellipse((fx - 18 * S, fy - 6 * S, fx + 18 * S, fy + 30 * S), fill=(220, 38, 38))
-    d.polygon([(fx, fy - 30 * S), (fx - 18 * S, fy + 8 * S), (fx + 18 * S, fy + 8 * S)], fill=(220, 38, 38))
-    d.ellipse((fx - 10 * S, fy + 6 * S, fx + 10 * S, fy + 28 * S), fill=(249, 115, 22))
-    d.ellipse((fx - 5 * S, fy + 14 * S, fx + 5 * S, fy + 27 * S), fill=(254, 243, 199))
-    x = 80 * S
-    d.text((x, 14 * S), "21", font=font(True, 34 * S), fill="white")
-    d.text((x, 54 * S), "dias seguidos", font=font(False, 13 * S), fill=(233, 229, 255))
-    px = x
-    for label, on in (("Manhã", True), ("Tarde", False), ("Noite", False)):
-        f = font(True, 11 * S)
-        w = d.textlength(label, font=f) + 16 * S
-        d.rounded_rectangle((px, 76 * S, px + w, 96 * S), 10 * S, fill=(255, 255, 255) if on else (138, 120, 235))
-        d.text((px + 8 * S, 79 * S), label, font=f, fill=(91, 75, 219) if on else "white")
-        px += w + 6 * S
-    img.save("assets/widget-preview.png")

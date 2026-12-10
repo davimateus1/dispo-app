@@ -46,11 +46,11 @@ export function StreakWidget({ snapshot }: { snapshot: WidgetSnapshot | null }) 
         backgroundGradient: { ...BRAND, orientation: "TL_BR" },
       }}
     >
-      <FlexWidget style={{ alignItems: "center", justifyContent: "center", marginRight: 12 }}>
-        <SvgWidget svg={flameSvg(streak)} style={{ width: 40, height: 48 }} />
+      <FlexWidget style={{ height: "match_parent", alignItems: "center", justifyContent: "center", marginRight: 14 }}>
+        <SvgWidget svg={flameSvg(streak)} style={{ width: 48, height: 58 }} />
       </FlexWidget>
 
-      <FlexWidget style={{ flex: 1, flexDirection: "column", justifyContent: "center" }}>
+      <FlexWidget style={{ flex: 1, height: "match_parent", flexDirection: "column", justifyContent: "center" }}>
         <TextWidget text={String(streak)} style={{ fontSize: 34, fontWeight: "800", color: "#FFFFFF" }} />
         <TextWidget text={labels.days} style={{ fontSize: 13, color: "#E9E5FF" }} />
         <FlexWidget style={{ flexDirection: "row", marginTop: 8 }}>

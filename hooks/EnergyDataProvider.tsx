@@ -9,6 +9,7 @@ import { getTodayKey } from "@/utils/dateUtils";
 import { calculateStreak } from "@/utils/streakUtils";
 import { AchievementService } from "@/services/achievements";
 import { useAuth } from "@/hooks/AuthContext";
+import { AuthService } from "@/services/auth";
 import { usePremium } from "@/hooks/PremiumContext";
 import { tierFor } from "@/utils/streakTiers";
 import { showCelebration } from "@/components/streak/Celebration";
@@ -18,6 +19,7 @@ import { router } from "expo-router";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { freezeCandidate } from "@/utils/streakFreeze";
 import i18n from "@/config/i18n";
+import { useTranslation } from "react-i18next";
 import { publishSnapshot } from "@/widgets/snapshot";
 import { getLocalDateKey } from "@/utils/dateUtils";
 
@@ -39,6 +41,9 @@ export function EnergyDataProvider({
   const [entries, setEntries] = useState<EnergyEntry[]>([]);
   const [loading, setLoading] = useState(true);
   const [frozenDays, setFrozenDays] = useState<string[]>([]);
+  // Whose data is in `entries` (undefined = nothing loaded yet). Guards the widget
+  // from showing a previous/empty user's numbers while a load is in flight.
+  const [loadedFor, setLoadedFor] = useState<string | null | undefined>(undefined);
   const { isPremium } = usePremium(); // Dispo+ benefit (everyone, while monetization is off)
   const applying = useRef<string | null>(null); // two loads can race on start; apply once
 
@@ -74,6 +79,7 @@ export function EnergyDataProvider({
       }
       setFrozenDays(frozen);
       setEntries(data);
+      setLoadedFor(AuthService.getCurrentUser()?.uid ?? null);
       return { data, frozen };
     } finally {
       setLoading(false);
@@ -81,7 +87,7 @@ export function EnergyDataProvider({
   }, [isPremium]);
 
   // Reload whenever the signed-in user changes (session restore, login, logout).
-  const { user } = useAuth();
+  const { user, loading: authLoading } = useAuth();
   useEffect(() => {
     loadEntries();
   }, [loadEntries, user?.uid]);
@@ -102,9 +108,12 @@ export function EnergyDataProvider({
 
   const streak = useMemo(() => calculateStreak(entries, frozenDays), [entries, frozenDays]);
 
+  // Re-render on language change so the widget's stored labels follow it.
+  const { i18n: i18nState } = useTranslation();
   // Keep the home-screen widget in sync with the data (no-op without the widget module).
   useEffect(() => {
-    if (loading) return;
+    // Before the session is restored there's no data yet: don't wipe the widget to 0.
+    if (loading || authLoading || loadedFor !== (user?.uid ?? null)) return;
     const today = getLocalDateKey(new Date());
     publishSnapshot({
       streak,
@@ -120,7 +129,7 @@ export function EnergyDataProvider({
         night: i18n.t("checkIn.night"),
       },
     });
-  }, [entries, streak, loading, i18n.language]);
+  }, [entries, streak, loading, authLoading, loadedFor, user?.uid, i18nState.language]);
 
   // Single place that unlocks achievements, whatever screen is mounted.
   useEffect(() => {
