@@ -2,56 +2,62 @@ import {
   ScrollView,
   RefreshControl,
   StyleSheet,
-  Modal,
   View,
   Text,
-  TextInput,
   Pressable,
-  Dimensions,
 } from "react-native";
 import { useRouter, useFocusEffect } from "expo-router";
+import Animated, { FadeInDown } from "react-native-reanimated";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import i18n from "@/config/i18n";
 import { useEnergyDataContext } from "@/hooks/EnergyDataContext";
 import { InsightsGenerator } from "@/utils/insights";
-import { PrimaryButton } from "@/components/PrimaryButton";
 import { StorageService } from "@/services/storage";
-import { AiService } from "@/services/ai";
-import { AchievementService } from "@/services/achievements";
-import { Skeleton, SkeletonSection } from "@/components/Skeleton";
-import type { HabitChecklist, ReminderItem, UserSettings } from "@/types";
-import { useTheme } from "@/theme/ThemeProvider";
+import { AiService, type CoachReport } from "@/services/ai";
+import { habitImpacts } from "@/utils/patterns";
+import { PrimaryButton } from "@/components/PrimaryButton";
 import { HomeHero } from "@/components/home/HomeHero";
-import { ValuePropsCard } from "@/components/home/ValuePropsCard";
-import { ActionPlanSection } from "@/components/home/ActionPlanSection";
+import { CoachCard } from "@/components/home/CoachCard";
+import { Sheet } from "@/components/Sheet";
+import { showToast } from "@/components/Toast";
+import { Ionicons } from "@expo/vector-icons";
+import { HomeSkeleton, CardSkeleton } from "@/components/Skeleton";
+import type { HabitChecklist, UserSettings } from "@/types";
+import { useTheme } from "@/theme/ThemeProvider";
+import { showDialog } from "@/components/Dialog";
 import { WeeklyEnergySection } from "@/components/home/WeeklyEnergySection";
 import { HabitsSection } from "@/components/home/HabitsSection";
-import { RemindersSection } from "@/components/home/RemindersSection";
 import { InsightsSection } from "@/components/home/InsightsSection";
-import { MotivationLinks } from "@/components/home/MotivationLinks";
 import { WeekMonthSummary } from "@/components/home/WeekMonthSummary";
 import { PersonalRecords } from "@/components/home/PersonalRecords";
 import { EnergyGoal } from "@/components/home/EnergyGoal";
 import { getTodayKey, getLocalDateKey } from "@/utils/dateUtils";
 
-const screenWidth = Dimensions.get("window").width;
+
+// Sections arrive in a short cascade; Reanimated skips it under Reduce Motion.
+function Appear({ index, children }: { index: number; children: React.ReactNode }) {
+  return (
+    <Animated.View entering={FadeInDown.delay(index * 40).duration(300)}>
+      {children}
+    </Animated.View>
+  );
+}
 
 export default function HomeScreen() {
   const { t } = useTranslation();
   const router = useRouter();
-  const { entries, getTodayAverage, getPeriodComparison, refresh } =
+  const { entries, loading, getTodayAverage, getPeriodComparison, refresh } =
     useEnergyDataContext();
   const [refreshing, setRefreshing] = useState(false);
-  const [isInitialLoad, setIsInitialLoad] = useState(true);
   const [habits, setHabits] = useState<HabitChecklist | null>(null);
-  const [reminders, setReminders] = useState<ReminderItem[]>([]);
-  const [reminderText, setReminderText] = useState("");
-  const [aiTips, setAiTips] = useState<string[]>([]);
+  const [report, setReport] = useState<CoachReport | null>(null);
+  const [habitHistory, setHabitHistory] = useState<HabitChecklist[]>([]);
   const [aiLoading, setAiLoading] = useState(false);
   const [settings, setSettings] = useState<UserSettings | null>(null);
   const [showGoalModal, setShowGoalModal] = useState(false);
-  const [goalInput, setGoalInput] = useState("");
+  const [goalValue, setGoalValue] = useState(7);
+  const [savingGoal, setSavingGoal] = useState(false);
   const { colors } = useTheme();
   const styles = useMemo(() => createStyles(colors), [colors]);
 
@@ -63,18 +69,13 @@ export default function HomeScreen() {
 
   useEffect(() => {
     loadHabits();
-    loadReminders();
     loadSettings();
-    fetchAiTips();
-    setIsInitialLoad(false);
   }, []);
 
   useEffect(() => {
-    fetchAiTips();
-    checkNewAchievements();
-  }, [entries, i18n.language]);
+    fetchCoach();
+  }, [entries, i18n.language, settings?.energyGoal]);
 
-  const todayAverage = getTodayAverage();
   const periodData = getPeriodComparison();
   const insights = InsightsGenerator.generateInsights(
     entries,
@@ -82,13 +83,13 @@ export default function HomeScreen() {
     i18n.language
   );
   const habitIdeas = InsightsGenerator.generateHabits(entries, t);
-  const actionPlan = InsightsGenerator.generateActionPlan(entries, t);
 
   const todayKey = getTodayKey();
+  const todayAverage = getTodayAverage();
 
   const onRefresh = async () => {
     setRefreshing(true);
-    await Promise.all([refresh(), loadHabits(), loadReminders()]);
+    await Promise.all([refresh(), loadHabits()]);
     setRefreshing(false);
   };
 
@@ -104,122 +105,68 @@ export default function HomeScreen() {
     await StorageService.saveHabitChecklist(updated);
   };
 
-  const loadReminders = async () => {
-    const stored = await StorageService.getReminders();
-    setReminders(stored);
-  };
-
-  const addReminder = async () => {
-    const text = reminderText.trim();
-    if (!text) return;
-
-    const newReminder: ReminderItem = {
-      id: Date.now().toString(),
-      text,
-      completed: false,
-    };
-
-    const updated = [newReminder, ...reminders].slice(0, 8);
-    setReminders(updated);
-    setReminderText("");
-    await StorageService.saveReminders(updated);
-  };
-
-  const toggleReminder = async (id: string) => {
-    const updated = reminders.map((item) =>
-      item.id === id ? { ...item, completed: !item.completed } : item
-    );
-    setReminders(updated);
-    await StorageService.saveReminders(updated);
-  };
-
-  const removeReminder = async (id: string) => {
-    const updated = reminders.filter((item) => item.id !== id);
-    setReminders(updated);
-    await StorageService.saveReminders(updated);
-  };
-
   const loadSettings = async () => {
     const userSettings = await StorageService.getUserSettings();
     setSettings(userSettings);
   };
 
-  const checkNewAchievements = async () => {
-    if (entries.length === 0) return;
-
-    const periodCounts: Record<string, Set<string>> = {};
-    entries.forEach((e) => {
-      if (!periodCounts[e.date]) {
-        periodCounts[e.date] = new Set();
-      }
-      periodCounts[e.date].add(e.period);
-    });
-
-    const today = new Date();
-    let streak = 0;
-    for (let i = 0; i < 365; i++) {
-      const d = new Date(today);
-      d.setDate(today.getDate() - i);
-      const key = getLocalDateKey(d);
-      const dayPeriods = periodCounts[key] || new Set();
-      const dayComplete =
-        dayPeriods.has("morning") &&
-        dayPeriods.has("afternoon") &&
-        dayPeriods.has("night");
-      if (dayComplete) streak++;
-      else break;
-    }
-
-    const newAchievements = AchievementService.checkAchievements(
-      entries,
-      streak
-    );
-    for (const achId of newAchievements) {
-      await AchievementService.unlockAchievement(achId);
-    }
-  };
-
-  const fetchAiTips = async () => {
+  const fetchCoach = async () => {
     setAiLoading(true);
     try {
-      const generated = await AiService.getEnergyTips(
-        entries,
-        i18n.language,
-        t
+      const history = await StorageService.getHabitHistory();
+      setHabitHistory(history);
+      setReport(
+        await AiService.getCoachReport(
+          entries,
+          history,
+          i18n.language,
+          settings?.energyGoal
+        )
       );
-      setAiTips(generated);
     } finally {
       setAiLoading(false);
     }
   };
 
+  // Shown when the AI report is unavailable: computed patterns + rule-based tips.
+  const localCoachItems = [
+    ...habitImpacts(entries, habitHistory)
+      .filter((h) => h.delta >= 0.5)
+      .map((h) =>
+        t("insights.habitImpact", {
+          habit: t(`habits.${h.habit}`).toLowerCase(),
+          withAvg: h.withAvg,
+          withoutAvg: h.withoutAvg,
+        })
+      ),
+    ...InsightsGenerator.generateTips(entries, t),
+  ].slice(0, 3);
+
   const handleOpenGoalModal = () => {
     if (settings) {
-      setGoalInput(settings.energyGoal.toString());
+      setGoalValue(settings.energyGoal);
       setShowGoalModal(true);
     }
   };
 
   const handleSaveGoal = async () => {
-    if (!settings || !goalInput.trim()) return;
-
-    const normalized = goalInput.replace(",", ".");
-    const newGoal = parseFloat(normalized);
-    if (isNaN(newGoal) || newGoal < 0 || newGoal > 10) {
-      alert(t("home.goalValidation"));
-      return;
+    if (!settings) return;
+    setSavingGoal(true);
+    try {
+      const updated = { ...settings, energyGoal: goalValue };
+      await StorageService.saveUserSettings(updated);
+      setSettings(updated);
+      setShowGoalModal(false);
+      showToast(t("home.goalSaved"));
+    } catch {
+      showDialog(t("common.error"), t("common.saveError"));
+    } finally {
+      setSavingGoal(false);
     }
-
-    const updated = { ...settings, energyGoal: newGoal };
-    setSettings(updated);
-    await StorageService.saveUserSettings(updated);
-    setShowGoalModal(false);
   };
 
-  const handleCancelGoal = () => {
-    setShowGoalModal(false);
-    setGoalInput("");
-  };
+  const stepGoal = (delta: number) =>
+    setGoalValue((v) => Math.min(10, Math.max(1, Math.round((v + delta) * 2) / 2)));
 
   const last7Days = Array.from({ length: 7 }, (_, idx) => {
     const date = new Date();
@@ -238,19 +185,10 @@ export default function HomeScreen() {
     const dayEntries = entries.filter((e) => e.date === dateKey);
     if (dayEntries.length === 0) return null;
     const total = dayEntries.reduce((sum, e) => sum + e.score, 0);
-    return Number((total / 3).toFixed(1));
+    return Number((total / dayEntries.length).toFixed(1));
   });
 
-  const hasWeeklyPoints = weeklySeries.some((value) => value !== null);
 
-  const chartDataDays = {
-    labels: chartLabels,
-    datasets: [
-      {
-        data: weeklySeries.map((value) => value ?? 0),
-      },
-    ],
-  };
 
   const last6Months = Array.from({ length: 6 }, (_, idx) => {
     const d = new Date();
@@ -263,7 +201,7 @@ export default function HomeScreen() {
     `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
 
   const monthLabels = last6Months.map((d) =>
-    d.toLocaleString("pt-BR", { month: "short" }).replace(".", "")
+    d.toLocaleString({ pt: "pt-BR", en: "en-US", es: "es-ES" }[i18n.language] ?? "pt-BR", { month: "short" }).replace(".", "")
   );
 
   const monthlySeries = last6Months.map((d) => {
@@ -278,7 +216,7 @@ export default function HomeScreen() {
     });
 
     const dailyAverages = Object.values(dayMap).map(
-      (scores) => scores.reduce((a, b) => a + b, 0) / 3
+      (scores) => scores.reduce((a, b) => a + b, 0) / scores.length
     );
 
     const monthAvg =
@@ -286,16 +224,7 @@ export default function HomeScreen() {
     return Number(monthAvg.toFixed(1));
   });
 
-  const hasMonthlyPoints = monthlySeries.some((v) => v !== null);
 
-  const chartDataMonths = {
-    labels: monthLabels,
-    datasets: [
-      {
-        data: monthlySeries.map((value) => value ?? 0),
-      },
-    ],
-  };
 
   const getWeekdays = () => {
     const lang = i18n.language;
@@ -344,7 +273,7 @@ export default function HomeScreen() {
   weekEnd.setHours(23, 59, 59, 999);
 
   const isBetween = (dateStr: string) => {
-    const d = new Date(dateStr);
+    const d = new Date(dateStr + "T00:00:00");
     return d >= weekStart && d <= weekEnd;
   };
 
@@ -359,7 +288,7 @@ export default function HomeScreen() {
   };
   entries.forEach((e) => {
     if (isBetween(e.date)) {
-      const wd = new Date(e.date).getDay();
+      const wd = new Date(e.date + "T00:00:00").getDay();
       weeklyMap[wd].push(e.score);
     }
   });
@@ -389,7 +318,7 @@ export default function HomeScreen() {
     6: [],
   };
   entries.forEach((e) => {
-    const d = new Date(e.date);
+    const d = new Date(e.date + "T00:00:00");
     if (d >= threeMonthsAgo && d <= new Date()) {
       monthlyWeekdayMap[d.getDay()].push(e.score);
     }
@@ -420,159 +349,138 @@ export default function HomeScreen() {
           />
         }
       >
-        {isInitialLoad ? (
-          <>
-            <SkeletonSection lines={2} marginVertical={16} />
-            <Skeleton height={50} borderRadius={8} marginVertical={12} />
-            <Skeleton height={100} borderRadius={8} marginVertical={12} />
-            <SkeletonSection lines={3} marginVertical={16} />
-            <SkeletonSection lines={2} marginVertical={16} />
-            <SkeletonSection lines={3} marginVertical={16} />
-          </>
+        {loading && entries.length === 0 ? (
+          <HomeSkeleton />
         ) : (
           <>
-            <HomeHero todayAverage={todayAverage} />
-
-            <PrimaryButton
-              title={t("home.registerNow")}
-              onPress={() => router.push("/check-in")}
-            />
-
-            <ValuePropsCard />
-
-            <ActionPlanSection items={actionPlan} />
-
-            <WeeklyEnergySection
-              hasWeeklyPoints={hasWeeklyPoints}
-              chartDataDays={chartDataDays}
-              hasMonthlyPoints={hasMonthlyPoints}
-              chartDataMonths={chartDataMonths}
-              periodData={periodData}
-              chartWidth={screenWidth - 72}
-            />
-
-            <WeekMonthSummary
-              weeklyBestDays={weeklyBestDays}
-              weeklyLowDays={weeklyLowDays}
-              monthlyBestDays={monthlyBestDays}
-            />
-
-            {settings && (
-              <EnergyGoal
-                entries={entries}
-                settings={settings}
-                onPress={handleOpenGoalModal}
+            <Appear index={0}>
+              <HomeHero
+                todayAverage={todayAverage}
+                loggedPeriods={
+                  new Set(entries.filter((e) => e.date === todayKey).map((e) => e.period))
+                }
+                onPeriodPress={(period) =>
+                  router.push({ pathname: "/check-in", params: { period } })
+                }
               />
-            )}
+            </Appear>
 
-            <PersonalRecords entries={entries} />
+            <Appear index={1}>
+              <PrimaryButton
+                title={t("home.registerNow")}
+                onPress={() => router.push("/check-in")}
+              />
+            </Appear>
 
-            <HabitsSection habits={habits} onToggleHabit={toggleHabit} />
+            <Appear index={2}>
+              {report ? (
+                <CoachCard report={report} />
+              ) : aiLoading ? (
+                <CardSkeleton />
+              ) : (
+                <InsightsSection
+                  title={t("home.aiTips")}
+                  icon="chatbox-ellipses-outline"
+                  items={localCoachItems}
+                  loading={aiLoading}
+                  emptyMessage={t("home.aiTipsEmpty")}
+                />
+              )}
+            </Appear>
 
-            <RemindersSection
-              reminders={reminders}
-              reminderText={reminderText}
-              onChangeText={setReminderText}
-              onAdd={addReminder}
-              onToggle={toggleReminder}
-              onRemove={removeReminder}
-            />
+            <Appear index={3}>
+              <WeeklyEnergySection
+                days={{ labels: chartLabels, values: weeklySeries }}
+                months={{ labels: monthLabels, values: monthlySeries }}
+                periodData={periodData}
+              />
+            </Appear>
 
-            <InsightsSection
-              title={t("home.autoInsights")}
-              icon="bulb"
-              items={insights}
-            />
+            <Appear index={4}>
+              <WeekMonthSummary
+                weeklyBestDays={weeklyBestDays}
+                weeklyLowDays={weeklyLowDays}
+                monthlyBestDays={monthlyBestDays}
+              />
+            </Appear>
 
-            <InsightsSection
-              title={t("home.habitSuggestions")}
-              icon="leaf"
-              items={habitIdeas}
-            />
+            <Appear index={5}>
+              {settings && (
+                <EnergyGoal
+                  entries={entries}
+                  settings={settings}
+                  onPress={handleOpenGoalModal}
+                />
+              )}
+            </Appear>
 
-            <MotivationLinks />
+            <Appear index={6}>
+              <PersonalRecords entries={entries} />
+            </Appear>
 
-            <InsightsSection
-              title={t("home.aiTips")}
-              icon="chatbox-ellipses-outline"
-              items={aiTips}
-              loading={aiLoading}
-              emptyMessage={t("home.aiTipsEmpty")}
-            />
+            <Appear index={7}>
+              <HabitsSection habits={habits} onToggleHabit={toggleHabit} />
+            </Appear>
+
+            <Appear index={8}>
+              <InsightsSection
+                title={t("home.autoInsights")}
+                icon="bulb"
+                items={insights}
+              />
+            </Appear>
+
+            <Appear index={9}>
+              <InsightsSection
+                title={t("home.habitSuggestions")}
+                icon="leaf"
+                items={habitIdeas}
+              />
+            </Appear>
           </>
         )}
       </ScrollView>
 
-      <Modal
+      <Sheet
         visible={showGoalModal}
-        transparent
-        animationType="fade"
-        onRequestClose={handleCancelGoal}
+        title={t("home.adjustGoal")}
+        onClose={() => setShowGoalModal(false)}
+        footer={<PrimaryButton title={t("common.save")} onPress={handleSaveGoal} loading={savingGoal} />}
       >
-        <Pressable style={styles.modalOverlay} onPress={handleCancelGoal}>
+        <Text style={styles.goalHint}>{t("home.goalInstruction")}</Text>
+        <View style={styles.stepper}>
           <Pressable
-            style={[
-              styles.modalContent,
-              { backgroundColor: colors.cardBackground },
-            ]}
-            onPress={(e) => e.stopPropagation()}
+            onPress={() => stepGoal(-0.5)}
+            style={({ pressed }) => [styles.stepButton, pressed && { opacity: 0.7 }]}
+            accessibilityRole="button"
+            accessibilityLabel="-0.5"
           >
-            <Text style={[styles.modalTitle, { color: colors.text }]}>
-              {t("home.adjustGoal")}
-            </Text>
-
-            <Text style={{ color: colors.textSecondary, fontSize: 14 }}>
-              {t("home.goalInstruction")}
-            </Text>
-
-            <TextInput
-              style={[
-                styles.goalInput,
-                {
-                  color: colors.text,
-                  borderColor: colors.border,
-                  backgroundColor: colors.surface,
-                },
-              ]}
-              placeholder={t("home.goalPlaceholder")}
-              placeholderTextColor={colors.textSecondary}
-              value={goalInput}
-              onChangeText={setGoalInput}
-              keyboardType="decimal-pad"
-              maxLength={4}
-            />
-
-            <View style={styles.modalButtons}>
-              <Pressable
-                style={[
-                  styles.modalButton,
-                  {
-                    backgroundColor: colors.surface,
-                    borderWidth: 1,
-                    borderColor: colors.border,
-                  },
-                ]}
-                onPress={handleCancelGoal}
-              >
-                <Text style={{ color: colors.text, fontWeight: "600" }}>
-                  {t("common.cancel")}
-                </Text>
-              </Pressable>
-              <Pressable
-                style={[
-                  styles.modalButton,
-                  { backgroundColor: colors.primary },
-                ]}
-                onPress={handleSaveGoal}
-              >
-                <Text style={{ color: "white", fontWeight: "600" }}>
-                  {t("common.save")}
-                </Text>
-              </Pressable>
-            </View>
+            <Ionicons name="remove" size={28} color={colors.primary} />
           </Pressable>
-        </Pressable>
-      </Modal>
+          <Text style={styles.goalValue} accessibilityLiveRegion="polite">
+            {goalValue.toFixed(1)}
+          </Text>
+          <Pressable
+            onPress={() => stepGoal(0.5)}
+            style={({ pressed }) => [styles.stepButton, pressed && { opacity: 0.7 }]}
+            accessibilityRole="button"
+            accessibilityLabel="+0.5"
+          >
+            <Ionicons name="add" size={28} color={colors.primary} />
+          </Pressable>
+        </View>
+        <View style={styles.presets}>
+          {[6, 7, 8, 9].map((v) => (
+            <Pressable
+              key={v}
+              onPress={() => setGoalValue(v)}
+              style={[styles.preset, goalValue === v && { backgroundColor: colors.primary }]}
+            >
+              <Text style={[styles.presetText, goalValue === v && { color: colors.onPrimary }]}>{v}</Text>
+            </Pressable>
+          ))}
+        </View>
+      </Sheet>
     </View>
   );
 }
@@ -581,35 +489,38 @@ const createStyles = (colors: ReturnType<typeof useTheme>["colors"]) =>
   StyleSheet.create({
     container: { flex: 1, backgroundColor: colors.background },
     content: { padding: 24, paddingBottom: 48, gap: 20 },
-    modalOverlay: {
-      flex: 1,
-      justifyContent: "center",
-      alignItems: "center",
-    },
-    modalContent: {
-      width: "80%",
-      padding: 20,
-      borderRadius: 12,
-      gap: 16,
-    },
-    modalTitle: {
-      fontSize: 18,
-      fontWeight: "600",
-    },
-    goalInput: {
-      borderWidth: 1,
-      borderRadius: 8,
-      padding: 12,
-      fontSize: 16,
-    },
-    modalButtons: {
+    goalHint: { fontSize: 15, color: colors.textSecondary, lineHeight: 21, textAlign: "center" },
+    stepper: {
       flexDirection: "row",
-      gap: 12,
-    },
-    modalButton: {
-      flex: 1,
-      paddingVertical: 12,
-      borderRadius: 8,
       alignItems: "center",
+      justifyContent: "center",
+      gap: 28,
+      paddingVertical: 20,
     },
+    stepButton: {
+      width: 56,
+      height: 56,
+      borderRadius: 28,
+      backgroundColor: colors.surface,
+      alignItems: "center",
+      justifyContent: "center",
+    },
+    goalValue: {
+      fontSize: 56,
+      fontWeight: "800",
+      color: colors.text,
+      minWidth: 110,
+      textAlign: "center",
+      fontVariant: ["tabular-nums"],
+    },
+    presets: { flexDirection: "row", gap: 10, justifyContent: "center", paddingBottom: 8 },
+    preset: {
+      width: 56,
+      height: 44,
+      borderRadius: 14,
+      backgroundColor: colors.surface,
+      alignItems: "center",
+      justifyContent: "center",
+    },
+    presetText: { fontSize: 16, fontWeight: "700", color: colors.text },
   });

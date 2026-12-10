@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { useTheme } from "@/theme/ThemeProvider";
 import { Logo } from "@/components/Logo";
 import { StreakBadge } from "@/components/StreakBadge";
+import { TabBar } from "@/components/TabBar";
 
 export default function TabsLayout() {
   const { t } = useTranslation();
@@ -11,14 +12,9 @@ export default function TabsLayout() {
 
   return (
     <Tabs
+      tabBar={(props) => <TabBar {...props} />}
       screenOptions={{
-        tabBarActiveTintColor: colors.primary,
-        tabBarInactiveTintColor: colors.textSecondary,
-        tabBarStyle: {
-          backgroundColor: colors.cardBackground,
-          borderTopColor: colors.border,
-          borderTopWidth: 1,
-        },
+        sceneStyle: { backgroundColor: colors.background },
         headerStyle: {
           backgroundColor: colors.background,
         },
@@ -31,7 +27,7 @@ export default function TabsLayout() {
         options={{
           title: t("tabs.home"),
           tabBarIcon: ({ color, size }) => (
-            <Ionicons name="home" size={size} color={color} />
+            <Ionicons name="home" size={size} color={color as string} />
           ),
           headerTitle: () => <Logo size="small" />,
           headerTitleAlign: "left",
@@ -43,7 +39,7 @@ export default function TabsLayout() {
         options={{
           title: t("tabs.history"),
           tabBarIcon: ({ color, size }) => (
-            <Ionicons name="time" size={size} color={color} />
+            <Ionicons name="time" size={size} color={color as string} />
           ),
         }}
       />
@@ -52,7 +48,7 @@ export default function TabsLayout() {
         options={{
           title: t("tabs.profile"),
           tabBarIcon: ({ color, size }) => (
-            <Ionicons name="person" size={size} color={color} />
+            <Ionicons name="person" size={size} color={color as string} />
           ),
         }}
       />

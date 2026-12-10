@@ -1,6 +1,5 @@
 import { Stack, useNavigation } from "expo-router";
-import { useEffect, useMemo, useState, useLayoutEffect } from "react";
-import { View, ActivityIndicator, StyleSheet } from "react-native";
+import { useEffect, useLayoutEffect } from "react";
 import { NotificationService } from "@/services/notifications";
 import { ThemeProvider, useTheme } from "@/theme/ThemeProvider";
 import { EnergyDataProvider } from "@/hooks/EnergyDataProvider";
@@ -9,6 +8,8 @@ import { LanguageProvider } from "@/hooks/LanguageContext";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { useTranslation } from "react-i18next";
 import "@/config/i18n";
+import { DialogHost } from "@/components/Dialog";
+import { ToastHost } from "@/components/Toast";
 
 export default function RootLayout() {
   return (
@@ -28,8 +29,6 @@ export default function RootLayout() {
 
 function RootLayoutContent() {
   const { colors } = useTheme();
-  const [isReady, setIsReady] = useState(false);
-  const styles = useMemo(() => createStyles(colors), [colors]);
   const { t } = useTranslation();
   const navigation = useNavigation();
 
@@ -48,28 +47,20 @@ function RootLayoutContent() {
     });
   }, [colors, t, navigation]);
 
+  // Ask for notification permission in the background; never block the splash on it.
   useEffect(() => {
-    async function prepare() {
+    (async () => {
       try {
         await NotificationService.requestPermissions();
         await NotificationService.scheduleDailyReminders();
-      } finally {
-        setIsReady(true);
+      } catch (error) {
+        console.warn("Notification setup failed:", error);
       }
-    }
-
-    prepare();
+    })();
   }, []);
 
-  if (!isReady) {
-    return (
-      <View style={styles.loading}>
-        <ActivityIndicator size="large" color={colors.primary} />
-      </View>
-    );
-  }
-
   return (
+    <>
     <Stack
       screenOptions={{
         headerStyle: {
@@ -93,7 +84,6 @@ function RootLayoutContent() {
         options={{
           title: t("notifications.title"),
           headerTitleStyle: { fontSize: 18, fontWeight: "600" },
-          headerBackVisible: false,
         }}
       />
       <Stack.Screen
@@ -101,7 +91,6 @@ function RootLayoutContent() {
         options={{
           title: t("profile.about"),
           headerTitleStyle: { fontSize: 18, fontWeight: "600" },
-          headerBackVisible: false,
         }}
       />
       <Stack.Screen
@@ -109,7 +98,6 @@ function RootLayoutContent() {
         options={{
           title: t("profile.help"),
           headerTitleStyle: { fontSize: 18, fontWeight: "600" },
-          headerBackVisible: false,
         }}
       />
       <Stack.Screen
@@ -117,19 +105,11 @@ function RootLayoutContent() {
         options={{
           title: t("achievements.title"),
           headerTitleStyle: { fontSize: 18, fontWeight: "600" },
-          headerBackVisible: false,
         }}
       />
     </Stack>
+    <DialogHost />
+    <ToastHost />
+    </>
   );
 }
-
-const createStyles = (colors: ReturnType<typeof useTheme>["colors"]) =>
-  StyleSheet.create({
-    loading: {
-      flex: 1,
-      backgroundColor: colors.background,
-      alignItems: "center",
-      justifyContent: "center",
-    },
-  });

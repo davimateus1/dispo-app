@@ -66,41 +66,36 @@ export function InsightsSection({
   );
 }
 
+// Card titles per section, matched by the translated section title so it
+// works in every language (it used to look for Portuguese words only).
 function getCardTitle(
   sectionTitle: string,
   index: number,
   t: (key: string, params?: any) => string
 ): string {
-  if (sectionTitle.includes("Insights") || sectionTitle.includes("insights")) {
-    const titles = [
-      t("insights.energyPattern"),
-      t("insights.weeklyTrend"),
-      t("insights.importantNote"),
-    ];
-    return titles[index] || t("insights.insightNumber", { number: index + 1 });
-  }
-
-  if (sectionTitle.includes("Hábitos") || sectionTitle.includes("hábitos")) {
-    const titles = [
-      t("insights.recommendedHabit"),
-      t("insights.suggestedRoutine"),
-      t("insights.dailyImprovement"),
-    ];
-    return (
-      titles[index] || t("insights.suggestionNumber", { number: index + 1 })
-    );
-  }
-
-  if (sectionTitle.includes("IA") || sectionTitle.includes("Dicas")) {
-    const titles = [
-      t("insights.personalizedTip"),
-      t("insights.aiRecommendation"),
-      t("insights.smartSuggestion"),
-    ];
-    return titles[index] || t("insights.tipNumber", { number: index + 1 });
-  }
-
-  return `${sectionTitle} ${index + 1}`;
+  const sets: [string, string[], string][] = [
+    [
+      "home.autoInsights",
+      ["insights.energyPattern", "insights.weeklyTrend", "insights.importantNote"],
+      "insights.insightNumber",
+    ],
+    [
+      "home.habitSuggestions",
+      ["insights.recommendedHabit", "insights.suggestedRoutine", "insights.dailyImprovement"],
+      "insights.suggestionNumber",
+    ],
+    [
+      "home.aiTips",
+      ["insights.personalizedTip", "insights.aiRecommendation", "insights.smartSuggestion"],
+      "insights.tipNumber",
+    ],
+  ];
+  const match = sets.find(([key]) => t(key) === sectionTitle);
+  if (!match) return `${sectionTitle} ${index + 1}`;
+  const [, titles, fallback] = match;
+  return index < titles.length
+    ? t(titles[index])
+    : t(fallback, { number: index + 1 });
 }
 
 const createStyles = (colors: ReturnType<typeof useTheme>["colors"]) =>

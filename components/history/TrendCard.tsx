@@ -1,63 +1,31 @@
 import { useMemo } from "react";
-import { View, Text, StyleSheet } from "react-native";
-import { useTheme } from "@/theme/ThemeProvider";
+import { Text } from "react-native";
 import { useTranslation } from "react-i18next";
+import { useTheme } from "@/theme/ThemeProvider";
+import { InfoCard, infoTextStyles } from "@/components/InfoCard";
 
 type Trend = {
   direction: "up" | "down" | "stable";
   difference: number;
 };
 
-type Props = {
-  trend: Trend | null;
-};
-
-export function TrendCard({ trend }: Props) {
+export function TrendCard({ trend }: { trend: Trend | null }) {
   const { colors } = useTheme();
   const { t } = useTranslation();
-  const styles = useMemo(() => createStyles(colors), [colors]);
+  const text = useMemo(() => infoTextStyles(colors), [colors]);
 
   if (!trend) return null;
 
-  const trendIcon =
-    trend.direction === "up" ? "📈" : trend.direction === "down" ? "📉" : "➡️";
-  const trendText =
-    trend.direction === "up"
-      ? t("trend.improving", { difference: trend.difference })
-      : trend.direction === "down"
-      ? t("trend.declining", { difference: trend.difference })
-      : t("trend.stable");
+  const config = {
+    up: { icon: "trending-up", tone: colors.success, text: t("trend.improving", { difference: trend.difference }) },
+    down: { icon: "trending-down", tone: colors.afternoon, text: t("trend.declining", { difference: trend.difference }) },
+    stable: { icon: "remove-outline", tone: colors.primary, text: t("trend.stable") },
+  } as const;
+  const c = config[trend.direction];
 
   return (
-    <View style={styles.card}>
-      <Text style={styles.title}>
-        {trendIcon} {t("trend.title")}
-      </Text>
-      <Text style={styles.label}>{trendText}</Text>
-    </View>
+    <InfoCard icon={c.icon} tone={c.tone} label={t("trend.title")}>
+      <Text style={text.main}>{c.text}</Text>
+    </InfoCard>
   );
 }
-
-const createStyles = (colors: ReturnType<typeof useTheme>["colors"]) =>
-  StyleSheet.create({
-    card: {
-      backgroundColor: colors.cardBackground,
-      borderRadius: 12,
-      padding: 14,
-      borderLeftWidth: 4,
-      borderLeftColor: colors.primary,
-      borderTopWidth: 1,
-      borderRightWidth: 1,
-      borderBottomWidth: 1,
-      borderTopColor: colors.border,
-      borderRightColor: colors.border,
-      borderBottomColor: colors.border,
-    },
-    title: {
-      fontSize: 13,
-      fontWeight: "600",
-      color: colors.textSecondary,
-      marginBottom: 8,
-    },
-    label: { fontSize: 14, color: colors.text, fontWeight: "500" },
-  });

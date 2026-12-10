@@ -1,18 +1,12 @@
-import {
-  View,
-  Text,
-  StyleSheet,
-  Modal,
-  FlatList,
-  Pressable,
-  Dimensions,
-} from "react-native";
-import { SvgXml } from "react-native-svg";
-import { useMemo } from "react";
-import { Ionicons } from "@expo/vector-icons";
-import { useTheme } from "@/theme/ThemeProvider";
+import { View, Text, StyleSheet, Pressable } from "react-native";
+import { useEffect, useMemo, useState } from "react";
+import Animated, { ZoomIn } from "react-native-reanimated";
 import { useTranslation } from "react-i18next";
+import { useTheme } from "@/theme/ThemeProvider";
 import { AVATARS } from "@/utils/avatars";
+import { AvatarArt } from "@/components/AvatarArt";
+import { PrimaryButton } from "@/components/PrimaryButton";
+import { Sheet } from "@/components/Sheet";
 
 interface AvatarSelectorProps {
   visible: boolean;
@@ -30,154 +24,70 @@ export function AvatarSelector({
   const { colors } = useTheme();
   const { t } = useTranslation();
   const styles = useMemo(() => createStyles(colors), [colors]);
-  const screenWidth = Dimensions.get("window").width;
-  const itemSize = (screenWidth - 48) / 3;
+  // Preview locally; only commit on confirm.
+  const [picked, setPicked] = useState(selectedAvatarId);
+
+  useEffect(() => {
+    if (visible) setPicked(selectedAvatarId);
+  }, [visible, selectedAvatarId]);
 
   return (
-    <Modal
+    <Sheet
       visible={visible}
-      animationType="slide"
-      transparent={true}
-      onRequestClose={onClose}
+      title={t("profile.selectAvatar")}
+      onClose={onClose}
+      footer={
+        <PrimaryButton
+          title={t("profile.useAvatar")}
+          onPress={() => {
+            onSelectAvatar(picked);
+            onClose();
+          }}
+          disabled={picked === selectedAvatarId}
+        />
+      }
     >
-      <View style={styles.overlay}>
-        <View style={styles.container}>
-          <View style={styles.header}>
-            <Text style={styles.title}>{t("profile.selectAvatar")}</Text>
-            <Pressable onPress={onClose} hitSlop={10}>
-              <Ionicons name="close" size={28} color={colors.text} />
-            </Pressable>
-          </View>
-
-          <FlatList
-            data={AVATARS}
-            numColumns={3}
-            scrollEnabled={true}
-            contentContainerStyle={styles.gridContent}
-            columnWrapperStyle={styles.columnWrapper}
-            keyExtractor={(item) => item.id}
-            renderItem={({ item }) => (
-              <Pressable
-                style={[
-                  styles.avatarItem,
-                  {
-                    width: itemSize,
-                    height: itemSize,
-                  },
-                ]}
-                onPress={() => {
-                  onSelectAvatar(item.id);
-                  onClose();
-                }}
-              >
-                <View
-                  style={[
-                    styles.avatarContainer,
-                    selectedAvatarId === item.id && {
-                      borderColor: colors.primary,
-                      borderWidth: 3,
-                    },
-                  ]}
-                >
-                  <SvgXml xml={item.svg} width="100%" height="100%" />
-                  {selectedAvatarId === item.id && (
-                    <View style={styles.checkMark}>
-                      <Ionicons
-                        name="checkmark-circle"
-                        size={32}
-                        color="#4ADE80"
-                      />
-                    </View>
-                  )}
-                </View>
-                <Text style={styles.avatarName}>{t(`avatars.${item.id}`)}</Text>
-              </Pressable>
-            )}
-          />
-        </View>
+      <View style={styles.preview}>
+        <Animated.View key={picked} entering={ZoomIn.duration(220)}>
+          <AvatarArt id={picked} size={96} />
+        </Animated.View>
+        <Text style={styles.previewName}>{t(`avatars.${picked}`)}</Text>
       </View>
-    </Modal>
+      <View style={styles.grid}>
+        {AVATARS.map((a) => {
+          const selected = a.id === picked;
+          return (
+            <Pressable
+              key={a.id}
+              onPress={() => setPicked(a.id)}
+              accessibilityRole="radio"
+              accessibilityState={{ selected }}
+              accessibilityLabel={t(`avatars.${a.id}`)}
+              style={styles.item}
+            >
+              <View style={[styles.ring, selected && { borderColor: colors.primary }]}>
+                <AvatarArt id={a.id} size={58} />
+              </View>
+              <Text
+                style={[styles.name, selected && { color: colors.primary, fontWeight: "700" }]}
+                numberOfLines={1}
+              >
+                {t(`avatars.${a.id}`)}
+              </Text>
+            </Pressable>
+          );
+        })}
+      </View>
+    </Sheet>
   );
 }
 
 const createStyles = (colors: ReturnType<typeof useTheme>["colors"]) =>
   StyleSheet.create({
-    overlay: {
-      flex: 1,
-      backgroundColor: "rgba(0, 0, 0, 0.5)",
-      justifyContent: "flex-end",
-    },
-    container: {
-      backgroundColor: colors.background,
-      borderTopLeftRadius: 20,
-      borderTopRightRadius: 20,
-      maxHeight: "90%",
-      paddingTop: 20,
-    },
-    header: {
-      flexDirection: "row",
-      justifyContent: "space-between",
-      alignItems: "center",
-      paddingHorizontal: 20,
-      paddingBottom: 16,
-      borderBottomWidth: 1,
-      borderBottomColor: colors.border,
-    },
-    title: {
-      fontSize: 20,
-      fontWeight: "700",
-      color: colors.text,
-    },
-    gridContent: {
-      paddingHorizontal: 12,
-      paddingVertical: 16,
-    },
-    columnWrapper: {
-      justifyContent: "space-between",
-      marginBottom: 16,
-    },
-    avatarItem: {
-      alignItems: "center",
-      paddingHorizontal: 4,
-    },
-    avatarContainer: {
-      flex: 1,
-      width: "100%",
-      backgroundColor: colors.cardBackground,
-      borderRadius: 16,
-      borderWidth: 2,
-      borderColor: colors.border,
-      padding: 8,
-      justifyContent: "center",
-      alignItems: "center",
-      marginBottom: 8,
-      position: "relative",
-    },
-    checkMark: {
-      position: "absolute",
-      bottom: 4,
-      right: 4,
-    },
-    avatarName: {
-      fontSize: 12,
-      color: colors.textSecondary,
-      textAlign: "center",
-    },
-    footer: {
-      paddingHorizontal: 20,
-      paddingVertical: 16,
-      borderTopWidth: 1,
-      borderTopColor: colors.border,
-    },
-    button: {
-      paddingVertical: 14,
-      borderRadius: 12,
-      alignItems: "center",
-      justifyContent: "center",
-    },
-    buttonText: {
-      color: "white",
-      fontSize: 16,
-      fontWeight: "600",
-    },
+    preview: { alignItems: "center", gap: 8, paddingVertical: 12 },
+    previewName: { fontSize: 16, fontWeight: "700", color: colors.text },
+    grid: { flexDirection: "row", flexWrap: "wrap", marginHorizontal: -8 },
+    item: { width: "25%", alignItems: "center", gap: 6, paddingVertical: 8 },
+    ring: { padding: 3, borderRadius: 40, borderWidth: 2.5, borderColor: "transparent" },
+    name: { fontSize: 12, color: colors.textSecondary, maxWidth: 76 },
   });

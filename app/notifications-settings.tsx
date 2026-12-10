@@ -11,7 +11,9 @@ import { useState, useMemo, useEffect } from "react";
 import { Ionicons } from "@expo/vector-icons";
 import { useTranslation } from "react-i18next";
 import { useTheme } from "@/theme/ThemeProvider";
-import { useRouter } from "expo-router";
+import { showToast } from "@/components/Toast";
+import { cardElevation, tint, type ThemeMode } from "@/theme/colors";
+import Animated, { FadeInDown } from "react-native-reanimated";
 import { StorageService } from "@/services/storage";
 import { NotificationService } from "@/services/notifications";
 import type { UserSettings } from "@/types";
@@ -39,9 +41,8 @@ const getPeriodRange = (period: "morning" | "afternoon" | "night", t: any) => {
 
 export default function NotificationsSettingsScreen() {
   const { t } = useTranslation();
-  const { colors } = useTheme();
-  const router = useRouter();
-  const styles = useMemo(() => createStyles(colors), [colors]);
+  const { colors, mode } = useTheme();
+  const styles = useMemo(() => createStyles(colors, mode), [colors, mode]);
   const insets = useSafeAreaInsets();
   const [settings, setSettings] = useState<UserSettings | null>(null);
 
@@ -51,13 +52,6 @@ export default function NotificationsSettingsScreen() {
     night?: string;
   }>({});
 
-  (NotificationsSettingsScreen as any).options = {
-    headerLeft: () => (
-      <Pressable onPress={() => router.back()} style={{ paddingLeft: 16 }}>
-        <Ionicons name="chevron-back" size={24} color={colors.text} />
-      </Pressable>
-    ),
-  };
 
   useEffect(() => {
     loadSettings();
@@ -182,6 +176,7 @@ export default function NotificationsSettingsScreen() {
 
     await StorageService.saveUserSettings(settings);
     await NotificationService.scheduleNotifications(settings);
+    showToast(t("toast.reminderSaved"));
   };
 
   const updateSetting = async (key: keyof UserSettings, value: any) => {
@@ -203,223 +198,124 @@ export default function NotificationsSettingsScreen() {
       night: t("notifications.nightMessage"),
     };
     await NotificationService.testNotification(period, messages[period]);
+    showToast(t("toast.testSent"), "info");
   };
 
   if (!settings) return null;
 
+  const PERIODS = [
+    { key: "morning", field: "morningTime", icon: "alarm-outline" },
+    { key: "afternoon", field: "afternoonTime", icon: "sunny-outline" },
+    { key: "night", field: "nightTime", icon: "moon-outline" },
+  ] as const;
+
   return (
-    <View style={[styles.container, { paddingBottom: insets.bottom }]}>
-      <ScrollView
-        style={styles.content}
-        contentContainerStyle={{ paddingBottom: insets.bottom + 16 }}
-      >
-        <View style={styles.section}>
-          <View style={styles.sectionHeader}>
-            <Text style={styles.sectionTitle}>
-              {t("notifications.pushNotifications")}
-            </Text>
-            <Switch
-              value={settings.notificationsEnabled}
-              onValueChange={(v) => {
-                updateSetting("notificationsEnabled", v);
-              }}
-              trackColor={{ false: colors.border, true: colors.primary + "66" }}
-              thumbColor={
-                settings.notificationsEnabled ? colors.primary : colors.border
-              }
-            />
-          </View>
+    <ScrollView
+      style={styles.container}
+      contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 24 }]}
+      keyboardShouldPersistTaps="handled"
+    >
+      <Animated.View entering={FadeInDown.duration(300)} style={[styles.card, styles.row]}>
+        <View style={[styles.icon, { backgroundColor: tint(colors.primary) }]}>
+          <Ionicons name="notifications-outline" size={22} color={colors.primary} />
         </View>
+        <Text style={[styles.title, { flex: 1 }]}>{t("notifications.pushNotifications")}</Text>
+        <Switch
+          value={settings.notificationsEnabled}
+          onValueChange={(v) => updateSetting("notificationsEnabled", v)}
+          trackColor={{ false: colors.border, true: tint(colors.primary, 0.5) }}
+          thumbColor={settings.notificationsEnabled ? colors.primary : colors.muted}
+        />
+      </Animated.View>
 
-        {settings.notificationsEnabled && (
-          <>
-            <View style={styles.section}>
-              <Text style={styles.sectionTitle}>
-                {t("notifications.morning")}
-              </Text>
-              <Text style={styles.periodHint}>
-                {getPeriodRange("morning", t)}
-              </Text>
-              <View style={styles.timeInputContainer}>
-                <View style={styles.inputWrapper}>
-                  <TextInput
-                    style={[
-                      styles.timeInput,
-                      {
-                        color: colors.text,
-                        borderColor: errors.morning
-                          ? colors.primary
-                          : colors.border,
-                        borderWidth: errors.morning ? 2 : 1,
-                      },
-                    ]}
-                    placeholder="HH:mm"
-                    placeholderTextColor={colors.text + "66"}
-                    value={settings.morningTime}
-                    onChangeText={(v) => handleTimeChange("morningTime", v)}
-                    onBlur={() => handleTimeBlur("morningTime")}
-                    keyboardType="decimal-pad"
-                  />
-                  {errors.morning && (
-                    <Text style={[styles.errorText, { color: colors.primary }]}>
-                      {errors.morning}
-                    </Text>
-                  )}
+      {settings.notificationsEnabled &&
+        PERIODS.map(({ key, field, icon }, i) => {
+          const tone = colors[key];
+          const error = errors[key];
+          return (
+            <Animated.View
+              key={key}
+              entering={FadeInDown.delay(40 + i * 40).duration(300)}
+              style={styles.card}
+            >
+              <View style={styles.row}>
+                <View style={[styles.icon, { backgroundColor: tint(tone) }]}>
+                  <Ionicons name={icon} size={22} color={tone} />
                 </View>
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.title}>{t(`checkIn.${key}`)}</Text>
+                  <Text style={styles.hint}>{getPeriodRange(key, t)}</Text>
+                </View>
+              </View>
+              <View style={styles.row}>
+                <TextInput
+                  style={[styles.timeInput, error && { borderColor: colors.error }]}
+                  placeholder="HH:mm"
+                  placeholderTextColor={colors.muted}
+                  value={settings[field]}
+                  onChangeText={(v) => handleTimeChange(field, v)}
+                  onBlur={() => handleTimeBlur(field)}
+                  keyboardType="decimal-pad"
+                />
                 <Pressable
-                  style={[
-                    styles.testButton,
-                    { backgroundColor: colors.primary },
-                  ]}
-                  onPress={() => handleTestNotification("morning")}
+                  style={({ pressed }) => [styles.testButton, { backgroundColor: tint(tone, 0.18) }, pressed && { opacity: 0.7 }]}
+                  onPress={() => handleTestNotification(key)}
+                  accessibilityRole="button"
                 >
-                  <Text style={styles.testButtonText}>
-                    {t("notifications.test")}
-                  </Text>
+                  <Ionicons name="paper-plane-outline" size={16} color={tone} />
+                  <Text style={[styles.testText, { color: tone }]}>{t("notifications.test")}</Text>
                 </Pressable>
               </View>
-            </View>
-
-            <View style={styles.section}>
-              <Text style={styles.sectionTitle}>
-                {t("notifications.afternoon")}
-              </Text>
-              <Text style={styles.periodHint}>
-                {getPeriodRange("afternoon", t)}
-              </Text>
-              <View style={styles.timeInputContainer}>
-                <View style={styles.inputWrapper}>
-                  <TextInput
-                    style={[
-                      styles.timeInput,
-                      {
-                        color: colors.text,
-                        borderColor: errors.afternoon
-                          ? colors.primary
-                          : colors.border,
-                        borderWidth: errors.afternoon ? 2 : 1,
-                      },
-                    ]}
-                    placeholder="HH:mm"
-                    placeholderTextColor={colors.text + "66"}
-                    value={settings.afternoonTime}
-                    onChangeText={(v) => handleTimeChange("afternoonTime", v)}
-                    onBlur={() => handleTimeBlur("afternoonTime")}
-                    keyboardType="decimal-pad"
-                  />
-                  {errors.afternoon && (
-                    <Text style={[styles.errorText, { color: colors.primary }]}>
-                      {errors.afternoon}
-                    </Text>
-                  )}
-                </View>
-                <Pressable
-                  style={[
-                    styles.testButton,
-                    { backgroundColor: colors.primary },
-                  ]}
-                  onPress={() => handleTestNotification("afternoon")}
-                >
-                  <Text style={styles.testButtonText}>
-                    {t("notifications.test")}
-                  </Text>
-                </Pressable>
-              </View>
-            </View>
-
-            <View style={styles.section}>
-              <Text style={styles.sectionTitle}>
-                {t("notifications.night")}
-              </Text>
-              <Text style={styles.periodHint}>
-                {getPeriodRange("night", t)}
-              </Text>
-              <View style={styles.timeInputContainer}>
-                <View style={styles.inputWrapper}>
-                  <TextInput
-                    style={[
-                      styles.timeInput,
-                      {
-                        color: colors.text,
-                        borderColor: errors.night
-                          ? colors.primary
-                          : colors.border,
-                        borderWidth: errors.night ? 2 : 1,
-                      },
-                    ]}
-                    placeholder="HH:mm"
-                    placeholderTextColor={colors.text + "66"}
-                    value={settings.nightTime}
-                    onChangeText={(v) => handleTimeChange("nightTime", v)}
-                    onBlur={() => handleTimeBlur("nightTime")}
-                    keyboardType="decimal-pad"
-                  />
-                  {errors.night && (
-                    <Text style={[styles.errorText, { color: colors.primary }]}>
-                      {errors.night}
-                    </Text>
-                  )}
-                </View>
-                <Pressable
-                  style={[
-                    styles.testButton,
-                    { backgroundColor: colors.primary },
-                  ]}
-                  onPress={() => handleTestNotification("night")}
-                >
-                  <Text style={styles.testButtonText}>
-                    {t("notifications.test")}
-                  </Text>
-                </Pressable>
-              </View>
-            </View>
-          </>
-        )}
-      </ScrollView>
-    </View>
+              {error && <Text style={styles.error}>{error}</Text>}
+            </Animated.View>
+          );
+        })}
+    </ScrollView>
   );
 }
 
-const createStyles = (colors: ReturnType<typeof useTheme>["colors"]) =>
+const createStyles = (colors: ReturnType<typeof useTheme>["colors"], mode: ThemeMode) =>
   StyleSheet.create({
     container: { flex: 1, backgroundColor: colors.background },
-    content: { flex: 1, padding: 16, gap: 16 },
-    section: { gap: 8, marginVertical: 8 },
-    sectionHeader: {
-      flexDirection: "row",
-      justifyContent: "space-between",
+    content: { padding: 20, gap: 14 },
+    card: {
+      backgroundColor: colors.cardBackground,
+      borderRadius: 18,
+      padding: 16,
+      gap: 14,
+      ...cardElevation(mode),
+    },
+    row: { flexDirection: "row", alignItems: "center", gap: 12 },
+    icon: {
+      width: 44,
+      height: 44,
+      borderRadius: 14,
       alignItems: "center",
+      justifyContent: "center",
     },
-    sectionTitle: { fontSize: 16, fontWeight: "600", color: colors.text },
-    periodHint: {
-      fontSize: 12,
-      color: colors.textSecondary,
-      marginBottom: 8,
-      fontStyle: "italic",
-    },
-    timeInputContainer: {
-      flexDirection: "row",
-      gap: 12,
-      alignItems: "flex-start",
-    },
-    inputWrapper: { flex: 1, gap: 4 },
+    title: { fontSize: 16, fontWeight: "700", color: colors.text },
+    hint: { fontSize: 13, color: colors.textSecondary, marginTop: 2 },
     timeInput: {
-      borderWidth: 1,
-      borderRadius: 8,
-      padding: 12,
-      fontSize: 16,
-      fontWeight: "500",
-    },
-    errorText: {
-      fontSize: 11,
-      marginTop: 2,
-      fontWeight: "500",
+      flex: 1,
+      minHeight: 48,
+      borderRadius: 14,
+      borderWidth: 1.5,
+      borderColor: "transparent",
+      backgroundColor: colors.surface,
+      paddingHorizontal: 16,
+      fontSize: 18,
+      fontWeight: "700",
+      color: colors.text,
+      fontVariant: ["tabular-nums"],
     },
     testButton: {
-      paddingHorizontal: 12,
-      paddingVertical: 12,
-      borderRadius: 6,
-      marginTop: 4,
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 6,
+      minHeight: 48,
+      paddingHorizontal: 16,
+      borderRadius: 14,
     },
-    testButtonText: { color: "white", fontWeight: "600", fontSize: 12 },
+    testText: { fontSize: 14, fontWeight: "700" },
+    error: { fontSize: 12, fontWeight: "600", color: colors.error },
   });

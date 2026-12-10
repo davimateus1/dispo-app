@@ -1,6 +1,7 @@
 import { useMemo } from "react";
 import { View, Text, StyleSheet } from "react-native";
 import { useTheme } from "@/theme/ThemeProvider";
+import { cardElevation, type ThemeMode } from "@/theme/colors";
 import { useTranslation } from "react-i18next";
 
 type Stats = {
@@ -14,9 +15,9 @@ type Props = {
 };
 
 export function StatsSummary({ stats }: Props) {
-  const { colors } = useTheme();
+  const { colors, mode } = useTheme();
   const { t } = useTranslation();
-  const styles = useMemo(() => createStyles(colors), [colors]);
+  const styles = useMemo(() => createStyles(colors, mode), [colors, mode]);
 
   const cards = [
     { label: t("trend.average"), value: stats.average, color: colors.primary },
@@ -27,19 +28,17 @@ export function StatsSummary({ stats }: Props) {
   return (
     <View style={styles.container}>
       {cards.map((card) => (
-        <View
-          key={card.label}
-          style={[styles.card, { borderLeftColor: card.color }]}
-        >
+        <View key={card.label} style={styles.card}>
+          <View style={[styles.dot, { backgroundColor: card.color }]} />
           <Text style={styles.label}>{card.label}</Text>
-          <Text style={styles.value}>{card.value}</Text>
+          <Text style={[styles.value, { color: card.color }]}>{card.value}</Text>
         </View>
       ))}
     </View>
   );
 }
 
-const createStyles = (colors: ReturnType<typeof useTheme>["colors"]) =>
+const createStyles = (colors: ReturnType<typeof useTheme>["colors"], mode: ThemeMode) =>
   StyleSheet.create({
     container: {
       flexDirection: "row",
@@ -49,16 +48,11 @@ const createStyles = (colors: ReturnType<typeof useTheme>["colors"]) =>
     card: {
       flex: 1,
       backgroundColor: colors.cardBackground,
-      borderRadius: 12,
-      padding: 12,
-      borderLeftWidth: 4,
-      borderTopWidth: 1,
-      borderRightWidth: 1,
-      borderBottomWidth: 1,
-      borderTopColor: colors.border,
-      borderRightColor: colors.border,
-      borderBottomColor: colors.border,
+      borderRadius: 16,
+      padding: 14,
+      ...cardElevation(mode),
     },
+    dot: { width: 8, height: 8, borderRadius: 4, marginBottom: 10 },
     label: {
       fontSize: 12,
       color: colors.textSecondary,
@@ -66,8 +60,8 @@ const createStyles = (colors: ReturnType<typeof useTheme>["colors"]) =>
       fontWeight: "500",
     },
     value: {
-      fontSize: 24,
-      fontWeight: "700",
+      fontSize: 28,
+      fontWeight: "800",
       color: colors.text,
     },
   });

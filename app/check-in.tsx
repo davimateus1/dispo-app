@@ -7,28 +7,36 @@ import {
   ScrollView,
   KeyboardAvoidingView,
   Platform,
-  Alert,
   Pressable,
 } from "react-native";
-import { useRouter } from "expo-router";
+import { useLocalSearchParams, useRouter } from "expo-router";
+import Animated, { FadeIn, FadeInDown, ZoomIn } from "react-native-reanimated";
 import { Ionicons } from "@expo/vector-icons";
 import { useTranslation } from "react-i18next";
-import { EnergySlider } from "@/components/EnergySlider";
+import Slider from "@react-native-community/slider";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { PrimaryButton } from "@/components/PrimaryButton";
 import { useEnergyDataContext } from "@/hooks/EnergyDataContext";
 import type { Period } from "@/types";
 import { useTheme } from "@/theme/ThemeProvider";
+import { showDialog } from "@/components/Dialog";
 import { getTodayKey } from "@/utils/dateUtils";
+import { cardElevation, tint, type ThemeMode } from "@/theme/colors";
 
 export default function CheckInScreen() {
   const [score, setScore] = useState(5);
   const [comment, setComment] = useState("");
   const [loading, setLoading] = useState(false);
-  const [selectedPeriod, setSelectedPeriod] = useState<Period | null>(null);
+  const { period: requested } = useLocalSearchParams<{ period?: Period }>();
+  const insets = useSafeAreaInsets();
+  const [savedLabel, setSavedLabel] = useState<string | null>(null);
+  const [selectedPeriod, setSelectedPeriod] = useState<Period | null>(
+    requested ?? null
+  );
   const { addEntry, entries } = useEnergyDataContext();
-  const { colors } = useTheme();
+  const { colors, mode } = useTheme();
   const { t } = useTranslation();
-  const styles = useMemo(() => createStyles(colors), [colors]);
+  const styles = useMemo(() => createStyles(colors, mode), [colors, mode]);
   const router = useRouter();
 
   const today = getTodayKey();
@@ -95,19 +103,24 @@ export default function CheckInScreen() {
         isPeriodRegistered("night");
 
       if (!allPeriodsRegistered) {
-        setSelectedPeriod(getCurrentPeriod());
+        // Current period if still open, otherwise the first open one.
+        const open = (["morning", "afternoon", "night"] as Period[]).filter(
+          (p) => !isPeriodRegistered(p) && isPeriodAvailable(p)
+        );
+        const current = getCurrentPeriod();
+        setSelectedPeriod(open.includes(current) ? current : open[0] ?? null);
       }
     }
   }, [selectedPeriod]);
 
   const handleSave = async () => {
     if (!selectedPeriod) {
-      Alert.alert(t("common.error"), t("checkIn.selectPeriod"));
+      showDialog(t("common.error"), t("checkIn.selectPeriod"));
       return;
     }
 
     if (isPeriodRegistered(selectedPeriod)) {
-      Alert.alert(
+      showDialog(
         t("checkIn.alreadyChecked"),
         `${t("checkIn.alreadyCheckedMessage")} ${getPeriodLabel(
           selectedPeriod
@@ -125,339 +138,280 @@ export default function CheckInScreen() {
         comment: comment.trim() || undefined,
       });
 
-      Alert.alert(
-        t("common.success"),
-        `${t("checkIn.registered")} ${getPeriodLabel(
-          selectedPeriod
-        ).toLowerCase()}!`,
-        [{ text: "OK", onPress: () => router.back() }]
+      setSavedLabel(
+        `${t("checkIn.registered")} ${getPeriodLabel(selectedPeriod).toLowerCase()}!`
       );
+      setTimeout(() => router.back(), 1200);
     } catch {
-      Alert.alert(t("common.error"), t("checkIn.saveError"));
+      showDialog(t("common.error"), t("checkIn.saveError"));
     } finally {
       setLoading(false);
     }
   };
 
+  const level = score <= 3 ? "low" : score <= 6 ? "medium" : "high";
+  const levelColor =
+    level === "low" ? colors.afternoon : level === "medium" ? colors.morning : colors.success;
+
   return (
     <KeyboardAvoidingView
       behavior={Platform.OS === "ios" ? "padding" : "height"}
-      style={styles.container}
+      style={[styles.container, { paddingTop: insets.top }]}
     >
-      <ScrollView
-        style={styles.scrollView}
-        contentContainerStyle={styles.content}
-      >
-        <Text style={styles.title}>{t("checkIn.title")}</Text>
-        <Text style={styles.subtitle}>{t("checkIn.selectPeriodLabel")}</Text>
+      <View style={styles.topBar}>
+        <Pressable
+          onPress={() => router.back()}
+          style={styles.backButton}
+          accessibilityRole="button"
+          accessibilityLabel={t("common.back")}
+          hitSlop={8}
+        >
+          <Ionicons name="chevron-back" size={22} color={colors.text} />
+        </Pressable>
+      </View>
 
-        <View
-          style={[
-            styles.periodSelector,
-            allPeriodsCompleted && styles.disabled,
-          ]}
+      <ScrollView contentContainerStyle={styles.content}>
+        <Animated.View entering={FadeInDown.duration(300)}>
+          <Text style={styles.title}>{t("checkIn.title")}</Text>
+          <Text style={styles.subtitle}>{t("checkIn.selectPeriodLabel")}</Text>
+        </Animated.View>
+
+        <Animated.View
+          entering={FadeInDown.delay(40).duration(300)}
+          style={styles.periodRow}
         >
           {(["morning", "afternoon", "night"] as const).map((period) => {
-            const isRegistered = isPeriodRegistered(period);
-            const isAvailable = isPeriodAvailable(period);
-            const isLocked = !isAvailable && !isRegistered;
-            const isSelected = selectedPeriod === period;
+            const done = isPeriodRegistered(period);
+            const locked = !done && !isPeriodAvailable(period);
+            const selected = selectedPeriod === period && !done;
+            const tone = colors[period];
+            // Light: filled card. Dark: tinted card with a colored outline (keeps contrast).
+            const filled = selected && mode === "light";
+            const outlined = selected && mode === "dark";
             return (
               <Pressable
                 key={period}
-                onPress={() =>
-                  !isRegistered && !isLocked && setSelectedPeriod(period)
-                }
-                disabled={isRegistered || isLocked || allPeriodsCompleted}
+                onPress={() => setSelectedPeriod(period)}
+                disabled={done || locked}
+                accessibilityRole="radio"
+                accessibilityState={{ selected, disabled: done || locked }}
                 style={[
-                  styles.periodButton,
-                  isSelected && styles.periodButtonActive,
-                  (isRegistered || isLocked) && styles.periodButtonDisabled,
-                  allPeriodsCompleted && styles.periodButtonDisabled,
+                  styles.periodCard,
+                  filled && { backgroundColor: tone },
+                  outlined && { backgroundColor: tint(tone, 0.16), borderWidth: 1.5, borderColor: tone, elevation: 0, shadowOpacity: 0 },
+                  (done || locked) && styles.periodCardOff,
                 ]}
               >
-                <Ionicons
-                  name={getPeriodIcon(period) as any}
-                  size={28}
-                  color={
-                    isSelected
-                      ? "white"
-                      : isRegistered || isLocked
-                      ? colors.textSecondary
-                      : colors.primary
-                  }
-                  style={styles.periodIcon}
-                />
+                <View
+                  style={[
+                    styles.periodIcon,
+                    { backgroundColor: filled ? "rgba(255,255,255,0.22)" : tint(tone) },
+                  ]}
+                >
+                  <Ionicons
+                    name={getPeriodIcon(period) as any}
+                    size={22}
+                    color={filled ? "#FFFFFF" : tone}
+                  />
+                </View>
                 <Text
                   style={[
                     styles.periodLabel,
-                    isSelected && styles.periodLabelActive,
-                    (isRegistered || isLocked) && styles.periodLabelDisabled,
+                    filled && { color: "#FFFFFF" },
+                    outlined && { color: tone },
                   ]}
                 >
                   {getPeriodLabel(period)}
                 </Text>
-                {isRegistered && (
-                  <Ionicons
-                    name="checkmark-circle"
-                    size={18}
-                    color={colors.success || "#10b981"}
-                    style={styles.periodCheck}
-                  />
-                )}
-                {isLocked && (
-                  <>
-                    <Ionicons
-                      name="lock-closed"
-                      size={18}
-                      color={colors.textSecondary}
-                      style={styles.lockIcon}
-                    />
-                    <Text style={styles.lockedText}>
-                      {t("checkIn.availableAt")} {getNextPeriodTime(period)}
+                {done ? (
+                  <View style={styles.periodMeta}>
+                    <Ionicons name="checkmark-circle" size={14} color={colors.success} />
+                    <Text style={[styles.periodMetaText, { color: colors.success }]}>
+                      {t("checkIn.done")}
                     </Text>
-                  </>
-                )}
+                  </View>
+                ) : locked ? (
+                  <View style={styles.periodMeta}>
+                    <Ionicons name="lock-closed" size={12} color={colors.textSecondary} />
+                    <Text style={styles.periodMetaText}>{getNextPeriodTime(period)}</Text>
+                  </View>
+                ) : null}
               </Pressable>
             );
           })}
-        </View>
+        </Animated.View>
 
-        <View style={allPeriodsCompleted && styles.disabled}>
-          <EnergySlider
+        <Animated.View
+          entering={FadeInDown.delay(80).duration(300)}
+          style={[styles.card, allPeriodsCompleted && styles.dimmed]}
+        >
+          <Text style={styles.cardTitle}>{t("checkIn.energy")}</Text>
+          <View style={styles.scoreRow}>
+            <Text style={[styles.score, { color: levelColor }]}>{score}</Text>
+            <View style={[styles.levelChip, { backgroundColor: tint(levelColor) }]}>
+              <Text style={[styles.levelText, { color: levelColor }]}>
+                {t(`checkIn.${level}`)}
+              </Text>
+            </View>
+          </View>
+          <Slider
+            style={styles.slider}
+            minimumValue={0}
+            maximumValue={10}
+            step={1}
             value={score}
             onValueChange={setScore}
+            minimumTrackTintColor={levelColor}
+            maximumTrackTintColor={colors.border}
+            thumbTintColor={levelColor}
             disabled={allPeriodsCompleted}
           />
-        </View>
+          <View style={styles.scaleRow}>
+            <Text style={styles.scaleText}>0 · {t("checkIn.low")}</Text>
+            <Text style={styles.scaleText}>{t("checkIn.high")} · 10</Text>
+          </View>
+        </Animated.View>
 
-        <View
-          style={[
-            styles.commentSection,
-            allPeriodsCompleted && styles.disabled,
-          ]}
+        <Animated.View
+          entering={FadeInDown.delay(120).duration(300)}
+          style={[styles.card, allPeriodsCompleted && styles.dimmed]}
         >
-          <Text style={styles.label}>{t("checkIn.notes")}</Text>
+          <Text style={styles.cardTitle}>{t("checkIn.notes")}</Text>
           <TextInput
             style={styles.input}
             placeholder={t("checkIn.notesPlaceholder")}
-            placeholderTextColor={colors.textSecondary}
+            placeholderTextColor={colors.muted}
             value={comment}
             onChangeText={setComment}
             multiline
-            numberOfLines={4}
             textAlignVertical="top"
             editable={!allPeriodsCompleted}
           />
-        </View>
+        </Animated.View>
       </ScrollView>
 
-      <View style={styles.footer}>
+      <View style={[styles.footer, { paddingBottom: insets.bottom + 16 }]}>
         {allPeriodsCompleted ? (
-          <View style={styles.completedContainer}>
-            <Ionicons
-              name="checkmark-circle"
-              size={48}
-              color={colors.success || "#10b981"}
-              style={styles.completedIcon}
-            />
-            <Text style={styles.completedTitle}>
-              {t("checkIn.congratulations")}
+          <View style={styles.completed}>
+            <Ionicons name="checkmark-circle" size={40} color={colors.success} />
+            <Text style={styles.completedTitle}>{t("checkIn.congratulations")}</Text>
+            <Text style={styles.completedText}>
+              {t("checkIn.allPeriodsCompleted")} {t("checkIn.comeBackTomorrow")}
             </Text>
-            <Text style={styles.completedMessage}>
-              {t("checkIn.allPeriodsCompleted")}
-            </Text>
-            <Text style={styles.completedSubtext}>
-              {t("checkIn.comeBackTomorrow")}
-            </Text>
-            <Pressable style={styles.backButton} onPress={() => router.back()}>
-              <Ionicons
-                name="chevron-back"
-                size={20}
-                color={colors.primary}
-                style={styles.backIcon}
-              />
-              <Text style={styles.backButtonText}>{t("common.back")}</Text>
-            </Pressable>
           </View>
         ) : (
           <PrimaryButton
             title={t("checkIn.saveButton")}
             onPress={handleSave}
             loading={loading}
+            disabled={!selectedPeriod}
           />
         )}
       </View>
+
+      {savedLabel && (
+        <Animated.View
+          entering={FadeIn.duration(200)}
+          style={[styles.successOverlay, { backgroundColor: colors.background }]}
+        >
+          <Animated.View
+            entering={ZoomIn.duration(300)}
+            style={[styles.successBadge, { backgroundColor: tint(colors.success, 0.18) }]}
+          >
+            <Ionicons name="checkmark" size={56} color={colors.success} />
+          </Animated.View>
+          <Animated.Text
+            entering={FadeInDown.delay(100).duration(250)}
+            style={[styles.successText, { color: colors.text }]}
+          >
+            {savedLabel}
+          </Animated.Text>
+        </Animated.View>
+      )}
     </KeyboardAvoidingView>
   );
 }
 
-const createStyles = (colors: ReturnType<typeof useTheme>["colors"]) =>
+const createStyles = (
+  colors: ReturnType<typeof useTheme>["colors"],
+  mode: ThemeMode
+) =>
   StyleSheet.create({
-    container: {
-      flex: 1,
-      backgroundColor: colors.background,
-    },
-    scrollView: {
-      flex: 1,
-    },
-    content: {
-      paddingHorizontal: 24,
-      paddingTop: 60,
-      paddingBottom: 24,
-    },
-    contentCompleted: {
-      justifyContent: "center",
-      flex: 1,
-    },
-    disabled: {
-      opacity: 0.5,
-      pointerEvents: "none" as const,
-    },
-    title: {
-      fontSize: 24,
-      fontWeight: "700",
-      color: colors.text,
-      marginBottom: 8,
-    },
-    subtitle: {
-      fontSize: 14,
-      color: colors.textSecondary,
-      marginBottom: 20,
-    },
-    periodSelector: {
-      flexDirection: "row",
-      justifyContent: "space-between",
-      marginBottom: 32,
-      gap: 12,
-    },
-    periodButton: {
-      flex: 1,
-      paddingVertical: 16,
-      paddingHorizontal: 12,
-      borderRadius: 12,
-      backgroundColor: colors.cardBackground,
-      borderWidth: 2,
-      borderColor: colors.border,
-      alignItems: "center",
-      justifyContent: "center",
-    },
-    periodButtonActive: {
-      backgroundColor: colors.primary,
-      borderColor: colors.primary,
-    },
-    periodButtonDisabled: {
-      opacity: 0.5,
-    },
-    periodEmoji: {
-      fontSize: 24,
-      marginBottom: 6,
-    },
-    periodIcon: {
-      marginBottom: 8,
-    },
-    periodLabel: {
-      fontSize: 13,
-      fontWeight: "600",
-      color: colors.text,
-    },
-    periodLabelActive: {
-      color: "white",
-    },
-    periodLabelDisabled: {
-      opacity: 0.6,
-    },
-    periodCheck: {
-      position: "absolute",
-      top: 8,
-      right: 8,
-    },
-    lockIcon: {
-      position: "absolute",
-      top: 8,
-      right: 8,
-    },
-    lockedText: {
-      fontSize: 10,
-      color: colors.textSecondary,
-      fontWeight: "500",
-      marginTop: 6,
-      textAlign: "center",
-    },
-    commentSection: {
-      marginTop: 24,
-    },
-    label: {
-      fontSize: 14,
-      fontWeight: "600",
-      color: colors.text,
-      marginBottom: 12,
-    },
-    input: {
-      backgroundColor: colors.cardBackground,
-      borderWidth: 1,
-      borderColor: colors.border,
-      borderRadius: 12,
-      paddingHorizontal: 16,
-      paddingVertical: 16,
-      fontSize: 16,
-      color: colors.text,
-      minHeight: 100,
-    },
-    footer: {
-      paddingHorizontal: 24,
-      paddingBottom: 40,
-      backgroundColor: colors.background,
-    },
-    completedContainer: {
-      alignItems: "center",
-      paddingVertical: 32,
-      paddingHorizontal: 24,
-      backgroundColor: colors.cardBackground,
-      borderRadius: 16,
-      borderWidth: 2,
-      borderColor: colors.success || "#10b981",
-      gap: 12,
-    },
-    completedIcon: {
-      marginBottom: 8,
-    },
-    completedTitle: {
-      fontSize: 20,
-      fontWeight: "700",
-      color: colors.text,
-    },
-    completedMessage: {
-      fontSize: 14,
-      color: colors.textSecondary,
-      textAlign: "center",
-      fontWeight: "500",
-    },
-    completedSubtext: {
-      fontSize: 12,
-      color: colors.textSecondary,
-      textAlign: "center",
-      fontStyle: "italic",
-    },
+    container: { flex: 1, backgroundColor: colors.background },
+    topBar: { paddingHorizontal: 16, paddingTop: 8 },
     backButton: {
-      flexDirection: "row",
+      width: 44,
+      height: 44,
+      borderRadius: 14,
+      backgroundColor: colors.cardBackground,
       alignItems: "center",
       justifyContent: "center",
-      backgroundColor: colors.cardBackground,
-      borderWidth: 2,
-      borderColor: colors.primary,
-      paddingVertical: 12,
-      paddingHorizontal: 24,
-      borderRadius: 12,
-      marginTop: 16,
+      ...cardElevation(mode),
+    },
+    content: { padding: 24, paddingTop: 16, gap: 20 },
+    title: { fontSize: 28, fontWeight: "800", color: colors.text },
+    subtitle: { fontSize: 15, color: colors.textSecondary, marginTop: 4 },
+    periodRow: { flexDirection: "row", gap: 10 },
+    periodCard: {
+      flex: 1,
+      alignItems: "center",
       gap: 8,
+      paddingVertical: 16,
+      borderRadius: 18,
+      backgroundColor: colors.cardBackground,
+      ...cardElevation(mode),
     },
-    backIcon: {
-      marginRight: 4,
+    periodCardOff: { opacity: 0.55 },
+    periodIcon: {
+      width: 44,
+      height: 44,
+      borderRadius: 14,
+      alignItems: "center",
+      justifyContent: "center",
     },
-    backButtonText: {
-      color: colors.primary,
-      fontSize: 14,
-      fontWeight: "600",
+    periodLabel: { fontSize: 14, fontWeight: "700", color: colors.text },
+    periodMeta: { flexDirection: "row", alignItems: "center", gap: 4 },
+    periodMetaText: { fontSize: 12, fontWeight: "600", color: colors.textSecondary },
+    card: {
+      backgroundColor: colors.cardBackground,
+      borderRadius: 20,
+      padding: 20,
+      gap: 12,
+      ...cardElevation(mode),
     },
+    dimmed: { opacity: 0.5 },
+    cardTitle: { fontSize: 16, fontWeight: "700", color: colors.text },
+    scoreRow: { flexDirection: "row", alignItems: "center", gap: 14 },
+    score: { fontSize: 64, fontWeight: "800", fontVariant: ["tabular-nums"] },
+    levelChip: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: 999 },
+    levelText: { fontSize: 14, fontWeight: "700" },
+    slider: { height: 40, marginHorizontal: -8 },
+    scaleRow: { flexDirection: "row", justifyContent: "space-between" },
+    scaleText: { fontSize: 12, color: colors.textSecondary },
+    input: {
+      minHeight: 96,
+      borderRadius: 14,
+      backgroundColor: colors.surface,
+      padding: 14,
+      fontSize: 15,
+      color: colors.text,
+    },
+    footer: { paddingHorizontal: 24, paddingTop: 8 },
+    completed: { alignItems: "center", gap: 6 },
+    completedTitle: { fontSize: 18, fontWeight: "700", color: colors.text },
+    completedText: { fontSize: 14, color: colors.textSecondary, textAlign: "center" },
+    successOverlay: {
+      ...StyleSheet.absoluteFill,
+      alignItems: "center",
+      justifyContent: "center",
+      gap: 20,
+    },
+    successBadge: {
+      width: 112,
+      height: 112,
+      borderRadius: 56,
+      alignItems: "center",
+      justifyContent: "center",
+    },
+    successText: { fontSize: 20, fontWeight: "700", textAlign: "center", paddingHorizontal: 24 },
   });

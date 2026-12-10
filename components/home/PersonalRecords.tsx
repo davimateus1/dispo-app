@@ -2,6 +2,7 @@ import { View, Text, StyleSheet } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useMemo } from "react";
 import { useTheme } from "@/theme/ThemeProvider";
+import { cardElevation, type ThemeMode } from "@/theme/colors";
 import { useTranslation } from "react-i18next";
 import { InsightsGenerator } from "@/utils/insights";
 import type { EnergyEntry } from "@/types";
@@ -12,9 +13,9 @@ interface PersonalRecordsProps {
 }
 
 export function PersonalRecords({ entries }: PersonalRecordsProps) {
-  const { colors } = useTheme();
+  const { colors, mode } = useTheme();
   const { t } = useTranslation();
-  const styles = useMemo(() => createStyles(colors), [colors]);
+  const styles = useMemo(() => createStyles(colors, mode), [colors, mode]);
 
   const records = useMemo(
     () => InsightsGenerator.getPersonalRecords(entries),
@@ -101,14 +102,13 @@ export function PersonalRecords({ entries }: PersonalRecordsProps) {
   );
 }
 
-const createStyles = (colors: ReturnType<typeof useTheme>["colors"]) =>
+const createStyles = (colors: ReturnType<typeof useTheme>["colors"], mode: ThemeMode) =>
   StyleSheet.create({
     card: {
       backgroundColor: colors.cardBackground,
       borderRadius: 16,
       padding: 16,
-      borderWidth: 1,
-      borderColor: colors.border,
+      ...cardElevation(mode),
       gap: 12,
     },
     header: {

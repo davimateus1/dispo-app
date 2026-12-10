@@ -5,6 +5,7 @@ import React, {
   useMemo,
   useState,
 } from "react";
+import { useColorScheme } from "react-native";
 import {
   getThemeColors,
   lightColors,
@@ -23,7 +24,11 @@ interface ThemeContextValue {
 const ThemeContext = createContext<ThemeContextValue | undefined>(undefined);
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
-  const [mode, setMode] = useState<ThemeMode>("light");
+  // Follows the phone (chart paper by day, night sea by night) until the
+  // user picks a theme in Profile.
+  const system = useColorScheme();
+  const [chosen, setMode] = useState<ThemeMode | null>(null);
+  const mode: ThemeMode = chosen ?? (system === "dark" ? "dark" : "light");
   const colors = useMemo(() => getThemeColors(mode), [mode]);
 
   useEffect(() => {

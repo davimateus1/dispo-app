@@ -5,17 +5,8 @@
     "version": "1.0.1",
     "scheme": "dispo",
     "orientation": "portrait",
-    "userInterfaceStyle": "dark",
-    "icon": "./assets/icon.jpg",
-    "splash": {
-      "image": "./assets/splash.png",
-      "resizeMode": "contain",
-      "backgroundColor": "#0F2922",
-      "dark": {
-        "image": "./assets/splash.png",
-        "backgroundColor": "#0F2922"
-      }
-    },
+    "userInterfaceStyle": "automatic",
+    "icon": "./assets/icon.png",
     "androidStatusBar": {
       "hidden": true
     },
@@ -32,19 +23,32 @@
       "versionCode": 2,
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
-        "backgroundColor": "#0F2922"
+        "backgroundImage": "./assets/adaptive-icon-bg.png",
+        "backgroundColor": "#5B4BDB"
       }
-    },
-    "androidNavigationBar": {
-      "backgroundColor": "#0F2922",
-      "barStyle": "light-content"
     },
     "plugins": [
       "expo-router",
       [
         "expo-notifications",
         {
-          "color": "#4ADE80"
+          "color": "#5B4BDB"
+        }
+      ],
+      "expo-localization",
+      "expo-status-bar",
+      "expo-font",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 120,
+          "resizeMode": "contain",
+          "backgroundColor": "#F5F4FB",
+          "dark": {
+            "image": "./assets/splash-icon-dark.png",
+            "backgroundColor": "#0F0E1A"
+          }
         }
       ]
     ],

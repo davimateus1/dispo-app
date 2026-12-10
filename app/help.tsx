@@ -1,180 +1,103 @@
-import { View, Text, StyleSheet, ScrollView } from "react-native";
-import { useMemo } from "react";
+import { View, Text, StyleSheet, ScrollView, Pressable } from "react-native";
+import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { useTheme } from "@/theme/ThemeProvider";
 import { Ionicons } from "@expo/vector-icons";
+import Animated, { FadeIn, FadeInDown, LinearTransition } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useTheme } from "@/theme/ThemeProvider";
+import { cardElevation, tint, type ThemeMode } from "@/theme/colors";
+
+const FAQ_COUNT = 16;
 
 export default function HelpScreen() {
   const { t } = useTranslation();
-  const { colors } = useTheme();
-  const styles = useMemo(() => createStyles(colors), [colors]);
+  const { colors, mode } = useTheme();
+  const styles = useMemo(() => createStyles(colors, mode), [colors, mode]);
   const insets = useSafeAreaInsets();
-
-  const faqs = [
-    {
-      question: t("help.faq1Q"),
-      answer: t("help.faq1A"),
-    },
-    {
-      question: t("help.faq2Q"),
-      answer: t("help.faq2A"),
-    },
-    {
-      question: t("help.faq3Q"),
-      answer: t("help.faq3A"),
-    },
-    {
-      question: t("help.faq4Q"),
-      answer: t("help.faq4A"),
-    },
-    {
-      question: t("help.faq5Q"),
-      answer: t("help.faq5A"),
-    },
-    {
-      question: t("help.faq6Q"),
-      answer: t("help.faq6A"),
-    },
-    {
-      question: t("help.faq7Q"),
-      answer: t("help.faq7A"),
-    },
-    {
-      question: t("help.faq8Q"),
-      answer: t("help.faq8A"),
-    },
-    {
-      question: t("help.faq9Q"),
-      answer: t("help.faq9A"),
-    },
-    {
-      question: t("help.faq10Q"),
-      answer: t("help.faq10A"),
-    },
-    {
-      question: t("help.faq11Q"),
-      answer: t("help.faq11A"),
-    },
-    {
-      question: t("help.faq12Q"),
-      answer: t("help.faq12A"),
-    },
-    {
-      question: t("help.faq13Q"),
-      answer: t("help.faq13A"),
-    },
-    {
-      question: t("help.faq14Q"),
-      answer: t("help.faq14A"),
-    },
-    {
-      question: t("help.faq15Q"),
-      answer: t("help.faq15A"),
-    },
-    {
-      question: t("help.faq16Q"),
-      answer: t("help.faq16A"),
-    },
-  ];
+  const [open, setOpen] = useState<number | null>(0);
 
   return (
-    <View style={[styles.container, { paddingBottom: insets.bottom }]}>
-      <ScrollView
-        style={styles.content}
-        contentContainerStyle={{ paddingBottom: insets.bottom + 16 }}
-      >
-        <Text style={styles.introText}>{t("help.intro")}</Text>
-
-        {faqs.map((faq, idx) => (
-          <View key={idx} style={styles.faqItem}>
-            <View style={styles.questionRow}>
-              <Ionicons name="help-circle" size={18} color={colors.primary} />
-              <Text style={styles.question}>{faq.question}</Text>
-            </View>
-            <Text style={styles.answer}>{faq.answer}</Text>
-          </View>
-        ))}
-
-        <View style={styles.section}>
-          <Text style={styles.sectionTitle}>{t("help.moreQuestions")}</Text>
-          <Text style={styles.text}>{t("help.notFoundAnswer")}</Text>
-          <View style={styles.emailBox}>
-            <Text style={styles.email}>{t("help.supportEmail")}</Text>
-          </View>
+    <ScrollView
+      style={styles.container}
+      contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 24 }]}
+    >
+      <Animated.View entering={FadeInDown.duration(300)} style={styles.intro}>
+        <View style={[styles.introIcon, { backgroundColor: tint(colors.primary) }]}>
+          <Ionicons name="chatbubbles-outline" size={22} color={colors.primary} />
         </View>
-      </ScrollView>
-    </View>
+        <Text style={styles.introText}>{t("help.intro")}</Text>
+      </Animated.View>
+
+      {Array.from({ length: FAQ_COUNT }, (_, i) => {
+        const isOpen = open === i;
+        return (
+          <Animated.View
+            key={i}
+            layout={LinearTransition.duration(220)}
+            entering={FadeInDown.delay(40 + Math.min(i, 8) * 25).duration(300)}
+            style={[styles.card, isOpen && { borderColor: tint(colors.primary, 0.5) }]}
+          >
+            <Pressable
+              onPress={() => setOpen(isOpen ? null : i)}
+              accessibilityRole="button"
+              accessibilityState={{ expanded: isOpen }}
+              style={styles.question}
+            >
+              <Text style={[styles.questionText, isOpen && { color: colors.primary }]}>
+                {t(`help.faq${i + 1}Q`)}
+              </Text>
+              <Ionicons
+                name={isOpen ? "chevron-up" : "chevron-down"}
+                size={20}
+                color={isOpen ? colors.primary : colors.textSecondary}
+              />
+            </Pressable>
+            {isOpen && (
+              <Animated.Text entering={FadeIn.duration(220)} style={styles.answer}>
+                {t(`help.faq${i + 1}A`)}
+              </Animated.Text>
+            )}
+          </Animated.View>
+        );
+      })}
+    </ScrollView>
   );
 }
 
-const createStyles = (colors: ReturnType<typeof useTheme>["colors"]) =>
+const createStyles = (colors: ReturnType<typeof useTheme>["colors"], mode: ThemeMode) =>
   StyleSheet.create({
-    container: {
-      flex: 1,
-      backgroundColor: colors.background,
+    container: { flex: 1, backgroundColor: colors.background },
+    content: { padding: 20, gap: 12 },
+    intro: { flexDirection: "row", alignItems: "center", gap: 14, marginBottom: 8 },
+    introIcon: {
+      width: 44,
+      height: 44,
+      borderRadius: 14,
+      alignItems: "center",
+      justifyContent: "center",
     },
-    content: {
-      flex: 1,
-      padding: 16,
-    },
-    introText: {
-      fontSize: 14,
-      color: colors.textSecondary,
-      marginBottom: 20,
-      lineHeight: 20,
-    },
-    faqItem: {
+    introText: { flex: 1, fontSize: 15, lineHeight: 21, color: colors.textSecondary },
+    card: {
       backgroundColor: colors.cardBackground,
-      borderRadius: 12,
-      padding: 14,
-      marginBottom: 12,
-      borderWidth: 1,
-      borderColor: colors.border,
-      gap: 8,
-    },
-    questionRow: {
-      flexDirection: "row",
-      gap: 8,
-      alignItems: "flex-start",
+      borderRadius: 16,
+      borderWidth: 1.5,
+      borderColor: "transparent",
+      ...cardElevation(mode),
     },
     question: {
-      fontSize: 14,
-      fontWeight: "700",
-      color: colors.text,
-      flex: 1,
-      lineHeight: 20,
-    },
-    answer: {
-      fontSize: 13,
-      color: colors.textSecondary,
-      lineHeight: 18,
-      marginLeft: 26,
-    },
-    section: {
-      marginTop: 24,
-      marginBottom: 40,
-      gap: 12,
-    },
-    sectionTitle: {
-      fontSize: 16,
-      fontWeight: "700",
-      color: colors.text,
-    },
-    text: {
-      fontSize: 14,
-      color: colors.textSecondary,
-      lineHeight: 20,
-    },
-    emailBox: {
-      backgroundColor: colors.surface,
-      borderRadius: 8,
-      padding: 12,
+      flexDirection: "row",
       alignItems: "center",
+      gap: 12,
+      padding: 16,
+      minHeight: 56,
     },
-    email: {
-      color: colors.primary,
-      fontWeight: "600",
+    questionText: { flex: 1, fontSize: 15, fontWeight: "700", color: colors.text, lineHeight: 21 },
+    answer: {
       fontSize: 14,
+      lineHeight: 21,
+      color: colors.textSecondary,
+      paddingHorizontal: 16,
+      paddingBottom: 16,
+      marginTop: -4,
     },
   });

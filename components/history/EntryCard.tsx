@@ -1,8 +1,12 @@
 import { useMemo } from "react";
 import { View, Text, StyleSheet } from "react-native";
 import { useTranslation } from "react-i18next";
+import { Ionicons } from "@expo/vector-icons";
 import type { EnergyEntry, Period } from "@/types";
 import { useTheme } from "@/theme/ThemeProvider";
+import { cardElevation, tint, type ThemeMode } from "@/theme/colors";
+
+const PERIOD_ICONS = { morning: "alarm-outline", afternoon: "sunny-outline", night: "moon-outline" } as const;
 
 type EnergyLevel = "all" | "high" | "medium" | "low";
 
@@ -17,9 +21,9 @@ type Props = {
 };
 
 export function EntryCard({ entry, getPeriodLabel, getEnergyLevel }: Props) {
-  const { colors } = useTheme();
+  const { colors, mode } = useTheme();
   const { i18n } = useTranslation();
-  const styles = useMemo(() => createStyles(colors), [colors]);
+  const styles = useMemo(() => createStyles(colors, mode), [colors, mode]);
   const energyLevel = getEnergyLevel(entry.score);
   const date = new Date(entry.timestamp);
 
@@ -33,7 +37,10 @@ export function EntryCard({ entry, getPeriodLabel, getEnergyLevel }: Props) {
   return (
     <View style={styles.card}>
       <View style={styles.header}>
-        <View>
+        <View style={[styles.iconWrap, { backgroundColor: tint(colors[entry.period]) }]}>
+          <Ionicons name={PERIOD_ICONS[entry.period]} size={22} color={colors[entry.period]} />
+        </View>
+        <View style={{ flex: 1 }}>
           <Text style={styles.date}>
             {date.toLocaleDateString(localeCode, {
               day: "2-digit",
@@ -55,20 +62,27 @@ export function EntryCard({ entry, getPeriodLabel, getEnergyLevel }: Props) {
   );
 }
 
-const createStyles = (colors: ReturnType<typeof useTheme>["colors"]) =>
+const createStyles = (colors: ReturnType<typeof useTheme>["colors"], mode: ThemeMode) =>
   StyleSheet.create({
     card: {
       backgroundColor: colors.cardBackground,
-      borderRadius: 12,
+      borderRadius: 16,
       padding: 16,
       marginBottom: 12,
-      borderWidth: 1,
-      borderColor: colors.border,
+      ...cardElevation(mode),
     },
     header: {
       flexDirection: "row",
-      justifyContent: "space-between",
       alignItems: "center",
+      gap: 14,
+    },
+    iconWrap: {
+      width: 44,
+      height: 44,
+      borderRadius: 14,
+      backgroundColor: colors.surface,
+      alignItems: "center",
+      justifyContent: "center",
     },
     date: {
       fontSize: 16,

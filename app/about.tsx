@@ -1,223 +1,213 @@
 import { View, Text, StyleSheet, ScrollView, Pressable } from "react-native";
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { Ionicons } from "@expo/vector-icons";
 import { useTranslation } from "react-i18next";
-import { useTheme } from "@/theme/ThemeProvider";
-import { useRouter } from "expo-router";
+import { LinearGradient } from "expo-linear-gradient";
+import Animated, { FadeInDown } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { TermsModal } from "@/components/TermsModal";
+import { useTheme } from "@/theme/ThemeProvider";
+import { cardElevation, heroGradient, tint, type ThemeMode } from "@/theme/colors";
+
+type Tone = "morning" | "afternoon" | "night" | "primary" | "accent" | "success";
+
+const FEATURES: [string, keyof typeof Ionicons.glyphMap, Tone][] = [
+  ["energyTracking", "flash-outline", "primary"],
+  ["streakSystem", "flame-outline", "afternoon"],
+  ["achievements", "trophy-outline", "morning"],
+  ["wellnessChecklist", "checkmark-done-outline", "success"],
+  ["chartsStats", "stats-chart-outline", "night"],
+  ["customGoal", "flag-outline", "accent"],
+  ["autoInsights", "bulb-outline", "morning"],
+  ["aiTips", "sparkles-outline", "primary"],
+  ["smartNotifications", "notifications-outline", "afternoon"],
+  ["avatars", "color-palette-outline", "accent"],
+  ["cloudSync", "cloud-outline", "night"],
+  ["darkLight", "contrast-outline", "primary"],
+];
+
+// Translated titles carry a leading emoji; the icon replaces it here.
+const stripEmoji = (s: string) => s.replace(/^[^\p{L}\p{N}]+/u, "");
 
 export default function AboutScreen() {
   const { t } = useTranslation();
-  const { colors } = useTheme();
-  const router = useRouter();
-  const styles = useMemo(() => createStyles(colors), [colors]);
+  const { colors, mode } = useTheme();
+  const styles = useMemo(() => createStyles(colors, mode), [colors, mode]);
   const insets = useSafeAreaInsets();
+  const [showTerms, setShowTerms] = useState(false);
 
-  (AboutScreen as any).options = {
-    headerLeft: () => (
-      <Pressable onPress={() => router.back()} style={{ paddingLeft: 16 }}>
-        <Ionicons name="chevron-back" size={24} color={colors.text} />
-      </Pressable>
-    ),
-  };
+  const privacy = [
+    ["localStorage", "localStorageDesc", "phone-portrait-outline"],
+    ["cloudSync2", "cloudSyncDesc2", "cloud-done-outline"],
+    ["aiData", "aiDataDesc", "sparkles-outline"],
+  ] as const;
 
   return (
-    <View style={[styles.container, { paddingBottom: insets.bottom }]}>
-      <ScrollView
-        style={styles.content}
-        contentContainerStyle={{ paddingBottom: insets.bottom + 16 }}
-      >
-        <View style={styles.logoSection}>
-          <Ionicons name="flash" size={64} color={colors.primary} />
+    <ScrollView
+      style={styles.container}
+      contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 24 }]}
+    >
+      <Animated.View entering={FadeInDown.duration(300)}>
+        <LinearGradient
+          colors={heroGradient(mode)}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 1 }}
+          style={styles.hero}
+        >
+          <View style={styles.badge}>
+            <Ionicons name="flash" size={32} color="#FFFFFF" />
+          </View>
           <Text style={styles.appName}>Dispo</Text>
           <Text style={styles.version}>{t("about.version")}</Text>
+          <Text style={styles.heroText}>{t("about.description")}</Text>
+        </LinearGradient>
+      </Animated.View>
+
+      <Animated.View entering={FadeInDown.delay(40).duration(300)} style={styles.section}>
+        <Text style={styles.sectionTitle}>{t("about.mainFeatures")}</Text>
+        <View style={styles.card}>
+          {FEATURES.map(([key, icon, tone], i) => (
+            <View key={key} style={[styles.row, i > 0 && styles.rowDivider]}>
+              <View style={[styles.icon, { backgroundColor: tint(colors[tone]) }]}>
+                <Ionicons name={icon} size={20} color={colors[tone]} />
+              </View>
+              <View style={{ flex: 1 }}>
+                <Text style={styles.rowTitle}>{stripEmoji(t(`about.${key}`))}</Text>
+                <Text style={styles.rowText}>{t(`about.${key}Desc`)}</Text>
+              </View>
+            </View>
+          ))}
         </View>
+      </Animated.View>
 
-        <View style={styles.section}>
-          <Text style={styles.sectionTitle}>{t("about.whatIs")}</Text>
-          <Text style={styles.text}>{t("about.description")}</Text>
+      <Animated.View entering={FadeInDown.delay(80).duration(300)} style={styles.section}>
+        <Text style={styles.sectionTitle}>{t("about.howToUse")}</Text>
+        <View style={styles.card}>
+          {[1, 2, 3, 4, 5, 6].map((n, i) => (
+            <View key={n} style={[styles.row, i > 0 && styles.rowDivider]}>
+              <View style={[styles.step, { backgroundColor: tint(colors.primary) }]}>
+                <Text style={styles.stepText}>{n}</Text>
+              </View>
+              <View style={{ flex: 1 }}>
+                <Text style={styles.rowTitle}>
+                  {t(`about.step${n}`).replace(/^\d+\.\s*/, "")}
+                </Text>
+                <Text style={styles.rowText}>{t(`about.step${n}Desc`)}</Text>
+              </View>
+            </View>
+          ))}
         </View>
+      </Animated.View>
 
-        <View style={styles.section}>
-          <Text style={styles.sectionTitle}>{t("about.mainFeatures")}</Text>
-
-          <Text style={styles.featureItem}>
-            {t("about.energyTracking")}{" "}
-            <Text style={{ fontWeight: "600" }}></Text>{" "}
-            {t("about.energyTrackingDesc")}
-          </Text>
-
-          <Text style={styles.featureItem}>
-            {t("about.streakSystem")}{" "}
-            <Text style={{ fontWeight: "600" }}></Text>{" "}
-            {t("about.streakSystemDesc")}
-          </Text>
-
-          <Text style={styles.featureItem}>
-            {t("about.achievements")}{" "}
-            <Text style={{ fontWeight: "600" }}></Text>{" "}
-            {t("about.achievementsDesc")}
-          </Text>
-
-          <Text style={styles.featureItem}>
-            {t("about.wellnessChecklist")}{" "}
-            <Text style={{ fontWeight: "600" }}></Text>{" "}
-            {t("about.wellnessChecklistDesc")}
-          </Text>
-
-          <Text style={styles.featureItem}>
-            {t("about.chartsStats")} <Text style={{ fontWeight: "600" }}></Text>{" "}
-            {t("about.chartsStatsDesc")}
-          </Text>
-
-          <Text style={styles.featureItem}>
-            {t("about.customGoal")} <Text style={{ fontWeight: "600" }}></Text>{" "}
-            {t("about.customGoalDesc")}
-          </Text>
-
-          <Text style={styles.featureItem}>
-            {t("about.autoInsights")}{" "}
-            <Text style={{ fontWeight: "600" }}></Text>{" "}
-            {t("about.autoInsightsDesc")}
-          </Text>
-
-          <Text style={styles.featureItem}>
-            {t("about.aiTips")} <Text style={{ fontWeight: "600" }}></Text>{" "}
-            {t("about.aiTipsDesc")}
-          </Text>
-
-          <Text style={styles.featureItem}>
-            {t("about.smartNotifications")}{" "}
-            <Text style={{ fontWeight: "600" }}></Text>{" "}
-            {t("about.smartNotificationsDesc")}
-          </Text>
-
-          <Text style={styles.featureItem}>
-            {t("about.avatars")} <Text style={{ fontWeight: "600" }}></Text>{" "}
-            {t("about.avatarsDesc")}
-          </Text>
-
-          <Text style={styles.featureItem}>
-            {t("about.cloudSync")} <Text style={{ fontWeight: "600" }}></Text>{" "}
-            {t("about.cloudSyncDesc")}
-          </Text>
-
-          <Text style={styles.featureItem}>
-            {t("about.darkLight")} <Text style={{ fontWeight: "600" }}></Text>{" "}
-            {t("about.darkLightDesc")}
-          </Text>
+      <Animated.View entering={FadeInDown.delay(120).duration(300)} style={styles.section}>
+        <Text style={styles.sectionTitle}>{t("about.privacyData")}</Text>
+        <View style={styles.card}>
+          {privacy.map(([key, descKey, icon], i) => (
+            <View key={key} style={[styles.row, i > 0 && styles.rowDivider]}>
+              <View style={[styles.icon, { backgroundColor: tint(colors.night) }]}>
+                <Ionicons name={icon} size={20} color={colors.night} />
+              </View>
+              <View style={{ flex: 1 }}>
+                <Text style={styles.rowTitle}>{t(`about.${key}`).replace(/:$/, "")}</Text>
+                <Text style={styles.rowText}>{t(`about.${descKey}`)}</Text>
+              </View>
+            </View>
+          ))}
+          <Pressable
+            onPress={() => setShowTerms(true)}
+            accessibilityRole="link"
+            style={({ pressed }) => [styles.row, styles.rowDivider, pressed && { opacity: 0.7 }]}
+          >
+            <View style={[styles.icon, { backgroundColor: tint(colors.primary) }]}>
+              <Ionicons name="document-text-outline" size={20} color={colors.primary} />
+            </View>
+            <Text style={[styles.rowTitle, { flex: 1, color: colors.primary }]}>
+              {t("auth.acceptTermsLink")}
+            </Text>
+            <Ionicons name="chevron-forward" size={20} color={colors.textSecondary} />
+          </Pressable>
         </View>
+        <Text style={styles.footnote}>{t("about.dataEncryption")}</Text>
+      </Animated.View>
 
-        <View style={styles.section}>
-          <Text style={styles.sectionTitle}>{t("about.howToUse")}</Text>
-
-          <Text style={styles.text}>
-            <Text style={{ fontWeight: "600" }}>{t("about.step1")}</Text>
-            {"\n"}
-            {t("about.step1Desc")}
-          </Text>
-
-          <Text style={styles.text}>
-            <Text style={{ fontWeight: "600" }}>{t("about.step2")}</Text>
-            {"\n"}
-            {t("about.step2Desc")}
-          </Text>
-
-          <Text style={styles.text}>
-            <Text style={{ fontWeight: "600" }}>{t("about.step3")}</Text>
-            {"\n"}
-            {t("about.step3Desc")}
-          </Text>
-
-          <Text style={styles.text}>
-            <Text style={{ fontWeight: "600" }}>{t("about.step4")}</Text>
-            {"\n"}
-            {t("about.step4Desc")}
-          </Text>
-
-          <Text style={styles.text}>
-            <Text style={{ fontWeight: "600" }}>{t("about.step5")}</Text>
-            {"\n"}
-            {t("about.step5Desc")}
-          </Text>
-
-          <Text style={styles.text}>
-            <Text style={{ fontWeight: "600" }}>{t("about.step6")}</Text>
-            {"\n"}
-            {t("about.step6Desc")}
-          </Text>
+      <Animated.View entering={FadeInDown.delay(160).duration(300)} style={styles.section}>
+        <Text style={styles.sectionTitle}>{t("about.contactFeedback")}</Text>
+        <View style={[styles.card, { padding: 16 }]}>
+          <Text style={styles.rowText}>{t("about.feedbackText")}</Text>
         </View>
+      </Animated.View>
 
-        <View style={styles.section}>
-          <Text style={styles.sectionTitle}>{t("about.privacyData")}</Text>
-          <Text style={styles.text}>
-            <Text style={{ fontWeight: "600" }}>{t("about.localStorage")}</Text>{" "}
-            {t("about.localStorageDesc")}
-          </Text>
-          <Text style={styles.text}>
-            <Text style={{ fontWeight: "600" }}>{t("about.cloudSync2")}</Text>{" "}
-            {t("about.cloudSyncDesc2")}
-          </Text>
-          <Text style={styles.text}>
-            <Text style={{ fontWeight: "600" }}>{t("about.aiData")}</Text>{" "}
-            {t("about.aiDataDesc")}
-          </Text>
-          <Text style={styles.text}>{t("about.dataEncryption")}</Text>
-        </View>
-
-        <View style={styles.section}>
-          <Text style={styles.sectionTitle}>{t("about.contactFeedback")}</Text>
-          <Text style={styles.text}>{t("about.feedbackText")}</Text>
-        </View>
-      </ScrollView>
-    </View>
+      <TermsModal visible={showTerms} onClose={() => setShowTerms(false)} />
+    </ScrollView>
   );
 }
 
-const createStyles = (colors: ReturnType<typeof useTheme>["colors"]) =>
+const createStyles = (colors: ReturnType<typeof useTheme>["colors"], mode: ThemeMode) =>
   StyleSheet.create({
-    container: {
-      flex: 1,
-      backgroundColor: colors.background,
-    },
-    content: {
-      flex: 1,
-      padding: 16,
-    },
-    logoSection: {
+    container: { flex: 1, backgroundColor: colors.background },
+    content: { padding: 20, gap: 24 },
+    hero: {
       alignItems: "center",
-      paddingVertical: 24,
-      gap: 8,
+      padding: 24,
+      gap: 6,
+      borderRadius: 24,
+      shadowColor: colors.hero[0],
+      shadowOffset: { width: 0, height: 10 },
+      shadowOpacity: 0.25,
+      shadowRadius: 20,
+      elevation: 8,
     },
-    appName: {
-      fontSize: 32,
-      fontWeight: "800",
-      color: colors.text,
-    },
-    version: {
-      fontSize: 14,
-      color: colors.textSecondary,
-    },
-    section: {
-      marginBottom: 24,
-      gap: 8,
-    },
-    sectionTitle: {
-      fontSize: 16,
-      fontWeight: "700",
-      color: colors.primary,
-      marginBottom: 8,
-    },
-    text: {
-      fontSize: 14,
-      color: colors.text,
-      lineHeight: 20,
+    badge: {
+      width: 64,
+      height: 64,
+      borderRadius: 20,
+      backgroundColor: "rgba(255,255,255,0.18)",
+      alignItems: "center",
+      justifyContent: "center",
       marginBottom: 6,
     },
-    featureItem: {
-      fontSize: 14,
-      color: colors.text,
+    appName: { fontSize: 28, fontWeight: "800", color: "#FFFFFF" },
+    version: { fontSize: 13, color: "rgba(255,255,255,0.75)" },
+    heroText: {
+      fontSize: 15,
       lineHeight: 22,
-      marginBottom: 6,
+      color: "rgba(255,255,255,0.9)",
+      textAlign: "center",
+      marginTop: 8,
     },
+    section: { gap: 10 },
+    sectionTitle: {
+      fontSize: 13,
+      fontWeight: "700",
+      color: colors.textSecondary,
+      textTransform: "uppercase",
+      letterSpacing: 0.5,
+      marginLeft: 4,
+    },
+    card: {
+      backgroundColor: colors.cardBackground,
+      borderRadius: 18,
+      overflow: "hidden",
+      ...cardElevation(mode),
+    },
+    row: { flexDirection: "row", alignItems: "center", gap: 14, padding: 16 },
+    rowDivider: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border },
+    icon: {
+      width: 40,
+      height: 40,
+      borderRadius: 12,
+      alignItems: "center",
+      justifyContent: "center",
+    },
+    step: {
+      width: 32,
+      height: 32,
+      borderRadius: 16,
+      alignItems: "center",
+      justifyContent: "center",
+    },
+    stepText: { fontSize: 15, fontWeight: "800", color: colors.primary },
+    rowTitle: { fontSize: 15, fontWeight: "700", color: colors.text },
+    rowText: { fontSize: 14, lineHeight: 20, color: colors.textSecondary, marginTop: 2 },
+    footnote: { fontSize: 12, lineHeight: 18, color: colors.textSecondary, marginHorizontal: 4 },
   });
