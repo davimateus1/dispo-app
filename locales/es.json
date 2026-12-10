@@ -1,4 +1,31 @@
 {
+  "tour": {
+    "hero": {
+      "title": "Tu día en 3 momentos",
+      "text": "Registra tu energía por la mañana, la tarde y la noche. Toca un periodo para registrarlo al instante."
+    },
+    "checkin": {
+      "title": "Registro en segundos",
+      "text": "Usa este botón en cualquier momento para contar cómo te sientes."
+    },
+    "coach": {
+      "title": "Tu coach con IA",
+      "text": "Con algunos días de registros, la IA encuentra tus patrones y sugiere un plan para el día siguiente."
+    },
+    "streak": {
+      "title": "Mantén la llama encendida",
+      "text": "Registra los 3 periodos cada día para subir de nivel tu racha."
+    },
+    "tabs": {
+      "title": "Explora Dispo",
+      "text": "En Historial ves tu evolución; en Perfil están logros, recordatorios y ajustes."
+    },
+    "next": "Siguiente",
+    "skip": "Saltar",
+    "done": "¡Empezar!",
+    "replay": "Tour de la app",
+    "replaySubtitle": "Volver a ver la guía de inicio"
+  },
   "toast": {
     "avatarSaved": "Avatar actualizado",
     "dataCleared": "Tus registros fueron eliminados",

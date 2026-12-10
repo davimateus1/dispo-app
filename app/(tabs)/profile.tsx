@@ -27,6 +27,7 @@ import { AvatarSelector } from "@/components/AvatarSelector";
 import { AvatarArt } from "@/components/AvatarArt";
 import { Sheet } from "@/components/Sheet";
 import { exportUserData } from "@/services/exportData";
+import { useTour } from "@/components/tour/Tour";
 import { showToast } from "@/components/Toast";
 import { useEnergyDataContext } from "@/hooks/EnergyDataContext";
 
@@ -43,6 +44,7 @@ export default function ProfileScreen() {
   const [showAvatarSelector, setShowAvatarSelector] = useState(false);
   const [showLanguageSelector, setShowLanguageSelector] = useState(false);
   const [exporting, setExporting] = useState(false);
+  const tour = useTour();
   const styles = useMemo(() => createStyles(colors, mode), [colors, mode]);
 
 
@@ -364,6 +366,24 @@ export default function ProfileScreen() {
                   size={20}
                   color={colors.textSecondary}
                 />
+              </TouchableOpacity>
+
+              <TouchableOpacity
+                style={styles.option}
+                activeOpacity={0.7}
+                onPress={() => {
+                  router.navigate("/(tabs)");
+                  setTimeout(() => tour.start(), 700);
+                }}
+              >
+                <View style={[styles.optionIcon, { backgroundColor: tint(colors.morning) }]}>
+                  <Ionicons name="compass-outline" size={20} color={colors.morning} />
+                </View>
+                <View style={styles.optionText}>
+                  <Text style={styles.optionTitle}>{t("tour.replay")}</Text>
+                  <Text style={styles.optionSubtitle}>{t("tour.replaySubtitle")}</Text>
+                </View>
+                <Ionicons name="chevron-forward" size={20} color={colors.textSecondary} />
               </TouchableOpacity>
 
               <TouchableOpacity

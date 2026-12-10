@@ -7,6 +7,7 @@ import { useEnergyDataContext } from "@/hooks/EnergyDataContext";
 import { tierFor, nextTier, STREAK_TIERS } from "@/utils/streakTiers";
 import { StreakFlame } from "@/components/streak/StreakFlame";
 import { Flame } from "@/components/streak/Flame";
+import { useTourTarget } from "@/components/tour/Tour";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { Sheet } from "@/components/Sheet";
 import { PrimaryButton } from "@/components/PrimaryButton";
@@ -98,6 +99,7 @@ export function StreakBadge({ overrideStreak }: { overrideStreak?: number } = {}
   const router = useRouter();
   const styles = useMemo(() => createStyles(colors), [colors]);
   const [open, setOpen] = useState(false);
+  const tourTarget = useTourTarget("streak");
 
   const { streak: computed, todayCount, missingToday, needsAttention } = useMemo(
     () => computeStreak(entries),
@@ -139,7 +141,7 @@ export function StreakBadge({ overrideStreak }: { overrideStreak?: number } = {}
       : `${t("streak.congratulations")} ${t("streak.fireSecured")}`;
 
   return (
-    <View>
+    <View ref={tourTarget} collapsable={false}>
       <Pressable
         onPress={() => setOpen(true)}
         accessibilityRole="button"

@@ -1,4 +1,31 @@
 {
+  "tour": {
+    "hero": {
+      "title": "Seu dia em 3 momentos",
+      "text": "Registre sua energia de manhã, à tarde e à noite. Toque em um período para registrar na hora."
+    },
+    "checkin": {
+      "title": "Registro em segundos",
+      "text": "Use este botão a qualquer momento para contar como você está se sentindo."
+    },
+    "coach": {
+      "title": "Seu coach com IA",
+      "text": "Com alguns dias de registros, a IA encontra seus padrões e sugere um plano para o dia seguinte."
+    },
+    "streak": {
+      "title": "Mantenha a chama acesa",
+      "text": "Registre os 3 períodos todos os dias para subir de nível na sua ofensiva."
+    },
+    "tabs": {
+      "title": "Explore o Dispo",
+      "text": "No Histórico você acompanha sua evolução; no Perfil ficam conquistas, lembretes e configurações."
+    },
+    "next": "Próximo",
+    "skip": "Pular",
+    "done": "Começar!",
+    "replay": "Tour do app",
+    "replaySubtitle": "Rever o guia de primeiros passos"
+  },
   "toast": {
     "avatarSaved": "Avatar atualizado",
     "dataCleared": "Seus registros foram apagados",

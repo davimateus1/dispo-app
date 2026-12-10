@@ -1,4 +1,31 @@
 {
+  "tour": {
+    "hero": {
+      "title": "Your day in 3 moments",
+      "text": "Log your energy in the morning, afternoon and night. Tap a period to log it right away."
+    },
+    "checkin": {
+      "title": "Log in seconds",
+      "text": "Use this button anytime to tell how you are feeling."
+    },
+    "coach": {
+      "title": "Your AI coach",
+      "text": "After a few days of entries, the AI finds your patterns and suggests a plan for the next day."
+    },
+    "streak": {
+      "title": "Keep the flame alive",
+      "text": "Log all 3 periods every day to level up your streak."
+    },
+    "tabs": {
+      "title": "Explore Dispo",
+      "text": "History shows your progress; Profile holds achievements, reminders and settings."
+    },
+    "next": "Next",
+    "skip": "Skip",
+    "done": "Let's go!",
+    "replay": "App tour",
+    "replaySubtitle": "Replay the getting-started guide"
+  },
   "toast": {
     "avatarSaved": "Avatar updated",
     "dataCleared": "Your records were cleared",

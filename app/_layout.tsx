@@ -10,6 +10,7 @@ import { useTranslation } from "react-i18next";
 import "@/config/i18n";
 import { DialogHost } from "@/components/Dialog";
 import { ToastHost } from "@/components/Toast";
+import { TourProvider } from "@/components/tour/Tour";
 
 export default function RootLayout() {
   return (
@@ -60,7 +61,7 @@ function RootLayoutContent() {
   }, []);
 
   return (
-    <>
+    <TourProvider>
     <Stack
       screenOptions={{
         headerStyle: {
@@ -110,6 +111,6 @@ function RootLayoutContent() {
     </Stack>
     <DialogHost />
     <ToastHost />
-    </>
+    </TourProvider>
   );
 }

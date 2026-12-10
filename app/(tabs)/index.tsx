@@ -19,6 +19,7 @@ import { habitImpacts } from "@/utils/patterns";
 import { PrimaryButton } from "@/components/PrimaryButton";
 import { HomeHero } from "@/components/home/HomeHero";
 import { CoachCard } from "@/components/home/CoachCard";
+import { useTour, useTourTarget, shouldShowTour } from "@/components/tour/Tour";
 import { Sheet } from "@/components/Sheet";
 import { showToast } from "@/components/Toast";
 import { Ionicons } from "@expo/vector-icons";
@@ -59,6 +60,23 @@ export default function HomeScreen() {
   const [goalValue, setGoalValue] = useState(7);
   const [savingGoal, setSavingGoal] = useState(false);
   const { colors } = useTheme();
+  const tour = useTour();
+  const heroTarget = useTourTarget("hero");
+  const checkinTarget = useTourTarget("checkin");
+  const coachTarget = useTourTarget("coach");
+
+  // First run: show the guided tour once the home has settled.
+  useEffect(() => {
+    if (loading) return;
+    let cancelled = false;
+    const timer = setTimeout(async () => {
+      if (!cancelled && (await shouldShowTour())) tour.start();
+    }, 900);
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [loading]);
   const styles = useMemo(() => createStyles(colors), [colors]);
 
   useFocusEffect(
@@ -354,6 +372,7 @@ export default function HomeScreen() {
         ) : (
           <>
             <Appear index={0}>
+              <View ref={heroTarget} collapsable={false}>
               <HomeHero
                 todayAverage={todayAverage}
                 loggedPeriods={
@@ -363,16 +382,20 @@ export default function HomeScreen() {
                   router.push({ pathname: "/check-in", params: { period } })
                 }
               />
+              </View>
             </Appear>
 
             <Appear index={1}>
+              <View ref={checkinTarget} collapsable={false}>
               <PrimaryButton
                 title={t("home.registerNow")}
                 onPress={() => router.push("/check-in")}
               />
+              </View>
             </Appear>
 
             <Appear index={2}>
+              <View ref={coachTarget} collapsable={false}>
               {report ? (
                 <CoachCard report={report} />
               ) : aiLoading ? (
@@ -386,6 +409,7 @@ export default function HomeScreen() {
                   emptyMessage={t("home.aiTipsEmpty")}
                 />
               )}
+              </View>
             </Appear>
 
             <Appear index={3}>

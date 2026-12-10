@@ -6,6 +6,7 @@ import Animated, { FadeIn, LinearTransition } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTheme } from "@/theme/ThemeProvider";
 import { cardElevation, tint, type ThemeMode } from "@/theme/colors";
+import { useTourTarget } from "@/components/tour/Tour";
 
 const ICONS: Record<string, [keyof typeof Ionicons.glyphMap, keyof typeof Ionicons.glyphMap]> = {
   index: ["home", "home-outline"],
@@ -18,10 +19,11 @@ export function TabBar({ state, descriptors, emitter, navigateToTab }: BottomTab
   const { colors, mode } = useTheme();
   const insets = useSafeAreaInsets();
   const styles = useMemo(() => createStyles(colors, mode), [colors, mode]);
+  const tourTarget = useTourTarget("tabs");
 
   return (
     <View style={[styles.wrap, { paddingBottom: Math.max(insets.bottom, 12) }]}>
-      <View style={styles.bar}>
+      <View ref={tourTarget} collapsable={false} style={styles.bar}>
         {state.routes.map((route, index) => {
           const focused = state.index === index;
           const { options } = descriptors[route.key];

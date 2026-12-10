@@ -48,6 +48,7 @@ Esforço estimado: **P** (até 2 dias) · **M** (até 1 semana) · **G** (mais d
 | 9 | **Nova página na loja:** screenshots, feature graphic, descrição com foco no coach | A primeira impressão define a instalação | P |
 | 10 | **Testes automatizados mínimos** (padrões, ofensiva, médias) | Evitar regressões nos cálculos que a IA usa | P |
 | 11 | **Excluir a conta de teste** criada durante o desenvolvimento | Higiene da base de produção | P |
+| 12 | **Tour guiado no primeiro uso** (spotlight nos elementos principais), repetível em Perfil > Tour do app | Ensina o fluxo central em segundos e aumenta a ativação | P |
 
 ---
 
@@ -114,7 +115,7 @@ Esforço estimado: **P** (até 2 dias) · **M** (até 1 semana) · **G** (mais d
 
 ## Ordem sugerida
 
-1. **Sprint 1 (P0):** itens 1–5 e 11, com o login com Google entre eles.
+1. **Sprint 1 (P0):** itens 1–5, 11 e 12, com o login com Google entre eles.
 2. **Sprint 2 (P0):** itens 6–10, para chegar a um build publicável.
 3. **Sprint 3:** Dispo+ (RevenueCat e paywall), proteção de ofensiva, celebração de marco.
 4. **Sprint 4:** chat com o coach e relatório semanal.
