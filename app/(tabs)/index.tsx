@@ -6,7 +6,7 @@ import {
   Text,
   Pressable,
 } from "react-native";
-import { useRouter, useFocusEffect } from "expo-router";
+import { useRouter, useFocusEffect, useNavigation } from "expo-router";
 import Animated, { FadeInDown } from "react-native-reanimated";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -67,11 +67,13 @@ export default function HomeScreen() {
   const coachTarget = useTourTarget("coach");
 
   // First run: show the guided tour once the home has settled.
+  const navigation = useNavigation();
   useEffect(() => {
     if (loading) return;
     let cancelled = false;
     const timer = setTimeout(async () => {
-      if (!cancelled && (await shouldShowTour())) tour.start();
+      // The user may have switched tabs during the delay: the tour points at Home elements.
+      if (!cancelled && navigation.isFocused() && (await shouldShowTour())) tour.start();
     }, 900);
     return () => {
       cancelled = true;
