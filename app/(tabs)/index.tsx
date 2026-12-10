@@ -95,9 +95,10 @@ export default function HomeScreen() {
     loadSettings();
   }, []);
 
+  // Wait for settings: goal/focus are part of the report, asking without them wastes an AI call.
   useEffect(() => {
-    fetchCoach();
-  }, [entries, i18n.language, settings?.energyGoal]);
+    if (settings) fetchCoach();
+  }, [entries, i18n.language, settings?.energyGoal, settings?.focus, settings?.customHabits]);
 
   const periodData = getPeriodComparison();
   const insights = InsightsGenerator.generateInsights(

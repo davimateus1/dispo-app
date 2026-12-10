@@ -6,6 +6,8 @@ import {
 } from "firebase/ai";
 import type { CustomHabit, EnergyEntry, Focus, HabitChecklist } from "@/types";
 import app from "@/firebase/config";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import { AuthService } from "@/services/auth";
 import {
   habitImpacts,
   periodAverages,
@@ -55,6 +57,9 @@ const MIN_ENTRIES = 7;
 const RETRY_DELAY = 1000 * 60 * 5;
 
 let cache: { key: string; report: CoachReport } | null = null;
+// The report is also kept on the device: reopening the app must not spend AI quota
+// when nothing changed (the free Gemini tier has a small daily limit per project).
+const reportKey = () => `@dispo_coach_report:${AuthService.getCurrentUser()?.uid ?? "anon"}`;
 let lastFailedAt = 0;
 
 function buildContext(
@@ -159,6 +164,13 @@ Plain text only, no markdown. If the question is unrelated to energy, habits, ro
     const last = entries.reduce((m, e) => Math.max(m, e.timestamp), 0);
     const key = `${language}|${entries.length}|${last}|${habits.length}|${goal}|${focus}|${custom.map((c) => c.id).join()}`;
     if (cache?.key === key) return cache.report;
+    try {
+      const saved = JSON.parse((await AsyncStorage.getItem(reportKey())) ?? "null");
+      if (saved?.key === key) {
+        cache = saved;
+        return saved.report;
+      }
+    } catch {}
     if (Date.now() - lastFailedAt < RETRY_DELAY) return cache?.report ?? null;
 
     const prompt = buildPrompt(entries, habits, language, goal, focus, custom);
@@ -176,6 +188,7 @@ Plain text only, no markdown. If the question is unrelated to energy, habits, ro
         if (report.headline && report.patterns?.length && report.plan) {
           cache = { key, report };
           lastFailedAt = 0;
+          AsyncStorage.setItem(reportKey(), JSON.stringify(cache)).catch(() => {});
           return report;
         }
       } catch (error) {
