@@ -87,12 +87,14 @@ Status: ✅ pronto · ✅🔑 pronto, liga com as chaves (`docs/RELEASE.md`) · 
 
 - ✅🔑 **Implementação:** RevenueCat (Google Play Billing + App Store), com teste grátis de 7 dias. Esforço M.
 - **Preço:** hipótese a validar, R$ 9,90/mês ou R$ 59,90/ano.
-- **Anúncios, sem abuso:**
-  - começar **sem anúncios**;
-  - se a conversão for baixa, oferecer só **anúncio recompensado** e opcional ("assista e ganhe um relatório da IA ou uma proteção de ofensiva");
-  - nunca no fluxo de check-in e nunca com segmentação personalizada (os dados de bem-estar são sensíveis pela LGPD);
-  - qualquer anúncio exige atualizar os termos.
-
+- **Anúncios no plano grátis (decidido em 10/12/2026) — Dispo+ remove todos.** Esforço M.
+  - **Onde:** um intersticial **depois** de salvar o check-in (na volta para a Home), nunca antes ou durante o registro.
+  - **Frequência:** no máximo 1 a cada ~4 h (≈ 1 por período). Anúncio a cada toque derruba a avaliação e a retenção — começar contido e medir.
+  - **Primeiros dias sem anúncio:** nada nos 3 primeiros dias de uso, para a pessoa criar o hábito antes.
+  - **Somente anúncios não personalizados** (sem segmentação por perfil): dados de bem-estar são sensíveis pela LGPD; também evita o consentimento de rastreamento no iOS.
+  - **Dispo+:** entra na tabela do paywall como "Sem anúncios" e vira o argumento mais simples de assinatura.
+  - **Antes de ligar:** AdMob (conta + IDs), `react-native-google-mobile-ads`, atualizar termos (seção de publicidade, nova `TERMS_VERSION`), Data Safety (ID de publicidade + "Contém anúncios" na ficha) e política de conteúdo do AdMob para apps de saúde/bem-estar.
+  - **Medir:** retenção D7 e nota na loja antes × depois; se caírem, trocar por anúncio **recompensado** opcional ("assista e ganhe um relatório extra do coach").
 ---
 
 ## P2 — Depois do lançamento

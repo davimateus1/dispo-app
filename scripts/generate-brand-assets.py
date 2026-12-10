@@ -95,6 +95,8 @@ def feature_graphic():
 
     # Right: the real home screen, bleeding off the bottom edge.
     shot = Image.open("docs/store/screenshots/01-home.png").convert("RGBA")
+    # Hide the dev-tool icons next to the clock (same as scripts/generate-store-images.py).
+    ImageDraw.Draw(shot).rectangle((150, 20, 360, 110), fill=shot.getpixel((420, 64)))
     sw = 300
     shot = shot.resize((sw, round(shot.height * sw / shot.width)), Image.LANCZOS)
     r = Image.new("L", shot.size, 0)

@@ -1,7 +1,8 @@
 # Ficha da Play Store — Dispo 2.0
 
-Imagens: `feature-graphic.png` (1024×500) e `screenshots/01..06` (1080×2400, PT, modo claro).
-Gerar de novo: `yarn brand:assets` (feature graphic) — prints são capturas reais do emulador.
+Imagens: `images/01..08` (1080×1920, títulos + celular — **use estas na loja**), `feature-graphic.png` (1024×500).
+Prints crus em `screenshots/` (1080×2400). Regerar: `yarn store:images` e `yarn brand:assets`.
+
 
 Categoria sugerida: **Saúde e fitness** · Classificação: Livre · Sem anúncios · Sem compras no app.
 

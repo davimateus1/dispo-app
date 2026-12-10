@@ -13,6 +13,7 @@
     "legal:build": "node scripts/build-legal-pages.mjs",
     "deploy:firebase": "node scripts/build-legal-pages.mjs && npx firebase-tools@latest deploy --only firestore:rules,hosting",
     "brand:assets": "python scripts/generate-brand-assets.py",
+    "store:images": "python scripts/generate-store-images.py",
     "test": "tsx utils/patterns.check.ts && tsx utils/streak.check.ts && tsx utils/weekly.check.ts && tsx utils/smartTimes.check.ts && tsx utils/streakFreeze.check.ts",
     "typecheck": "tsc --noEmit",
     "build:dev": "npx eas-cli@latest build --profile development --platform android"
