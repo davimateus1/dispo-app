@@ -1,5 +1,7 @@
 import * as Notifications from "expo-notifications";
 import i18n from "@/config/i18n";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import { AuthService } from "@/services/auth";
 import type { UserSettings } from "@/types";
 
 // Every scheduled notification has a fixed identifier: rescheduling one kind
@@ -18,8 +20,53 @@ Notifications.setNotificationHandler({
   }),
 });
 
+type Plan = Record<(typeof PERIODS)[number], string>;
+const PLAN_MAX_AGE = 36 * 3600_000; // an old plan would just repeat; fall back to the default text
+const planKey = () => `@dispo_coach_plan:${AuthService.getCurrentUser()?.uid ?? "anon"}`;
+
+async function freshPlan(): Promise<Plan | null> {
+  try {
+    const saved = JSON.parse((await AsyncStorage.getItem(planKey())) ?? "null");
+    return saved && Date.now() - saved.at < PLAN_MAX_AGE ? saved.plan : null;
+  } catch {
+    return null;
+  }
+}
+
 const cancel = (ids: string[]) =>
   Promise.all(ids.map((id) => Notifications.cancelScheduledNotificationAsync(id).catch(() => {})));
+
+let queue: Promise<void> = Promise.resolve();
+
+async function scheduleReminders(settings: UserSettings): Promise<void> {
+  try {
+    // Also drops leftovers with random ids scheduled by app versions before 2.0.
+    const known = new Set([...REMINDER_IDS, ...STREAK_ALERT_IDS, WEEKLY_REPORT_ID]);
+    const legacy = (await Notifications.getAllScheduledNotificationsAsync())
+      .map((n) => n.identifier)
+      .filter((id) => !known.has(id));
+    await cancel([...REMINDER_IDS, ...legacy]);
+    if (!settings.notificationsEnabled) return;
+    const times = [settings.morningTime, settings.afternoonTime, settings.nightTime];
+    const plan = await freshPlan();
+    for (const [i, period] of PERIODS.entries()) {
+      const [hour, minute] = times[i].split(":").map(Number);
+      await Notifications.scheduleNotificationAsync({
+        identifier: REMINDER_IDS[i],
+        content: {
+          // With a fresh coach plan, the reminder carries that period's action.
+          title: plan?.[period] ? i18n.t(`notifications.planTitle.${period}`) : "Dispo ⚡",
+          body: plan?.[period] ?? i18n.t(`notifications.${period}Message`),
+          sound: "default",
+          data: { url: "/check-in" },
+        },
+        trigger: { type: Notifications.SchedulableTriggerInputTypes.DAILY, hour, minute },
+      });
+    }
+  } catch (error) {
+    console.warn("Erro ao agendar notificações:", error);
+  }
+}
 
 export const NotificationService = {
   async requestPermissions(): Promise<boolean> {
@@ -33,33 +80,17 @@ export const NotificationService = {
     }
   },
 
-  /** Daily check-in reminders at the user's chosen times. */
-  async scheduleNotifications(settings: UserSettings): Promise<void> {
-    try {
-      // Also drops leftovers with random ids scheduled by app versions before 2.0.
-      const known = new Set([...REMINDER_IDS, ...STREAK_ALERT_IDS, WEEKLY_REPORT_ID]);
-      const legacy = (await Notifications.getAllScheduledNotificationsAsync())
-        .map((n) => n.identifier)
-        .filter((id) => !known.has(id));
-      await cancel([...REMINDER_IDS, ...legacy]);
-      if (!settings.notificationsEnabled) return;
-      const times = [settings.morningTime, settings.afternoonTime, settings.nightTime];
-      for (const [i, period] of PERIODS.entries()) {
-        const [hour, minute] = times[i].split(":").map(Number);
-        await Notifications.scheduleNotificationAsync({
-          identifier: REMINDER_IDS[i],
-          content: {
-            title: "Dispo ⚡",
-            body: i18n.t(`notifications.${period}Message`),
-            sound: "default",
-            data: { url: "/check-in" },
-          },
-          trigger: { type: Notifications.SchedulableTriggerInputTypes.DAILY, hour, minute },
-        });
-      }
-    } catch (error) {
-      console.warn("Erro ao agendar notificações:", error);
-    }
+  /** Daily check-in reminders at the user's chosen times. Calls run one at a time. */
+  scheduleNotifications(settings: UserSettings): Promise<void> {
+    // Home and the background scheduler can call this together; interleaved
+    // cancel/schedule steps used to drop some reminders.
+    queue = queue.then(() => scheduleReminders(settings));
+    return queue;
+  },
+
+  /** Keeps the coach's latest plan so the next reminders can use it. */
+  async saveCoachPlan(plan: Plan): Promise<void> {
+    await AsyncStorage.setItem(planKey(), JSON.stringify({ plan, at: Date.now() })).catch(() => {});
   },
 
   async clearStreakAlerts(): Promise<void> {

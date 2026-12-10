@@ -7,6 +7,8 @@ import {
   Pressable,
 } from "react-native";
 import { useRouter, useFocusEffect, useNavigation } from "expo-router";
+import { NotificationService } from "@/services/notifications";
+import { withSmartTimes } from "@/utils/smartTimes";
 import Animated, { FadeInDown } from "react-native-reanimated";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -153,16 +155,22 @@ export default function HomeScreen() {
     try {
       const history = await StorageService.getHabitHistory();
       setHabitHistory(history);
-      setReport(
-        await AiService.getCoachReport(
-          entries,
-          history,
-          i18n.language,
-          settings?.energyGoal,
-          settings?.focus,
-          settings?.customHabits
-        )
+      const coach = await AiService.getCoachReport(
+        entries,
+        history,
+        i18n.language,
+        settings?.energyGoal,
+        settings?.focus,
+        settings?.customHabits
       );
+      setReport(coach);
+      // Reminders carry tomorrow's plan, one action per period.
+      if (coach) {
+        await NotificationService.saveCoachPlan(coach.plan);
+        // Settings may not be in state yet on first load: read them fresh.
+        const current = await StorageService.getUserSettings();
+        await NotificationService.scheduleNotifications(withSmartTimes(current, entries));
+      }
     } finally {
       setAiLoading(false);
     }

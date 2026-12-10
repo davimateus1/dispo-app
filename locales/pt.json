@@ -496,7 +496,12 @@
     "smart": "Lembretes inteligentes",
     "smartHint": "Lembra 15 min antes do horário em que você costuma registrar.",
     "smartAuto": "Ajustado ao seu ritmo",
-    "smartLearning": "Aprendendo seu horário (5 registros)"
+    "smartLearning": "Aprendendo seu horário (5 registros)",
+    "planTitle": {
+      "morning": "🌅 Seu plano para a manhã",
+      "afternoon": "☀️ Seu plano para a tarde",
+      "night": "🌙 Seu plano para a noite"
+    }
   },
   "onboarding": {
     "subtitle": "Sua disposição, no seu tempo. Veja como o Dispo funciona:",

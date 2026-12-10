@@ -496,7 +496,12 @@
     "smart": "Smart reminders",
     "smartHint": "Reminds you 15 min before the time you usually log.",
     "smartAuto": "Matched to your rhythm",
-    "smartLearning": "Learning your time (5 check-ins)"
+    "smartLearning": "Learning your time (5 check-ins)",
+    "planTitle": {
+      "morning": "🌅 Your plan for the morning",
+      "afternoon": "☀️ Your plan for the afternoon",
+      "night": "🌙 Your plan for the night"
+    }
   },
   "onboarding": {
     "subtitle": "Your energy, on your time. Here is how Dispo works:",
