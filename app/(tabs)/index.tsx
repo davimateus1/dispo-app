@@ -125,10 +125,9 @@ export default function HomeScreen() {
 
   const saveCustomHabits = async (customHabits: NonNullable<UserSettings["customHabits"]>) => {
     if (!settings) return;
-    const updated = { ...settings, customHabits };
-    setSettings(updated);
+    setSettings({ ...settings, customHabits });
     try {
-      await StorageService.saveUserSettings(updated);
+      await StorageService.saveUserSettings({ customHabits });
     } catch {
       showToast(t("common.saveError"), "error");
     }
@@ -192,7 +191,7 @@ export default function HomeScreen() {
     setSavingGoal(true);
     try {
       const updated = { ...settings, energyGoal: goalValue };
-      await StorageService.saveUserSettings(updated);
+      await StorageService.saveUserSettings({ energyGoal: goalValue });
       setSettings(updated);
       setShowGoalModal(false);
       showToast(t("home.goalSaved"));

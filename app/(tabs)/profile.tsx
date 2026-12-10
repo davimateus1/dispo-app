@@ -28,6 +28,7 @@ import { AvatarSelector } from "@/components/AvatarSelector";
 import { AvatarArt } from "@/components/AvatarArt";
 import { Sheet } from "@/components/Sheet";
 import { FocusPicker } from "@/components/FocusPicker";
+import { usePremium } from "@/hooks/PremiumContext";
 import type { Focus } from "@/types";
 import { exportUserData } from "@/services/exportData";
 import { useTour } from "@/components/tour/Tour";
@@ -49,6 +50,7 @@ export default function ProfileScreen() {
   const [exporting, setExporting] = useState(false);
   const [focus, setFocus] = useState<Focus>();
   const [showFocus, setShowFocus] = useState(false);
+  const premium = usePremium();
 
   useEffect(() => {
     StorageService.getUserSettings().then((s) => setFocus(s.focus));
@@ -58,8 +60,7 @@ export default function ProfileScreen() {
     setFocus(f);
     setShowFocus(false);
     try {
-      const s = await StorageService.getUserSettings();
-      await StorageService.saveUserSettings({ ...s, focus: f });
+      await StorageService.saveUserSettings({ focus: f });
       showToast(t("focus.saved"));
     } catch {
       showToast(t("common.saveError"), "error");
@@ -249,6 +250,20 @@ export default function ProfileScreen() {
               <Text style={styles.sectionTitle}>{t("profile.settings")}</Text>
 
               <View style={styles.group}>
+              {premium.enabled && (
+                <TouchableOpacity style={styles.option} activeOpacity={0.7} onPress={() => router.push("/plus")}>
+                  <View style={[styles.optionIcon, { backgroundColor: tint(colors.primary) }]}>
+                    <Ionicons name="flash" size={20} color={colors.primary} />
+                  </View>
+                  <View style={styles.optionText}>
+                    <Text style={styles.optionTitle}>{t("plus.profile")}</Text>
+                    <Text style={styles.optionSubtitle}>
+                      {premium.isPremium ? t("plus.profileActive") : t("plus.profileFree")}
+                    </Text>
+                  </View>
+                  <Ionicons name="chevron-forward" size={20} color={colors.textSecondary} />
+                </TouchableOpacity>
+              )}
               <TouchableOpacity
                 style={styles.option}
                 activeOpacity={0.7}

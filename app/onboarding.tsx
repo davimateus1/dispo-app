@@ -41,8 +41,7 @@ export default function OnboardingScreen() {
         hasCompletedOnboarding: true,
       });
       if (focus) {
-        const settings = await StorageService.getUserSettings();
-        await StorageService.saveUserSettings({ ...settings, focus });
+        await StorageService.saveUserSettings({ focus });
       }
       router.replace("/(tabs)");
     } catch {

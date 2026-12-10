@@ -160,7 +160,8 @@ export const FirestoreService = {
   /**
    * Salva configurações do usuário
    */
-  async saveUserSettings(settings: UserSettings): Promise<void> {
+  /** Saves only the given fields (merge), so screens holding an older copy can't erase newer ones. */
+  async saveUserSettings(patch: Partial<UserSettings>): Promise<void> {
     const user = AuthService.getCurrentUser();
     if (!user) return;
     const settingsRef = doc(
@@ -170,10 +171,7 @@ export const FirestoreService = {
       "settings",
       "preferences"
     );
-    await setDoc(settingsRef, {
-      ...settings,
-      updatedAt: serverTimestamp(),
-    });
+    await setDoc(settingsRef, { ...patch, updatedAt: serverTimestamp() }, { merge: true });
   },
 
   /**
@@ -193,7 +191,7 @@ export const FirestoreService = {
       const settingsSnap = await getDoc(settingsRef);
 
       if (settingsSnap.exists()) {
-        return settingsSnap.data() as UserSettings;
+        return { ...DEFAULT_SETTINGS, ...(settingsSnap.data() as Partial<UserSettings>) };
       }
       return DEFAULT_SETTINGS;
     } catch (error) {

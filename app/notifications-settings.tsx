@@ -62,18 +62,7 @@ export default function NotificationsSettingsScreen() {
   }, []);
 
   const loadSettings = async () => {
-    let stored = await StorageService.getUserSettings();
-    if (!stored) {
-      stored = {
-        energyGoal: 7,
-        notificationsEnabled: true,
-        morningTime: "08:00",
-        afternoonTime: "14:00",
-        nightTime: "20:00",
-      };
-      await StorageService.saveUserSettings(stored);
-    }
-    setSettings(stored);
+    setSettings(await StorageService.getUserSettings()); // always complete (defaults filled in)
   };
 
   const validateTimeFormat = (time: string): boolean => {
@@ -178,7 +167,7 @@ export default function NotificationsSettingsScreen() {
       return updated;
     });
 
-    await StorageService.saveUserSettings(settings);
+    await StorageService.saveUserSettings({ [key]: settings[key] });
     await NotificationService.scheduleNotifications(withSmartTimes(settings, entries));
     showToast(t("toast.reminderSaved"));
   };
@@ -187,7 +176,7 @@ export default function NotificationsSettingsScreen() {
     if (!settings) return;
     const updated = { ...settings, [key]: value };
     setSettings(updated);
-    await StorageService.saveUserSettings(updated);
+    await StorageService.saveUserSettings({ [key]: value });
     if (key === "notificationsEnabled" || key === "smartReminders") {
       await NotificationService.scheduleNotifications(withSmartTimes(updated, entries));
     }
