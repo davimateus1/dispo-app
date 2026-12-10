@@ -45,7 +45,9 @@ export function Sheet({ visible, title, onClose, children, footer, scroll = true
             </Pressable>
           </View>
           <Body
-            {...(scroll ? { contentContainerStyle: styles.body, showsVerticalScrollIndicator: false } : { style: styles.body })}
+            {...(scroll
+              ? { contentContainerStyle: styles.body, showsVerticalScrollIndicator: false, keyboardShouldPersistTaps: "handled" as const }
+              : { style: styles.body })}
           >
             {children}
           </Body>
