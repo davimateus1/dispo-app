@@ -8,13 +8,14 @@
     "ios": "expo start --ios",
     "start": "expo start",
     "web": "expo start --web",
-    "build:preview": "npx eas-cli@latest update --channel preview",
-    "build:prod_android": "npx eas build --platform android --profile production",
+    "build:preview": "npx eas-cli@latest build --profile preview --platform android",
+    "build:prod_android": "npx eas-cli@latest build --profile production --platform android",
     "legal:build": "node scripts/build-legal-pages.mjs",
     "deploy:firebase": "node scripts/build-legal-pages.mjs && npx firebase-tools@latest deploy --only firestore:rules,hosting",
     "brand:assets": "python scripts/generate-brand-assets.py",
     "test": "tsx utils/patterns.check.ts && tsx utils/streak.check.ts",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "build:dev": "npx eas-cli@latest build --profile development --platform android"
   },
   "dependencies": {
     "@expo/metro-runtime": "~58.0.19",
