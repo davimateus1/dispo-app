@@ -19,6 +19,7 @@ export type ThemeColors = {
   afternoon: string;
   night: string;
   hero: readonly [string, string];
+  button: readonly [string, string]; // brighter than hero: reads well at button size
   chart: {
     green: string;
     darkGreen: string;
@@ -52,6 +53,7 @@ export const lightColors: ThemeColors = {
   afternoon: "#F2667A",
   night: "#5B4BDB",
   hero: ["#5B4BDB", "#8657F0"],
+  button: ["#5B4BDB", "#7352E8"],
 };
 
 export const darkColors: ThemeColors = {
@@ -67,6 +69,7 @@ export const darkColors: ThemeColors = {
   afternoon: "#FF8D9A",
   night: "#8B7CFF",
   hero: ["#3D2FB0", "#6A3FD0"],
+  button: ["#6655F0", "#8A5CF5"],
 };
 
 export const getThemeColors = (mode: ThemeMode): ThemeColors =>

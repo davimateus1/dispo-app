@@ -3,7 +3,6 @@ import { useMemo } from "react";
 import { LinearGradient } from "expo-linear-gradient";
 import Animated, { useAnimatedStyle, useSharedValue, withSpring } from "react-native-reanimated";
 import { useTheme } from "@/theme/ThemeProvider";
-import { heroGradient } from "@/theme/colors";
 
 interface PrimaryButtonProps {
   title: string;
@@ -20,7 +19,7 @@ export function PrimaryButton({ title, onPress, loading, disabled }: PrimaryButt
   const inactive = disabled && !loading;
 
   return (
-    <Animated.View style={[pressStyle, !inactive && styles.glow]}>
+    <Animated.View style={[pressStyle, !inactive && mode === "light" && styles.glow]}>
       <Pressable
         onPress={onPress}
         onPressIn={() => (scale.value = withSpring(0.97, { damping: 20 }))}
@@ -36,7 +35,7 @@ export function PrimaryButton({ title, onPress, loading, disabled }: PrimaryButt
           </Animated.View>
         ) : (
           <LinearGradient
-            colors={heroGradient(mode)}
+            colors={colors.button}
             start={{ x: 0, y: 0 }}
             end={{ x: 1, y: 1 }}
             style={styles.button}
@@ -58,10 +57,10 @@ const createStyles = (colors: ReturnType<typeof useTheme>["colors"]) =>
     glow: {
       borderRadius: 16,
       shadowColor: colors.hero[0],
-      shadowOffset: { width: 0, height: 8 },
-      shadowOpacity: 0.3,
-      shadowRadius: 14,
-      elevation: 6,
+      shadowOffset: { width: 0, height: 6 },
+      shadowOpacity: 0.22,
+      shadowRadius: 12,
+      elevation: 3,
     },
     button: {
       minHeight: 56,
