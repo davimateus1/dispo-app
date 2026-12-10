@@ -777,5 +777,25 @@
     "error": "Não consegui responder agora. Tente de novo em instantes.",
     "cta": "Converse com o coach",
     "ctaSub": "Tire dúvidas sobre sua energia e rotina"
+  },
+  "weekly": {
+    "title": "Resumo da semana",
+    "ctaSub": "Seus últimos 7 dias e uma meta para a próxima",
+    "average": "Média dos últimos 7 dias",
+    "up": "+{{value}} vs semana anterior",
+    "down": "−{{value}} vs semana anterior",
+    "noPrevious": "Primeira semana registrada",
+    "daysLogged": "dias com registro",
+    "fullDays": "dias completos (3 períodos)",
+    "bestDay": "Melhor dia",
+    "bestPeriod": "Melhor período",
+    "weakestPeriod": "Período mais fraco",
+    "nextGoal": "Meta para a próxima semana",
+    "goalConsistency": "Complete os 3 períodos em pelo menos {{count}} dias.",
+    "goalPeriod": "Cuide da sua {{period}}: é o período em que sua energia mais cai.",
+    "goalKeep": "Mantenha o ritmo: sua semana foi equilibrada.",
+    "notificationTitle": "Seu resumo da semana 📊",
+    "notificationBody": "Média de {{average}} em {{days}} dias. Veja seus padrões e a meta para a próxima semana.",
+    "notificationEmpty": "Comece a registrar sua energia para receber seu resumo semanal."
   }
 }

@@ -777,5 +777,25 @@
     "error": "I couldn't answer right now. Please try again in a moment.",
     "cta": "Talk to the coach",
     "ctaSub": "Ask about your energy and routine"
+  },
+  "weekly": {
+    "title": "Weekly summary",
+    "ctaSub": "Your last 7 days and a goal for the next",
+    "average": "Average of the last 7 days",
+    "up": "+{{value}} vs previous week",
+    "down": "−{{value}} vs previous week",
+    "noPrevious": "First week logged",
+    "daysLogged": "days logged",
+    "fullDays": "full days (3 periods)",
+    "bestDay": "Best day",
+    "bestPeriod": "Best period",
+    "weakestPeriod": "Weakest period",
+    "nextGoal": "Goal for next week",
+    "goalConsistency": "Log all 3 periods on at least {{count}} days.",
+    "goalPeriod": "Look after your {{period}}: it's when your energy drops the most.",
+    "goalKeep": "Keep the pace: your week was well balanced.",
+    "notificationTitle": "Your weekly summary 📊",
+    "notificationBody": "Average {{average}} over {{days}} days. See your patterns and next week's goal.",
+    "notificationEmpty": "Start logging your energy to get your weekly summary."
   }
 }

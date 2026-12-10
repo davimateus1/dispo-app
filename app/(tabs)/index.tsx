@@ -433,6 +433,20 @@ export default function HomeScreen() {
                 months={{ labels: monthLabels, values: monthlySeries }}
                 periodData={periodData}
               />
+              <Pressable
+                onPress={() => router.push("/weekly")}
+                accessibilityRole="button"
+                style={({ pressed }) => [styles.askCoach, pressed && { opacity: 0.8 }]}
+              >
+                <View style={styles.askCoachIcon}>
+                  <Ionicons name="calendar-outline" size={20} color={colors.primary} />
+                </View>
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.askCoachTitle}>{t("weekly.title")}</Text>
+                  <Text style={styles.askCoachSub}>{t("weekly.ctaSub")}</Text>
+                </View>
+                <Ionicons name="chevron-forward" size={20} color={colors.textSecondary} />
+              </Pressable>
             </Appear>
 
             <Appear index={4}>

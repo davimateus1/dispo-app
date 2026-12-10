@@ -197,7 +197,7 @@ export default function NotificationsSettingsScreen() {
       afternoon: t("notifications.afternoonMessage"),
       night: t("notifications.nightMessage"),
     };
-    await NotificationService.testNotification(period, messages[period]);
+    await NotificationService.testNotification(messages[period]);
     showToast(t("toast.testSent"), "info");
   };
 

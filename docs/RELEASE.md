@@ -76,8 +76,10 @@ yarn build:preview    # APK igual ao de produção, para teste final
 yarn build:prod_android
 ```
 
-Checklist no aparelho: login com e-mail, Google; check-in; coach de IA responde; tour na primeira
-abertura; exportar dados; excluir conta (com uma conta descartável).
+Checklist no aparelho: login com e-mail, Google; check-in; coach de IA responde (relatório e chat); tour na
+primeira abertura; exportar dados; excluir conta (com uma conta descartável); lembretes chegam nos horários
+escolhidos; **tocar numa notificação abre a tela certa** (lembrete → check-in, resumo semanal → resumo) —
+no Expo Go o toque não reabre o app, por isso só dá para validar no build.
 
 ## 7. Play Console
 

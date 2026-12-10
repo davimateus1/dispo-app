@@ -1,4 +1,5 @@
-import { Stack, useNavigation } from "expo-router";
+import { Stack, useNavigation, router } from "expo-router";
+import * as Notifications from "expo-notifications";
 import { useEffect, useLayoutEffect } from "react";
 import { NotificationService } from "@/services/notifications";
 import { ThemeProvider, useTheme } from "@/theme/ThemeProvider";
@@ -53,16 +54,17 @@ function RootLayoutContent() {
   }, [colors, t, navigation]);
 
   // Ask for notification permission in the background; never block the splash on it.
+  // Scheduling happens in (tabs) once the user's settings are known.
   useEffect(() => {
-    (async () => {
-      try {
-        await NotificationService.requestPermissions();
-        await NotificationService.scheduleDailyReminders();
-      } catch (error) {
-        console.warn("Notification setup failed:", error);
-      }
-    })();
+    NotificationService.requestPermissions();
   }, []);
+
+  // Tapping a notification opens the screen it points to (check-in, weekly report).
+  const lastResponse = Notifications.useLastNotificationResponse();
+  useEffect(() => {
+    const url = lastResponse?.notification.request.content.data?.url;
+    if (typeof url === "string") router.push(url as any);
+  }, [lastResponse]);
 
   return (
     <TourProvider>
@@ -95,6 +97,13 @@ function RootLayoutContent() {
         name="coach"
         options={{
           title: t("coach.title"),
+          headerTitleStyle: { fontSize: 18, fontWeight: "600" },
+        }}
+      />
+      <Stack.Screen
+        name="weekly"
+        options={{
+          title: t("weekly.title"),
           headerTitleStyle: { fontSize: 18, fontWeight: "600" },
         }}
       />

@@ -6,6 +6,7 @@ import { Logo } from "@/components/Logo";
 import { StreakBadge } from "@/components/StreakBadge";
 import { TabBar } from "@/components/TabBar";
 import { TermsUpdateNotice } from "@/components/TermsUpdateNotice";
+import { NotificationScheduler } from "@/components/NotificationScheduler";
 
 export default function TabsLayout() {
   const { t } = useTranslation();
@@ -14,6 +15,7 @@ export default function TabsLayout() {
   return (
     <>
     <TermsUpdateNotice />
+    <NotificationScheduler />
     <Tabs
       tabBar={(props) => <TabBar {...props} />}
       screenOptions={{
