@@ -42,6 +42,7 @@ export type Focus = "sleep" | "focus" | "stress" | "fitness" | "balance";
 export interface UserSettings {
   energyGoal: number;
   focus?: Focus;
+  smartReminders?: boolean;
   notificationsEnabled: boolean;
   morningTime: string; 
   afternoonTime: string; 

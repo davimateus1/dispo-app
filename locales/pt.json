@@ -480,7 +480,11 @@
     "mustBeNight": "Deve ser noite ({{range}})",
     "morningMessage": "Bom dia! 🌅 Que tal registrar sua disposição agora?",
     "afternoonMessage": "Boa tarde! ☀️ Como está sua energia?",
-    "nightMessage": "Boa noite! 🌙 Registre sua disposição do dia."
+    "nightMessage": "Boa noite! 🌙 Registre sua disposição do dia.",
+    "smart": "Lembretes inteligentes",
+    "smartHint": "Lembra 15 min antes do horário em que você costuma registrar.",
+    "smartAuto": "Ajustado ao seu ritmo",
+    "smartLearning": "Aprendendo seu horário (5 registros)"
   },
   "onboarding": {
     "subtitle": "Sua disposição, no seu tempo. Veja como o Dispo funciona:",

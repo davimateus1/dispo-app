@@ -480,7 +480,11 @@
     "mustBeNight": "Debe ser noche ({{range}})",
     "morningMessage": "¡Buenos días! 🌅 ¿Qué tal registrar tu nivel de energía ahora?",
     "afternoonMessage": "¡Buenas tardes! ☀️ ¿Cómo está tu energía?",
-    "nightMessage": "¡Buenas noches! 🌙 Registra tu nivel de energía del día."
+    "nightMessage": "¡Buenas noches! 🌙 Registra tu nivel de energía del día.",
+    "smart": "Recordatorios inteligentes",
+    "smartHint": "Te recuerda 15 min antes de la hora en que sueles registrar.",
+    "smartAuto": "Ajustado a tu ritmo",
+    "smartLearning": "Aprendiendo tu horario (5 registros)"
   },
   "onboarding": {
     "subtitle": "Tu energía, a tu ritmo. Así funciona Dispo:",

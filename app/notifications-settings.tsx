@@ -17,6 +17,8 @@ import Animated, { FadeInDown } from "react-native-reanimated";
 import { StorageService } from "@/services/storage";
 import { NotificationService } from "@/services/notifications";
 import type { UserSettings } from "@/types";
+import { useEnergyDataContext } from "@/hooks/EnergyDataContext";
+import { smartTimes, withSmartTimes } from "@/utils/smartTimes";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 const TIME_REGEX = /^([0-1][0-9]|2[0-3]):[0-5][0-9]$/;
@@ -45,6 +47,8 @@ export default function NotificationsSettingsScreen() {
   const styles = useMemo(() => createStyles(colors, mode), [colors, mode]);
   const insets = useSafeAreaInsets();
   const [settings, setSettings] = useState<UserSettings | null>(null);
+  const { entries } = useEnergyDataContext();
+  const learned = useMemo(() => smartTimes(entries), [entries]);
 
   const [errors, setErrors] = useState<{
     morning?: string;
@@ -175,7 +179,7 @@ export default function NotificationsSettingsScreen() {
     });
 
     await StorageService.saveUserSettings(settings);
-    await NotificationService.scheduleNotifications(settings);
+    await NotificationService.scheduleNotifications(withSmartTimes(settings, entries));
     showToast(t("toast.reminderSaved"));
   };
 
@@ -184,8 +188,8 @@ export default function NotificationsSettingsScreen() {
     const updated = { ...settings, [key]: value };
     setSettings(updated);
     await StorageService.saveUserSettings(updated);
-    if (key === "notificationsEnabled") {
-      await NotificationService.scheduleNotifications(updated);
+    if (key === "notificationsEnabled" || key === "smartReminders") {
+      await NotificationService.scheduleNotifications(withSmartTimes(updated, entries));
     }
   };
 
@@ -228,10 +232,29 @@ export default function NotificationsSettingsScreen() {
         />
       </Animated.View>
 
+      {settings.notificationsEnabled && (
+        <Animated.View entering={FadeInDown.delay(20).duration(300)} style={[styles.card, styles.row]}>
+          <View style={[styles.icon, { backgroundColor: tint(colors.success) }]}>
+            <Ionicons name="sparkles-outline" size={22} color={colors.success} />
+          </View>
+          <View style={{ flex: 1 }}>
+            <Text style={styles.title}>{t("notifications.smart")}</Text>
+            <Text style={styles.hint}>{t("notifications.smartHint")}</Text>
+          </View>
+          <Switch
+            value={!!settings.smartReminders}
+            onValueChange={(v) => updateSetting("smartReminders", v)}
+            trackColor={{ false: colors.border, true: tint(colors.primary, 0.5) }}
+            thumbColor={settings.smartReminders ? colors.primary : colors.muted}
+          />
+        </Animated.View>
+      )}
+
       {settings.notificationsEnabled &&
         PERIODS.map(({ key, field, icon }, i) => {
           const tone = colors[key];
           const error = errors[key];
+          const auto = settings.smartReminders ? learned[key] : undefined;
           return (
             <Animated.View
               key={key}
@@ -244,15 +267,18 @@ export default function NotificationsSettingsScreen() {
                 </View>
                 <View style={{ flex: 1 }}>
                   <Text style={styles.title}>{t(`checkIn.${key}`)}</Text>
-                  <Text style={styles.hint}>{getPeriodRange(key, t)}</Text>
+                  <Text style={styles.hint}>
+                    {auto ? t("notifications.smartAuto") : settings.smartReminders ? t("notifications.smartLearning") : getPeriodRange(key, t)}
+                  </Text>
                 </View>
               </View>
               <View style={styles.row}>
                 <TextInput
-                  style={[styles.timeInput, error && { borderColor: colors.error }]}
+                  style={[styles.timeInput, error && { borderColor: colors.error }, auto && { color: colors.primary }]}
                   placeholder="HH:mm"
                   placeholderTextColor={colors.muted}
-                  value={settings[field]}
+                  value={auto ?? settings[field]}
+                  editable={!auto}
                   onChangeText={(v) => handleTimeChange(field, v)}
                   onBlur={() => handleTimeBlur(field)}
                   keyboardType="decimal-pad"

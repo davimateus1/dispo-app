@@ -480,7 +480,11 @@
     "mustBeNight": "Must be night ({{range}})",
     "morningMessage": "Good morning! 🌅 How about recording your energy level now?",
     "afternoonMessage": "Good afternoon! ☀️ How's your energy?",
-    "nightMessage": "Good night! 🌙 Record your energy level for today."
+    "nightMessage": "Good night! 🌙 Record your energy level for today.",
+    "smart": "Smart reminders",
+    "smartHint": "Reminds you 15 min before the time you usually log.",
+    "smartAuto": "Matched to your rhythm",
+    "smartLearning": "Learning your time (5 check-ins)"
   },
   "onboarding": {
     "subtitle": "Your energy, on your time. Here is how Dispo works:",
