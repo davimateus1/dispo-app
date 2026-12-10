@@ -12,9 +12,10 @@ Pacote Android / bundle iOS: `com.disposoapp.official`.
 
 ## 2. Firebase Console
 
-- [ ] **Plano Blaze** (pago por uso) — necessário para AI Logic em produção e para o Gemini não usar os
-      dados para treino (no nível gratuito da Gemini Developer API o Google pode usar os prompts).
-- [ ] **AI Logic:** Build > AI Logic > *Get started* > **Gemini Developer API**.
+- [ ] **AI Logic:** Build > AI Logic > *Get started* > **Gemini Developer API** — funciona no plano
+      gratuito (Spark). **Decisão antes de publicar:** no Spark o Google pode usar os prompts (notas e
+      comentários) para melhorar os produtos dele → ou migre para o **Blaze** com alerta de orçamento
+      (custo perto de zero; prompts não usados para treino), ou ajuste os termos para dizer isso.
 - [ ] **Authentication > Sign-in method:** ativar **Google** e **Apple** (e-mail/senha já está ativo).
 - [ ] **Configurações do projeto > Seus apps:**
   - App Android `com.disposoapp.official` → baixe `google-services.json` para a raiz do projeto.
