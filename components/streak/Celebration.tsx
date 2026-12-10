@@ -9,14 +9,14 @@ import { StreakFlame } from "@/components/streak/StreakFlame";
 import { shareView } from "@/services/shareImage";
 import type { StreakTier } from "@/utils/streakTiers";
 
-type State = { tier: StreakTier; streak: number };
+type State = { tier: StreakTier; streak: number; levelUp: boolean };
 
 // Single host mounted at the root (same pattern as DialogHost).
 let present: ((s: State | null) => void) | null = null;
 
 /** Full-screen moment when the streak reaches a new tier. */
-export function showCelebration(tier: StreakTier, streak: number) {
-  present?.({ tier, streak });
+export function showCelebration(tier: StreakTier, streak: number, levelUp = true) {
+  present?.({ tier, streak, levelUp });
 }
 
 const BG = "#100E22"; // same deep night in both themes: it's a "moment"
@@ -31,7 +31,7 @@ export function CelebrationHost() {
   useEffect(() => {
     present = (s) => {
       setState(s);
-      if (s) Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
+      if (s?.levelUp) Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
     };
     return () => {
       present = null;
@@ -39,7 +39,7 @@ export function CelebrationHost() {
   }, []);
 
   if (!state) return null;
-  const { tier, streak } = state;
+  const { tier, streak, levelUp } = state;
   const tierName = t(`streak.tiers.${tier.id}`);
   const accent = tier.flame.inner[0];
 
@@ -58,7 +58,7 @@ export function CelebrationHost() {
         {/* Capturable card: what gets shared as an image. */}
         <View ref={cardRef} collapsable={false} style={[styles.card, { backgroundColor: BG }]}>
           <Animated.Text entering={FadeIn.delay(150).duration(500)} style={[styles.eyebrow, { color: accent }]}>
-            {t("celebrate.eyebrow")}
+            {t(levelUp ? "celebrate.eyebrow" : "celebrate.eyebrowShare")}
           </Animated.Text>
           <Animated.View entering={ZoomIn.duration(650)}>
             <StreakFlame tier={tier} size={120} />

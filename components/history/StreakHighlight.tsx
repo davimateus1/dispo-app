@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef } from "react";
-import { Animated, View, Text, StyleSheet } from "react-native";
+import { Animated, View, Text, StyleSheet, Pressable } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useTranslation } from "react-i18next";
 import { useTheme } from "@/theme/ThemeProvider";
@@ -8,6 +8,7 @@ import { LinearGradient } from "expo-linear-gradient";
 import { Flame } from "@/components/streak/Flame";
 import { tierFor } from "@/utils/streakTiers";
 import { heroGradient } from "@/theme/colors";
+import { showCelebration } from "@/components/streak/Celebration";
 
 type Props = {
   streak: number;
@@ -101,6 +102,17 @@ export function StreakHighlight({
           </Text>
         )}
       </View>
+      {streak > 0 && (
+        <Pressable
+          onPress={() => showCelebration(tierFor(streak), streak, false)}
+          accessibilityRole="button"
+          accessibilityLabel={t("celebrate.share")}
+          hitSlop={8}
+          style={({ pressed }) => [styles.shareButton, pressed && { opacity: 0.7 }]}
+        >
+          <Ionicons name="share-social-outline" size={20} color="#fff" />
+        </Pressable>
+      )}
       {needsAttention && (
         <Animated.View
           style={[
@@ -139,6 +151,14 @@ const createStyles = (colors: ReturnType<typeof useTheme>["colors"]) =>
       justifyContent: "center",
     },
     content: { flex: 1 },
+    shareButton: {
+      width: 40,
+      height: 40,
+      borderRadius: 12,
+      backgroundColor: "rgba(255,255,255,0.16)",
+      alignItems: "center",
+      justifyContent: "center",
+    },
     flameBox: {
       width: 52,
       height: 52,
