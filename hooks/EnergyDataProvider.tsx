@@ -106,6 +106,10 @@ export function EnergyDataProvider({
     if (tierFor(after).min > before.min) showCelebration(tierFor(after), after);
   };
 
+  // Stable identity: screens refresh in useFocusEffect([refresh]); a new function per
+  // render made every load trigger the next one (endless Firestore reads).
+  const refresh = useCallback(async () => void (await loadEntries()), [loadEntries]);
+
   const streak = useMemo(() => calculateStreak(entries, frozenDays), [entries, frozenDays]);
 
   // Re-render on language change so the widget's stored labels follow it.
@@ -193,7 +197,7 @@ export function EnergyDataProvider({
     getTodayAverage,
     getPeriodComparison,
     getWeeklyData,
-    refresh: async () => void (await loadEntries()),
+    refresh,
   };
 
   return (
