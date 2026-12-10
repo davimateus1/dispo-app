@@ -81,7 +81,7 @@ export default function CoachScreen() {
   useEffect(() => {
     StorageService.getHabitHistory().then(setHabits).catch(() => {});
     StorageService.getUserSettings().then(setSettings).catch(() => {});
-  }, []);
+  }, [user?.uid]); // reload once the session is restored (deep link / notification on cold start)
 
   useEffect(() => {
     session.messages = messages;

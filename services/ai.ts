@@ -15,7 +15,8 @@ import {
 // Gemini via Firebase AI Logic: requests go through the Firebase project,
 // so no Gemini API key ships inside the APK.
 const ai = getAI(app, { backend: new GoogleAIBackend() });
-const MODELS = ["gemini-2.5-flash", "gemini-flash-latest"];
+// First that answers wins; 2.5 was retired for new projects.
+const MODELS = ["gemini-3.5-flash", "gemini-3.5-flash-lite"];
 
 export interface CoachReport {
   headline: string;
