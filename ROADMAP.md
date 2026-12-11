@@ -64,7 +64,7 @@ Status: ✅ pronto · ✅🔑 pronto, liga com as chaves (`docs/RELEASE.md`) · 
 - ✅ **Objetivo no onboarding** (P): a pessoa escolhe o foco (sono, foco, ansiedade, treino) e o coach personaliza a linguagem e as sugestões.
 
 ### Dados que explicam a energia
-- ➡️ **2.1 — Integração com Health Connect (Android) e Apple Health (iOS)** (G): fica para depois do lançamento porque exige a declaração de dados de saúde na Play Console (análise da Google), termos e Data Safety novos. sono, passos e frequência cardíaca, para o coach poder dizer "nas noites com mais de 7h de sono, sua manhã rende 1,8 ponto a mais". É o maior diferencial competitivo da 2.0.
+- ➡️ **2.1 (ver seção abaixo) — Integração com Health Connect (Android) e Apple Health (iOS)** (G): fica para depois do lançamento porque exige a declaração de dados de saúde na Play Console (análise da Google), termos e Data Safety novos. sono, passos e frequência cardíaca, para o coach poder dizer "nas noites com mais de 7h de sono, sua manhã rende 1,8 ponto a mais". É o maior diferencial competitivo da 2.0.
 - ✅ **Hábitos personalizados** (M): criar hábitos próprios além dos 4 fixos e ver o impacto de cada um na energia.
 
 ### Engajamento
@@ -96,6 +96,17 @@ Status: ✅ pronto · ✅🔑 pronto, liga com as chaves (`docs/RELEASE.md`) · 
   - **Antes de ligar:** AdMob (conta + IDs), `react-native-google-mobile-ads`, atualizar termos (seção de publicidade, nova `TERMS_VERSION`), Data Safety (ID de publicidade + "Contém anúncios" na ficha) e política de conteúdo do AdMob para apps de saúde/bem-estar.
   - **Medir:** retenção D7 e nota na loja antes × depois; se caírem, trocar por anúncio **recompensado** opcional ("assista e ganhe um relatório extra do coach").
 ---
+
+## 2.1 — Próxima versão
+
+- **Dados do relógio no Dispo+** (Health Connect no Android, Apple Health no iOS): sono, passos, frequência cardíaca e VFC cruzados com a disposição. O coach passa a dizer "nas noites com mais de 7h de sono, sua manhã rende 1,8 ponto a mais". Pega dados de qualquer relógio que sincroniza com o celular (Galaxy Watch, Pixel Watch, Mi Band, Garmin via app). Exige: formulário de permissões de saúde na Play Console, termos e Data Safety atualizados, build novo.
+- **Mascote e chamas novas** (artes em `design/mascot/`, originais fora do git):
+  - `flames/` substitui as chamas desenhadas em código, uma por nível da ofensiva (out → legend), mantendo os efeitos animados por cima.
+  - `poses/` por contexto: `wave` no onboarding, `sleep`/`celebrate-sun` nos lembretes de noite/manhã, `tired-coffee` e `charged` para energia baixa/alta, `party`/`medal` na celebração e conquistas, `thinking` no coach carregando e estados vazios, `run`/`water`/`meditate`/`work` nos hábitos, `fire` na ofensiva, `coach` no chat.
+  - Widget com o mascote mudando conforme o dia (energia de hoje / períodos feitos).
+  - Evitar `doctor`: o Dispo não é app médico e a Play é rígida com isso em apps de saúde.
+  - Exportar em WebP 512px (cada original tem ~8 MB) antes de entrar em `assets/`.
+- **App Check** ligado no build (Play Integrity), monitorar antes de aplicar.
 
 ## P2 — Depois do lançamento
 
