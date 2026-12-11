@@ -22,7 +22,7 @@ import i18n from "@/config/i18n";
 import { hasNativeModule } from "@/utils/nativeModule";
 
 // Bump together with common.terms.date in locales when the terms text changes.
-export const TERMS_VERSION = "2026-12-10";
+export const TERMS_VERSION = "2026-12-11";
 
 export interface RegisterData {
   name: string;

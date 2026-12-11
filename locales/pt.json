@@ -44,7 +44,7 @@
     "saveError": "Não foi possível salvar. Tente novamente.",
     "terms": {
       "title": "POLÍTICA DE PRIVACIDADE E TERMOS DE USO DO DISPO",
-      "date": "Última atualização: 10 de dezembro de 2026",
+      "date": "Última atualização: 11 de dezembro de 2026",
       "sections": [
         {
           "title": "1. INTRODUÇÃO",
@@ -52,15 +52,15 @@
         },
         {
           "title": "2. INFORMAÇÕES QUE COLETAMOS",
-          "text": "• Conta: nome, e-mail e senha, ou os dados básicos da sua conta Google/Apple se você entrar por elas (a senha é gerenciada pelo Firebase Authentication e nunca fica visível para nós) • Registros de energia: nota de 0 a 10, período do dia, data e as anotações opcionais que você escrever • Hábitos, lembretes e metas que você cria • Configurações: tema, idioma, avatar e horários de notificação • Conquistas e progresso • Identificador único da conta gerado pelo Firebase. Não coletamos localização, contatos, fotos nem dados de navegação, e não usamos ferramentas de análise de uso ou publicidade. • Assinatura Dispo+ (se você assinar): status da assinatura e histórico de compras, recebidos da Google Play ou App Store por meio do RevenueCat. Não recebemos nem armazenamos dados de cartão."
+          "text": "• Conta: nome, e-mail e senha, ou os dados básicos da sua conta Google/Apple se você entrar por elas (a senha é gerenciada pelo Firebase Authentication e nunca fica visível para nós) • Registros de energia: nota de 0 a 10, período do dia, data e as anotações opcionais que você escrever • Hábitos, lembretes e metas que você cria • Configurações: tema, idioma, avatar e horários de notificação • Conquistas e progresso • Identificador único da conta gerado pelo Firebase. • Dados técnicos de uso e falhas: telas abertas, ações (como salvar um check-in ou abrir o coach), relatórios de erros, modelo do aparelho, versão do sistema e do app, coletados pelo Firebase Analytics e Crashlytics. Esses dados nunca incluem suas notas de energia, anotações, mensagens ao coach, nome ou e-mail, e não usamos identificador de publicidade. Você pode desativá-los em Perfil > Dados de uso anônimos. Não coletamos localização, contatos, fotos nem dados de navegação, e não usamos ferramentas de publicidade. • Assinatura Dispo+ (se você assinar): status da assinatura e histórico de compras, recebidos da Google Play ou App Store por meio do RevenueCat. Não recebemos nem armazenamos dados de cartão."
         },
         {
           "title": "3. COMO USAMOS SUAS INFORMAÇÕES",
-          "text": "Usamos seus dados exclusivamente para: • Autenticar e gerenciar sua conta • Sincronizar suas informações entre dispositivos • Gerar gráficos, padrões e insights sobre sua energia • Gerar dicas personalizadas com inteligência artificial (ver seção 5) • Exibir seu progresso e conquistas • Enviar lembretes no horário que você escolher • Manter a segurança do serviço."
+          "text": "Usamos seus dados exclusivamente para: • Autenticar e gerenciar sua conta • Sincronizar suas informações entre dispositivos • Gerar gráficos, padrões e insights sobre sua energia • Gerar dicas personalizadas com inteligência artificial (ver seção 5) • Exibir seu progresso e conquistas • Enviar lembretes no horário que você escolher • Manter a segurança do serviço • Entender como o app é usado e corrigir falhas (dados técnicos de uso, sem conteúdo dos seus registros)."
         },
         {
           "title": "4. BASE LEGAL (LGPD)",
-          "text": "Tratamos seus dados com base no seu consentimento (art. 7º, I, e art. 11, II, \"a\" da LGPD, já que registros de energia e bem-estar podem revelar informações relacionadas à saúde) e na execução do serviço que você solicitou (art. 7º, V). Você pode revogar o consentimento a qualquer momento excluindo sua conta em Perfil > Excluir conta."
+          "text": "Tratamos seus dados com base no seu consentimento (art. 7º, I, e art. 11, II, \"a\" da LGPD, já que registros de energia e bem-estar podem revelar informações relacionadas à saúde) e na execução do serviço que você solicitou (art. 7º, V). Os dados técnicos de uso e falhas são tratados com base no legítimo interesse de melhorar o app (art. 7º, IX), sem conteúdo de saúde, e você pode se opor a qualquer momento em Perfil > Dados de uso anônimos. Você pode revogar o consentimento a qualquer momento excluindo sua conta em Perfil > Excluir conta."
         },
         {
           "title": "5. INTELIGÊNCIA ARTIFICIAL",
@@ -84,7 +84,7 @@
         },
         {
           "title": "10. SERVIÇOS DE TERCEIROS",
-          "text": "• Firebase Authentication e Cloud Firestore (Google): contas e armazenamento • Login com Google e Sign in with Apple (opcionais): autenticação da sua conta • Firebase App Check: verificação de que as requisições vêm do app oficial • Sentry: relatórios de erros técnicos (rastreamento de falhas e dados do aparelho, sem nome, e-mail ou conteúdo dos seus registros) • Google Gemini API: geração de dicas por IA • Expo: atualizações do aplicativo e notificações locais. Cada serviço possui sua própria política de privacidade. • RevenueCat: gerenciamento da assinatura Dispo+ (status e histórico de compras, vinculados ao identificador da conta) • Google Play e App Store: processamento dos pagamentos da assinatura."
+          "text": "• Firebase Authentication e Cloud Firestore (Google): contas e armazenamento • Login com Google e Sign in with Apple (opcionais): autenticação da sua conta • Firebase App Check: verificação de que as requisições vêm do app oficial • Firebase Analytics e Crashlytics (Google): estatísticas de uso e relatórios de falhas (telas, ações, erros e dados do aparelho, sem nome, e-mail, conteúdo dos seus registros ou identificador de publicidade; desativável em Perfil) • Google Gemini API: geração de dicas por IA • Expo: atualizações do aplicativo e notificações locais. Cada serviço possui sua própria política de privacidade. • RevenueCat: gerenciamento da assinatura Dispo+ (status e histórico de compras, vinculados ao identificador da conta) • Google Play e App Store: processamento dos pagamentos da assinatura."
         },
         {
           "title": "11. ARMAZENAMENTO LOCAL",
@@ -361,7 +361,9 @@
     "reauthTitle": "Confirme que é você",
     "reauthHint": "Digite sua senha para apagar a conta e todos os seus dados. Isso não pode ser desfeito.",
     "reauthConfirm": "Confirmar e apagar conta",
-    "accountDeleted": "Sua conta e seus dados foram apagados"
+    "accountDeleted": "Sua conta e seus dados foram apagados",
+    "usageData": "Dados de uso anônimos",
+    "usageDataSubtitle": "Ajuda a melhorar o app. Nunca inclui suas notas ou textos"
   },
   "achievements": {
     "title": "Conquistas",

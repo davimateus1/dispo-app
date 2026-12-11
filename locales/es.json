@@ -44,7 +44,7 @@
     "saveError": "No se pudo guardar. Inténtalo de nuevo.",
     "terms": {
       "title": "POLÍTICA DE PRIVACIDAD Y TÉRMINOS DE USO DE DISPO",
-      "date": "Última actualización: 10 de diciembre de 2026",
+      "date": "Última actualización: 11 de diciembre de 2026",
       "sections": [
         {
           "title": "1. INTRODUCCIÓN",
@@ -52,15 +52,15 @@
         },
         {
           "title": "2. INFORMACIÓN QUE RECOPILAMOS",
-          "text": "• Cuenta: nombre, correo y contraseña, o los datos básicos de tu cuenta Google/Apple si inicias sesión con ellas (la contraseña la gestiona Firebase Authentication y nunca es visible para nosotros) • Registros de energía: nota de 0 a 10, periodo del día, fecha y las notas opcionales que escribas • Hábitos, recordatorios y metas que creas • Configuración: tema, idioma, avatar y horarios de notificación • Logros y progreso • Identificador único de la cuenta generado por Firebase. No recopilamos ubicación, contactos, fotos ni datos de navegación, y no usamos herramientas de análisis de uso ni de publicidad. • Suscripción Dispo+ (si te suscribes): estado de la suscripción e historial de compras, recibidos de Google Play o App Store a través de RevenueCat. Nunca recibimos ni almacenamos datos de tarjeta."
+          "text": "• Cuenta: nombre, correo y contraseña, o los datos básicos de tu cuenta Google/Apple si inicias sesión con ellas (la contraseña la gestiona Firebase Authentication y nunca es visible para nosotros) • Registros de energía: nota de 0 a 10, periodo del día, fecha y las notas opcionales que escribas • Hábitos, recordatorios y metas que creas • Configuración: tema, idioma, avatar y horarios de notificación • Logros y progreso • Identificador único de la cuenta generado por Firebase. • Datos técnicos de uso y fallos: pantallas abiertas, acciones (como guardar un check-in o abrir el coach), informes de errores, modelo del dispositivo, versión del sistema y de la app, recopilados por Firebase Analytics y Crashlytics. Estos datos nunca incluyen tus notas de energía, anotaciones, mensajes al coach, nombre ni correo, y no usamos identificador de publicidad. Puedes desactivarlos en Perfil > Datos de uso anónimos. No recopilamos ubicación, contactos, fotos ni datos de navegación, y no usamos herramientas de publicidad. • Suscripción Dispo+ (si te suscribes): estado de la suscripción e historial de compras, recibidos de Google Play o App Store a través de RevenueCat. Nunca recibimos ni almacenamos datos de tarjeta."
         },
         {
           "title": "3. CÓMO USAMOS TU INFORMACIÓN",
-          "text": "Usamos tus datos exclusivamente para: • Autenticar y gestionar tu cuenta • Sincronizar tu información entre dispositivos • Generar gráficos, patrones e insights sobre tu energía • Generar consejos personalizados con inteligencia artificial (ver sección 5) • Mostrar tu progreso y logros • Enviar recordatorios en los horarios que elijas • Mantener la seguridad del servicio."
+          "text": "Usamos tus datos exclusivamente para: • Autenticar y gestionar tu cuenta • Sincronizar tu información entre dispositivos • Generar gráficos, patrones e insights sobre tu energía • Generar consejos personalizados con inteligencia artificial (ver sección 5) • Mostrar tu progreso y logros • Enviar recordatorios en los horarios que elijas • Mantener la seguridad del servicio • Entender cómo se usa la app y corregir fallos (datos técnicos de uso, sin el contenido de tus registros)."
         },
         {
           "title": "4. BASE LEGAL (LGPD)",
-          "text": "Tratamos tus datos con base en tu consentimiento (art. 7, I y art. 11, II, \"a\" de la LGPD de Brasil, ya que los registros de energía y bienestar pueden revelar información relacionada con la salud) y en la ejecución del servicio que solicitaste (art. 7, V). Puedes revocar el consentimiento en cualquier momento eliminando tu cuenta en Perfil > Eliminar cuenta."
+          "text": "Tratamos tus datos con base en tu consentimiento (art. 7, I y art. 11, II, \"a\" de la LGPD de Brasil, ya que los registros de energía y bienestar pueden revelar información relacionada con la salud) y en la ejecución del servicio que solicitaste (art. 7, V). Los datos técnicos de uso y fallos se tratan con base en el interés legítimo de mejorar la app (art. 7, IX), sin contenido de salud, y puedes oponerte en cualquier momento en Perfil > Datos de uso anónimos. Puedes revocar el consentimiento en cualquier momento eliminando tu cuenta en Perfil > Eliminar cuenta."
         },
         {
           "title": "5. INTELIGENCIA ARTIFICIAL",
@@ -84,7 +84,7 @@
         },
         {
           "title": "10. SERVICIOS DE TERCEROS",
-          "text": "• Firebase Authentication y Cloud Firestore (Google): cuentas y almacenamiento • Inicio de sesión con Google y Sign in with Apple (opcionales): autenticación de tu cuenta • Firebase App Check: verifica que las solicitudes provienen de la app oficial • Sentry: informes de errores técnicos (trazas de fallos y datos del dispositivo, sin tu nombre, correo ni el contenido de tus registros) • Google Gemini API: consejos generados por IA • Expo: actualizaciones de la app y notificaciones locales. Cada servicio tiene su propia política de privacidad. • RevenueCat: gestión de la suscripción Dispo+ (estado e historial de compras, vinculados al identificador de la cuenta) • Google Play y App Store: procesamiento de los pagos de la suscripción."
+          "text": "• Firebase Authentication y Cloud Firestore (Google): cuentas y almacenamiento • Inicio de sesión con Google y Sign in with Apple (opcionales): autenticación de tu cuenta • Firebase App Check: verifica que las solicitudes provienen de la app oficial • Firebase Analytics y Crashlytics (Google): estadísticas de uso e informes de fallos (pantallas, acciones, errores y datos del dispositivo, sin tu nombre, correo, el contenido de tus registros ni identificador de publicidad; se puede desactivar en Perfil) • Google Gemini API: consejos generados por IA • Expo: actualizaciones de la app y notificaciones locales. Cada servicio tiene su propia política de privacidad. • RevenueCat: gestión de la suscripción Dispo+ (estado e historial de compras, vinculados al identificador de la cuenta) • Google Play y App Store: procesamiento de los pagos de la suscripción."
         },
         {
           "title": "11. ALMACENAMIENTO LOCAL",
@@ -361,7 +361,9 @@
     "reauthTitle": "Confirma que eres tú",
     "reauthHint": "Escribe tu contraseña para eliminar tu cuenta y todos tus datos. No se puede deshacer.",
     "reauthConfirm": "Confirmar y eliminar cuenta",
-    "accountDeleted": "Tu cuenta y tus datos fueron eliminados"
+    "accountDeleted": "Tu cuenta y tus datos fueron eliminados",
+    "usageData": "Datos de uso anónimos",
+    "usageDataSubtitle": "Ayuda a mejorar la app. Nunca incluye tus notas ni textos"
   },
   "achievements": {
     "title": "Logros",
