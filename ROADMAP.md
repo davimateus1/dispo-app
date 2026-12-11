@@ -1,140 +1,152 @@
-# Dispo 2.0 — Roadmap
+# Dispo — Roadmap
 
-> Objetivo da 2.0: transformar o Dispo de um "registrador de energia" em um **coach de rotina guiado por dados**, que a pessoa abre todo dia porque aprende algo sobre si mesma, e criar uma fonte de receita sustentável sem comprometer a confiança do usuário.
+> Missão: ser o **coach de rotina guiado por dados** que a pessoa abre todo dia porque aprende algo sobre si mesma, com receita sustentável e sem trair a confiança do usuário.
 
-Legenda de prioridade: **P0** = bloqueia o lançamento · **P1** = núcleo da 2.0 · **P2** = pós-lançamento.
-Esforço estimado: **P** (até 2 dias) · **M** (até 1 semana) · **G** (mais de 1 semana).
+**Como lemos este roadmap**
+- Cada versão tem **um tema** e **uma meta mensurável**. Só passamos para a próxima quando a anterior está estável (crash < 1%, nota ≥ 4,3).
+- Ordem pensada para: primeiro **medir**, depois **encantar** (barato e visível), depois **diferenciar** (caro), e só então **monetizar mais** e **expandir**.
+- Esforço: **P** até 2 dias · **M** até 1 semana · **G** mais de 1 semana.
 
----
-
-## ✅ Já entregue nesta branch (base da 2.0)
-
-- **Plataforma:** Expo SDK 54 → 58 (React Native 0.88, React 19.3), TypeScript 6, dependências mortas removidas.
-- **Segurança e dados:**
-  - chave do Gemini fora do APK (Firebase AI Logic);
-  - regras do Firestore versionadas;
-  - check-in offline com reenvio;
-  - cache local separado por usuário.
-- **IA:**
-  - padrões calculados no próprio app (hábito × energia, dia da semana, período);
-  - coach que interpreta esses números e gera um plano para amanhã.
-- **LGPD:**
-  - termos e política reescritos (IA, base legal, aviso de saúde);
-  - registro do aceite com versão e data.
-- **Identidade "Aurora":** paleta nova, claro/escuro automático, ícones, splash e avatares novos.
-- **Componentes:** cards, gavetas, diálogos próprios no lugar dos alertas nativos, toasts, esqueletos de carregamento e barra de navegação flutuante.
-- **Ofensiva:** 7 níveis com chama animada, trilha de conquistas e progresso até o próximo nível.
-- **Bugs corrigidos:**
-  - média diária errada (dividia sempre por 3);
-  - datas deslocadas por fuso horário;
-  - textos fixos em português;
-  - busca duplicada no Firestore;
-  - "Limpar dados" deslogando o usuário.
+| Versão | Tema | Quando (estimativa) | Meta principal |
+|---|---|---|---|
+| ✅ **2.0** | Coach com IA + Dispo+ | Publicada em 10/12/2026 | Base pronta |
+| **2.0.1** | Medir e blindar | +1 a 2 semanas | Ter números confiáveis de retenção e crash |
+| **2.1** | Identidade (mascote) | +1 mês | Retenção D7 +10% |
+| **2.2** | Saúde conectada (relógio) | +2 a 3 meses | Conversão para Dispo+ ≥ 3% |
+| **2.3** | Crescimento e receita | +3 a 4 meses | Usuários vindos de convite ≥ 15% |
+| **2.4** | Dispo no iPhone | +4 a 6 meses | Lançar na App Store |
+| **3.0** | Dispo em todo lugar | 2027 | Check-in pelo pulso e pela web |
 
 ---
 
-## P0 — Antes de publicar a 2.0
+## ✅ 2.0 — Coach com IA + Dispo+ (publicada em 10/12/2026)
 
-Status: ✅ código pronto · 🔑 depende de chave/login seu (passo a passo em `docs/RELEASE.md`) · ⏳ no fim, antes do merge
+Visual "Aurora" com tema claro/escuro, coach com IA (relatório, chat e plano nas notificações), resumo semanal, lembretes inteligentes, hábitos personalizados, ofensiva com 7 níveis e celebração compartilhável, widget Android, login com Google, exportação e exclusão de dados (LGPD), tour guiado e Dispo+ via RevenueCat (R$ 9,90/mês, R$ 59,90/ano com 7 dias grátis).
 
-| # | Item | Por quê | Esforço |
-|---|------|---------|---------|
-| ✅🔑 1 | **Revogar a chave antiga do Gemini** e ativar Firebase AI Logic + **App Check** (Play Integrity / App Attest) | A chave antiga está embutida no APK publicado; sem App Check, qualquer um pode gastar a cota | P |
-| 🔑 2 | **Publicar `firestore.rules`** e revisar as regras atuais no console | Garantir que cada usuário só acesse os próprios dados | P |
-| ✅🔑 3 | **Login com Google** (Firebase Auth) e **Sign in with Apple** no iOS | Reduz o atrito no cadastro; a Apple exige o login dela quando há login social | M |
-| ✅ 4 | **"Esqueci minha senha"** (`sendPasswordResetEmail`) | O texto existe, mas a função não; hoje a pessoa fica sem acesso à conta | P |
-| ✅ 5 | **Exportar meus dados** (JSON/CSV) | Direito de portabilidade da LGPD, já prometido nos termos | P |
-| 🔑 6 | **Development build (EAS)** e testes em aparelhos reais Android e iOS | Splash nativa, ícones e notificações completas não funcionam no Expo Go | M |
-| ✅🔑 7 | **Monitoramento de erros** (Sentry ou Crashlytics) | Hoje não sabemos quando o app quebra na mão do usuário (exige atualizar a política) | P |
-| ✅🔑 8 | **Política de privacidade em URL pública** e formulário de Data Safety atualizado (inclui o processamento por IA) | Exigência da Play Store e da App Store | P |
-| ✅ 9 | **Nova página na loja:** screenshots, feature graphic, descrição com foco no coach | A primeira impressão define a instalação | P |
-| ✅ 10 | **Testes automatizados mínimos** (padrões, ofensiva, médias) | Evitar regressões nos cálculos que a IA usa | P |
-| ⏳ 11 | **Excluir a conta de teste** criada durante o desenvolvimento | Higiene da base de produção | P |
-| ✅ 12 | **Tour guiado no primeiro uso** (spotlight nos elementos principais), repetível em Perfil > Tour do app | Ensina o fluxo central em segundos e aumenta a ativação | P |
+Detalhes da publicação e configuração em `docs/RELEASE.md`.
 
 ---
 
-## P1 — O núcleo da 2.0 ("da água para o vinho")
+## 2.0.1 — Medir e blindar
 
-Status: ✅ pronto · ✅🔑 pronto, liga com as chaves (`docs/RELEASE.md`) · 🔧 exige build nativo (próximo passo)
+**Por que primeiro:** sem números, cada decisão seguinte é chute. E a 2.0 acabou de chegar às mãos de usuários reais.
 
-### Coach de IA
-- ✅ **Chat com o coach** (M): conversa sobre a própria rotina ("por que minhas tardes são ruins?"), sempre com base nos dados do usuário e nos números calculados pelo app.
-- ✅ **Relatório semanal** (P): todo domingo, uma notificação com o resumo da semana e uma meta para a próxima.
-- ✅ **Objetivo no onboarding** (P): a pessoa escolhe o foco (sono, foco, ansiedade, treino) e o coach personaliza a linguagem e as sugestões.
-
-### Dados que explicam a energia
-- ➡️ **2.1 (ver seção abaixo) — Integração com Health Connect (Android) e Apple Health (iOS)** (G): fica para depois do lançamento porque exige a declaração de dados de saúde na Play Console (análise da Google), termos e Data Safety novos. sono, passos e frequência cardíaca, para o coach poder dizer "nas noites com mais de 7h de sono, sua manhã rende 1,8 ponto a mais". É o maior diferencial competitivo da 2.0.
-- ✅ **Hábitos personalizados** (M): criar hábitos próprios além dos 4 fixos e ver o impacto de cada um na energia.
-
-### Engajamento
-- ✅ **Widget na tela inicial** (M), Android: check-in em um toque e a ofensiva visível sem abrir o app.
-- ✅ **Lembretes inteligentes** (M): aprender o horário em que a pessoa costuma registrar e lembrar nesse horário, e não em um horário fixo.
-- ✅ **Proteção de ofensiva** (P): "congelar" um dia sem perder a sequência (benefício do premium).
-- ✅ **Compartilhar conquistas** (P): imagem bonita com o nível da ofensiva, para crescimento orgânico.
-- ✅ **Celebração de marco** (P): animação de tela cheia quando a pessoa sobe de nível (Faísca → Chama → …).
-
-### Monetização — **Dispo+** (freemium)
-
-| | Grátis | Dispo+ |
+| Item | Por quê | Esforço |
 |---|---|---|
-| Check-ins, ofensiva, conquistas | ✅ | ✅ |
-| Histórico | Últimos 30 dias | Completo + exportação |
-| Dicas e padrões | Dicas locais + 1 relatório da IA por semana | Coach ilimitado + chat |
-| Integrações de saúde | — | ✅ |
-| Proteção de ofensiva | — | 1 por semana |
-| Temas e avatares exclusivos, widgets avançados | — | ✅ |
+| **Firebase Analytics + Crashlytics** (com aviso nos termos e Data Safety) | Ver retenção, funil do paywall e falhas reais; Firebase já está no app, custo zero | P |
+| **App Check** (Play Integrity) — registrar, monitorar 1 semana, depois aplicar | Impede uso indevido do Firebase e da cota do Gemini | P |
+| **Correções do Android vitals** e das primeiras avaliações | O que os usuários reais encontrarem | P–M |
+| **Pedido de avaliação na loja** (In-App Review) depois de um marco da ofensiva | Mais avaliações boas = mais instalações; momento feliz = nota alta | P |
+| ✅ Aviso do RevenueCat ao sair da conta | Já corrigido no código | — |
 
-- ✅🔑 **Implementação:** RevenueCat (Google Play Billing + App Store), com teste grátis de 7 dias. Esforço M.
-- **Preço:** hipótese a validar, R$ 9,90/mês ou R$ 59,90/ano.
-- **Anúncios no plano grátis (decidido em 10/12/2026) — Dispo+ remove todos.** Esforço M.
-  - **Onde:** um intersticial **depois** de salvar o check-in (na volta para a Home), nunca antes ou durante o registro.
-  - **Frequência:** no máximo 1 a cada ~4 h (≈ 1 por período). Anúncio a cada toque derruba a avaliação e a retenção — começar contido e medir.
-  - **Primeiros dias sem anúncio:** nada nos 3 primeiros dias de uso, para a pessoa criar o hábito antes.
-  - **Somente anúncios não personalizados** (sem segmentação por perfil): dados de bem-estar são sensíveis pela LGPD; também evita o consentimento de rastreamento no iOS.
-  - **Dispo+:** entra na tabela do paywall como "Sem anúncios" e vira o argumento mais simples de assinatura.
-  - **Antes de ligar:** AdMob (conta + IDs), `react-native-google-mobile-ads`, atualizar termos (seção de publicidade, nova `TERMS_VERSION`), Data Safety (ID de publicidade + "Contém anúncios" na ficha) e política de conteúdo do AdMob para apps de saúde/bem-estar.
-  - **Medir:** retenção D7 e nota na loja antes × depois; se caírem, trocar por anúncio **recompensado** opcional ("assista e ganhe um relatório extra do coach").
----
-
-## 2.1 — Próxima versão
-
-- **Dados do relógio no Dispo+** (Health Connect no Android, Apple Health no iOS): sono, passos, frequência cardíaca e VFC cruzados com a disposição. O coach passa a dizer "nas noites com mais de 7h de sono, sua manhã rende 1,8 ponto a mais". Pega dados de qualquer relógio que sincroniza com o celular (Galaxy Watch, Pixel Watch, Mi Band, Garmin via app). Exige: formulário de permissões de saúde na Play Console, termos e Data Safety atualizados, build novo.
-- **Mascote e chamas novas** (artes em `design/mascot/`, originais fora do git):
-  - `flames/` substitui as chamas desenhadas em código, uma por nível da ofensiva (out → legend), mantendo os efeitos animados por cima.
-  - `poses/` por contexto: `wave` no onboarding, `sleep`/`celebrate-sun` nos lembretes de noite/manhã, `tired-coffee` e `charged` para energia baixa/alta, `party`/`medal` na celebração e conquistas, `thinking` no coach carregando e estados vazios, `run`/`water`/`meditate`/`work` nos hábitos, `fire` na ofensiva, `coach` no chat.
-  - Widget com o mascote mudando conforme o dia (energia de hoje / períodos feitos).
-  - Evitar `doctor`: o Dispo não é app médico e a Play é rígida com isso em apps de saúde.
-  - Exportar em WebP 512px (cada original tem ~8 MB) antes de entrar em `assets/`.
-- **App Check** ligado no build (Play Integrity), monitorar antes de aplicar.
-
-## P2 — Depois do lançamento
-
-- **Analytics de produto com consentimento** (PostHog ou Firebase Analytics) e testes A/B do paywall. Exige atualizar os termos.
-- **Desafios com amigos:** ofensiva em grupo, desafios semanais.
-- **Relógio:** Wear OS e Apple Watch, com check-in pelo pulso.
-- **Painel web** com o histórico completo.
-- **Acessibilidade:** auditoria completa (leitores de tela, fonte grande) e novos idiomas.
+**Pronto quando:** painel com D1/D7, taxa de crash e conversão do paywall funcionando.
 
 ---
 
-## Como vamos medir se a 2.0 deu certo
+## 2.1 — Identidade (mascote)
 
-| Métrica | Por que importa |
-|---|---|
-| Retenção D1 / D7 / D30 | Se o app virou hábito |
-| % de dias com os 3 check-ins | Qualidade dos dados para a IA |
-| Uso do coach (relatórios abertos, mensagens) | Se o diferencial é percebido |
-| Conversão para o Dispo+ e churn | Sustentabilidade financeira |
-| Nota na loja e taxa de crash | Qualidade percebida |
+**Por que agora:** é rápido, não depende de análise da Google e deixa o app com personalidade, o que costuma melhorar retenção e compartilhamento. As artes já existem em `design/mascot/` (exportar em WebP 512px antes de entrar em `assets/`).
+
+| Item | Onde | Esforço |
+|---|---|---|
+| **Chamas novas da ofensiva** (`flames/`: out → legend) | Badge, tela da ofensiva, celebração, widget — mantendo as animações por cima | P |
+| **Mascote por contexto** (`poses/`) | `wave` onboarding · `thinking` coach carregando e estados vazios · `party`/`medal` celebração e conquistas · `tired-coffee`/`charged` após check-in baixo/alto · `sleep`/`celebrate-sun` lembretes · `run`/`water`/`meditate`/`work` hábitos · `coach` chat | M |
+| **Widget com mascote** que muda conforme o dia (períodos feitos, energia de hoje) | Tela inicial | P |
+| **Ficha da loja em inglês e espanhol** + capturas novas com o mascote | Play Console | P |
+| **Pôster de compartilhamento com o mascote** | Celebração | P |
+
+Não usar a pose `doctor`: o Dispo não é app médico e a Play é rígida com isso em apps de saúde.
+
+**Meta:** retenção D7 +10% e mais compartilhamentos da celebração (medido com o Analytics da 2.0.1).
 
 ---
 
-## Ordem sugerida
+## 2.2 — Saúde conectada (relógio) · carro-chefe do Dispo+
 
-1. **Sprint 1 (P0):** itens 1–5, 11 e 12, com o login com Google entre eles.
-2. **Sprint 2 (P0):** itens 6–10, para chegar a um build publicável.
-3. **Sprint 3:** Dispo+ (RevenueCat e paywall), proteção de ofensiva, celebração de marco.
-4. **Sprint 4:** chat com o coach e relatório semanal.
-5. **Sprint 5:** widget ✅. Health Connect / Apple Health → **2.1**.
-6. **Lançamento da 2.0**, com P2 conforme as métricas.
+**Por que aqui:** é o maior diferencial competitivo e o melhor argumento para assinar, mas é o item mais caro e passa por análise da Google. Fazemos depois de já medir conversão (2.0.1) para saber o efeito real.
+
+| Item | Detalhe | Esforço |
+|---|---|---|
+| **Health Connect (Android)** | Sono, passos, frequência cardíaca e VFC de qualquer relógio que sincroniza com o celular (Galaxy Watch, Pixel Watch, Mi Band, Garmin via app) | G |
+| **Coach cruzando relógio × disposição** | "Nas noites com mais de 7h de sono, sua manhã rende 1,8 ponto a mais" | M |
+| **Novas telas no histórico** | Gráfico de sono e passos ao lado da energia | M |
+| **Paywall atualizado** | "Conecte seu relógio" vira o primeiro benefício | P |
+| **Burocracia** | Formulário de permissões de saúde na Play Console, termos e Data Safety (dados de fitness/saúde do relógio), nova `TERMS_VERSION` | M |
+
+**Meta:** conversão para Dispo+ ≥ 3% dos usuários ativos e churn mensal < 8%.
+
+---
+
+## 2.3 — Crescimento e receita
+
+**Por que depois:** anúncio e indicação mexem com retenção e imagem; só ligamos com métricas de base para comparar.
+
+| Item | Detalhe | Esforço |
+|---|---|---|
+| **Convide um amigo** | Link de convite; quem convida e quem entra ganham 7 dias de Dispo+ (RevenueCat promocional) | M |
+| **Desafio semanal** | "Faça os 3 check-ins 5 dias esta semana", com selo e pôster para compartilhar | M |
+| **Anúncios no plano grátis** (regras decididas em 10/12/2026, abaixo) | Dispo+ remove todos | M |
+| **Teste A/B do paywall** (preço, anual × mensal em destaque) | RevenueCat Experiments | P |
+
+**Regras dos anúncios** (decididas em 10/12/2026):
+- Um intersticial **depois** de salvar o check-in (na volta para a Home), nunca antes ou durante o registro.
+- No máximo 1 a cada ~4 h e **nada nos 3 primeiros dias** de uso.
+- **Somente anúncios não personalizados** (dados de bem-estar são sensíveis pela LGPD).
+- Antes de ligar: AdMob, `react-native-google-mobile-ads`, termos (seção de publicidade), Data Safety ("Contém anúncios", ID de publicidade) e política do AdMob para saúde/bem-estar.
+- **Medir D7 e nota antes × depois.** Se caírem, trocar por anúncio **recompensado** opcional ("assista e ganhe um relatório extra do coach").
+
+**Meta:** ≥ 15% dos novos usuários vindos de convite; receita de anúncios sem queda de D7 > 5%.
+
+---
+
+## 2.4 — Dispo no iPhone
+
+**Por que só agora:** dobra o público, mas exige conta Apple Developer (US$ 99/ano), testes num iPhone real e revisão da App Store. Com o app já estável no Android, o custo de manutenção é menor.
+
+| Item | Detalhe | Esforço |
+|---|---|---|
+| **Build e publicação na App Store** | `eas build -p ios`, ficha, capturas e App Privacy | M |
+| **Sign in with Apple** | Obrigatório quando há login social | P |
+| **Apple Health** | Mesmo recurso da 2.2, do lado iOS | M |
+| **Widget iOS** (WidgetKit) | Ofensiva e check-in na tela inicial | M |
+| **Assinatura na App Store** | Mesmo entitlement `plus` no RevenueCat | P |
+
+**Meta:** publicado na App Store com nota ≥ 4,5 no primeiro mês.
+
+---
+
+## 3.0 — Dispo em todo lugar (2027)
+
+- **Check-in pelo relógio** (Wear OS e Apple Watch): registrar a energia pelo pulso.
+- **Painel web** com o histórico completo e os relatórios do coach.
+- **Ofensiva em grupo** com amigos ou família.
+- **Acessibilidade completa** (leitor de tela, fonte grande) e novos idiomas.
+
+---
+
+## Dispo+ hoje e o que entra em cada versão
+
+| Benefício | Grátis | Dispo+ | Desde |
+|---|---|---|---|
+| Check-ins, ofensiva, conquistas, widget | ✅ | ✅ | 2.0 |
+| Relatório do coach | Semanal | Diário | 2.0 |
+| Chat com o coach | 3 perguntas | Ilimitado | 2.0 |
+| Plano do dia nas notificações | — | ✅ | 2.0 |
+| Proteção de ofensiva | — | 1 por semana | 2.0 |
+| Hábitos personalizados | 1 | 6 | 2.0 |
+| Histórico | 30 dias | Completo | 2.0 |
+| **Dados do relógio** | — | ✅ | **2.2** |
+| **Sem anúncios** | — | ✅ | **2.3** |
+
+---
+
+## Como medimos
+
+| Métrica | Por que importa | Onde ver |
+|---|---|---|
+| Retenção D1 / D7 / D30 | Se o app virou hábito | Firebase Analytics (2.0.1) |
+| % de dias com os 3 check-ins | Qualidade dos dados para a IA | Analytics |
+| Uso do coach (relatórios, mensagens) | Se o diferencial é percebido | Analytics |
+| Conversão para Dispo+ e churn | Sustentabilidade | RevenueCat |
+| Nota na loja e taxa de crash | Qualidade percebida | Play Console |
+| Custo do Gemini por usuário ativo | Margem | AI Studio |
