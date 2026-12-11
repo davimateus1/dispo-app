@@ -7,6 +7,7 @@ import {
   ScrollView,
   Pressable,
   TextInput,
+  Switch,
 } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useRouter } from "expo-router";
@@ -33,6 +34,7 @@ import { FocusPicker } from "@/components/FocusPicker";
 import { usePremium } from "@/hooks/PremiumContext";
 import type { Focus } from "@/types";
 import { exportUserData } from "@/services/exportData";
+import { isTelemetryOn, setTelemetryOn } from "@/services/telemetry";
 import { useTour } from "@/components/tour/Tour";
 import { showToast } from "@/components/Toast";
 import { useEnergyDataContext } from "@/hooks/EnergyDataContext";
@@ -50,6 +52,14 @@ export default function ProfileScreen() {
   const [showAvatarSelector, setShowAvatarSelector] = useState(false);
   const [showLanguageSelector, setShowLanguageSelector] = useState(false);
   const [exporting, setExporting] = useState(false);
+  const [usageData, setUsageData] = useState(true);
+  useEffect(() => {
+    isTelemetryOn().then(setUsageData);
+  }, []);
+  const toggleUsageData = (on: boolean) => {
+    setUsageData(on);
+    setTelemetryOn(on);
+  };
   // Account deletion: identity is confirmed first, nothing is deleted before that.
   const [reauthOpen, setReauthOpen] = useState(false);
   const [password, setPassword] = useState("");
@@ -510,6 +520,27 @@ export default function ProfileScreen() {
               <Text style={styles.sectionTitle}>{t("profile.account")}</Text>
 
               <View style={styles.group}>
+              <Pressable
+                style={styles.option}
+                onPress={() => toggleUsageData(!usageData)}
+                accessibilityRole="switch"
+                accessibilityState={{ checked: usageData }}
+              >
+                <View style={[styles.optionIcon, { backgroundColor: tint(colors.primary) }]}>
+                  <Ionicons name="analytics-outline" size={20} color={colors.primary} />
+                </View>
+                <View style={styles.optionText}>
+                  <Text style={styles.optionTitle}>{t("profile.usageData")}</Text>
+                  <Text style={styles.optionSubtitle}>{t("profile.usageDataSubtitle")}</Text>
+                </View>
+                <Switch
+                  value={usageData}
+                  onValueChange={toggleUsageData}
+                  trackColor={{ true: colors.primary, false: colors.border }}
+                  thumbColor="#FFFFFF"
+                />
+              </Pressable>
+
               <TouchableOpacity
                 style={styles.option}
                 activeOpacity={0.7}

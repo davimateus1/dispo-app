@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { View, Text, StyleSheet, ScrollView, Pressable, ActivityIndicator, Linking, Platform } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useTranslation } from "react-i18next";
@@ -14,6 +14,7 @@ import { useEnergyDataContext } from "@/hooks/EnergyDataContext";
 import { PrimaryButton } from "@/components/PrimaryButton";
 import { showToast } from "@/components/Toast";
 import { showDialog } from "@/components/Dialog";
+import { track } from "@/services/telemetry";
 
 // Free vs Dispo+, row by row. A string is shown as-is; true/false become ✓ / —.
 const COMPARE: { icon: keyof typeof Ionicons.glyphMap; key: string; free: string | boolean; plus: string | boolean }[] = [
@@ -45,6 +46,7 @@ export default function PlusScreen() {
   const router = useRouter();
   const { isPremium, enabled, packages, purchase, restore } = usePremium();
   const { entries } = useEnergyDataContext();
+  useEffect(() => track("paywall_view", { subscribed: isPremium }), []);
   // Annual first: it's the better deal and the one most people should see selected.
   const sorted = [...packages].sort((a, b) => Number(b.packageType === "ANNUAL") - Number(a.packageType === "ANNUAL"));
   const [selected, setSelected] = useState<PurchasesPackage | undefined>(sorted[0]);

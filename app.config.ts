@@ -37,23 +37,15 @@ export default ({ config }: ConfigContext): ExpoConfig => {
     },
   ]);
 
-  // React Native Firebase (App Check) needs the native Firebase config files.
+  // React Native Firebase (App Check, Analytics, Crashlytics) needs the native Firebase config files.
   // Provide them as EAS file secrets or local files; without them the app
   // still builds and simply runs without App Check.
   const googleServicesFile = process.env.GOOGLE_SERVICES_JSON;
   const googleServiceInfoPlist = process.env.GOOGLE_SERVICE_INFO_PLIST;
   const nativeFirebase = !!(googleServicesFile || googleServiceInfoPlist);
   if (nativeFirebase) {
-    plugins.push("@react-native-firebase/app", "@react-native-firebase/app-check");
+    plugins.push("@react-native-firebase/app", "@react-native-firebase/app-check", "@react-native-firebase/crashlytics");
     plugins.push(["expo-build-properties", { ios: { useFrameworks: "static" } }]);
-  }
-
-  // Sentry: uploads source maps at build time when org/project are set.
-  if (process.env.SENTRY_ORG && process.env.SENTRY_PROJECT) {
-    plugins.push([
-      "@sentry/react-native/expo",
-      { organization: process.env.SENTRY_ORG, project: process.env.SENTRY_PROJECT },
-    ]);
   }
 
   return {
@@ -68,6 +60,8 @@ export default ({ config }: ConfigContext): ExpoConfig => {
     android: {
       ...config.android,
       ...(googleServicesFile && { googleServicesFile }),
+      // Analytics without the advertising ID: no ad tracking, nothing to declare as "Advertising ID".
+      blockedPermissions: [...(config.android?.blockedPermissions ?? []), "com.google.android.gms.permission.AD_ID"],
     },
     plugins,
   };

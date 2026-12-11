@@ -3,6 +3,7 @@ import { Platform } from "react-native";
 import Purchases, { type CustomerInfo, type PurchasesPackage } from "react-native-purchases";
 import { useAuth } from "@/hooks/AuthContext";
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import { track } from "@/services/telemetry";
 
 // Dispo+ via RevenueCat. Without a key the whole system is off: nothing is gated
 // and no paywall is shown, so the app can ship before monetization is set up.
@@ -90,11 +91,14 @@ export function PremiumProvider({ children }: { children: ReactNode }) {
 
   const purchase = useCallback(async (p: PurchasesPackage) => {
     try {
+      track("purchase_start", { plan: p.packageType });
       const { customerInfo } = await Purchases.purchasePackage(p);
       setIsPremium(active(customerInfo));
+      if (active(customerInfo)) track("purchase_success", { plan: p.packageType });
       return active(customerInfo);
     } catch (e: any) {
       if (!e?.userCancelled) throw e;
+      track("purchase_cancel", { plan: p.packageType });
       return false;
     }
   }, []);
