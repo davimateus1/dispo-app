@@ -80,7 +80,10 @@ export function PremiumProvider({ children }: { children: ReactNode }) {
   // The subscription follows the Firebase account, not the device.
   useEffect(() => {
     if (!enabled) return;
-    (user ? Purchases.logIn(user.uid).then((r) => r.customerInfo) : Purchases.logOut().catch(() => null))
+    // logOut on an anonymous user (fresh start, signed out) is an SDK error: skip it.
+    (user
+      ? Purchases.logIn(user.uid).then((r) => r.customerInfo)
+      : Purchases.isAnonymous().then((anon) => (anon ? null : Purchases.logOut())).catch(() => null))
       .then((info) => setIsPremium(info ? active(info) : false))
       .catch((e) => console.warn("RevenueCat login:", e));
   }, [user?.uid, enabled]);
