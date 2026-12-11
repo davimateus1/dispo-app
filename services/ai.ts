@@ -165,8 +165,11 @@ Plain text only, no markdown. If the question is unrelated to energy, habits, ro
 
     const last = entries.reduce((m, e) => Math.max(m, e.timestamp), 0);
     const key = `${language}|${entries.length}|${last}|${habits.length}|${goal}|${focus}|${custom.map((c) => c.id).join()}`;
+    // A saved report only counts in the current language (the free weekly report would otherwise
+    // keep showing the old language for days after switching).
+    const sameLanguage = (c: typeof cache) => !!c && c.key.split("|")[0] === language;
     const fresh = (c: typeof cache) =>
-      !!c && (c.key === key || (refreshEveryMs > 0 && Date.now() - (c.at ?? 0) < refreshEveryMs));
+      sameLanguage(c) && (c!.key === key || (refreshEveryMs > 0 && Date.now() - (c!.at ?? 0) < refreshEveryMs));
     if (fresh(cache)) return cache!.report;
     try {
       const saved = JSON.parse((await AsyncStorage.getItem(reportKey())) ?? "null");
@@ -175,7 +178,7 @@ Plain text only, no markdown. If the question is unrelated to energy, habits, ro
         return saved.report;
       }
     } catch {}
-    if (Date.now() - lastFailedAt < RETRY_DELAY) return cache?.report ?? null;
+    if (Date.now() - lastFailedAt < RETRY_DELAY) return sameLanguage(cache) ? cache!.report : null;
 
     const prompt = buildPrompt(entries, habits, language, goal, focus, custom);
 

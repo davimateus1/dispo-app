@@ -1,7 +1,7 @@
 {
   "termsUpdate": {
     "title": "We updated our terms",
-    "message": "We added Google/Apple sign-in, app security verification and error reports. By continuing, you agree to the new version.",
+    "message": "We now collect anonymous usage data (screens and actions, never your scores or notes) to improve the app. You can turn it off in Profile > Anonymous usage data. By continuing, you agree to the new version.",
     "read": "Read terms",
     "accept": "I agree"
   },

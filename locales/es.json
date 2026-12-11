@@ -1,7 +1,7 @@
 {
   "termsUpdate": {
     "title": "Actualizamos nuestros términos",
-    "message": "Incluimos el inicio de sesión con Google/Apple, la verificación de seguridad de la app y los informes de errores. Al continuar, aceptas la nueva versión.",
+    "message": "Ahora recopilamos datos de uso anónimos (pantallas y acciones, nunca tus notas ni textos) para mejorar la app. Puedes desactivarlo en Perfil > Datos de uso anónimos. Al continuar, aceptas la nueva versión.",
     "read": "Leer términos",
     "accept": "Acepto"
   },
