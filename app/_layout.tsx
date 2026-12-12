@@ -1,4 +1,5 @@
 import { Stack, useNavigation, router, usePathname } from "expo-router";
+import { StatusBar } from "expo-status-bar";
 import * as Notifications from "expo-notifications";
 import { useEffect, useLayoutEffect } from "react";
 import { NotificationService } from "@/services/notifications";
@@ -41,7 +42,7 @@ function RootLayout() {
 export default RootLayout;
 
 function RootLayoutContent() {
-  const { colors } = useTheme();
+  const { colors, mode } = useTheme();
   const { t } = useTranslation();
   const navigation = useNavigation();
 
@@ -81,6 +82,8 @@ function RootLayoutContent() {
 
   return (
     <TourProvider>
+    {/* The app theme can differ from the system one, so "auto" is not enough. */}
+    <StatusBar style={mode === "dark" ? "light" : "dark"} />
     <Stack
       screenOptions={{
         header: ({ route, options }) => <AppHeader route={route} options={options} />,
