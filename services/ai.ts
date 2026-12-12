@@ -164,12 +164,13 @@ Plain text only, no markdown. If the question is unrelated to energy, habits, ro
     if (entries.length < MIN_ENTRIES) return null;
 
     const last = entries.reduce((m, e) => Math.max(m, e.timestamp), 0);
-    const key = `${language}|${entries.length}|${last}|${habits.length}|${goal}|${focus}|${custom.map((c) => c.id).join()}`;
-    // A saved report only counts in the current language (the free weekly report would otherwise
-    // keep showing the old language for days after switching).
-    const sameLanguage = (c: typeof cache) => !!c && c.key.split("|")[0] === language;
+    const owner = `${AuthService.getCurrentUser()?.uid ?? "anon"}|${language}|`;
+    const key = `${owner}${entries.length}|${last}|${habits.length}|${goal}|${focus}|${custom.map((c) => c.id).join()}`;
+    // A kept report only counts for the same account (another person may sign in without the app
+    // restarting) and language (the weekly report would stay in the old one for days).
+    const usable = (c: typeof cache) => !!c && c.key.startsWith(owner);
     const fresh = (c: typeof cache) =>
-      sameLanguage(c) && (c!.key === key || (refreshEveryMs > 0 && Date.now() - (c!.at ?? 0) < refreshEveryMs));
+      usable(c) && (c!.key === key || (refreshEveryMs > 0 && Date.now() - (c!.at ?? 0) < refreshEveryMs));
     if (fresh(cache)) return cache!.report;
     try {
       const saved = JSON.parse((await AsyncStorage.getItem(reportKey())) ?? "null");
@@ -178,7 +179,7 @@ Plain text only, no markdown. If the question is unrelated to energy, habits, ro
         return saved.report;
       }
     } catch {}
-    if (Date.now() - lastFailedAt < RETRY_DELAY) return sameLanguage(cache) ? cache!.report : null;
+    if (Date.now() - lastFailedAt < RETRY_DELAY) return usable(cache) ? cache!.report : null;
 
     const prompt = buildPrompt(entries, habits, language, goal, focus, custom);
 
@@ -204,6 +205,6 @@ Plain text only, no markdown. If the question is unrelated to energy, habits, ro
     }
 
     lastFailedAt = Date.now();
-    return cache?.report ?? null;
+    return usable(cache) ? cache!.report : null;
   },
 };
