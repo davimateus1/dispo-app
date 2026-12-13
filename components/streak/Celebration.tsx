@@ -13,6 +13,8 @@ import { shareView } from "@/services/shareImage";
 import { AnimatedNumber } from "@/components/AnimatedNumber";
 import { STREAK_TIERS, type StreakTier } from "@/utils/streakTiers";
 import { lightColors } from "@/theme/colors";
+import { track } from "@/services/telemetry";
+import { askForReview } from "@/services/review";
 
 type State = { tier: StreakTier; streak: number; levelUp: boolean };
 
@@ -21,6 +23,7 @@ let present: ((s: State | null) => void) | null = null;
 
 /** Full-screen moment when the streak reaches a new tier (or to share the current one). */
 export function showCelebration(tier: StreakTier, streak: number, levelUp = true) {
+  if (levelUp) track("tier_up", { tier: tier.id });
   present?.({ tier, streak, levelUp });
 }
 
@@ -43,7 +46,12 @@ export function CelebrationHost() {
   }, []);
 
   if (!state) return null;
-  return <Celebration {...state} onClose={() => setState(null)} />;
+  const close = () => {
+    setState(null);
+    // A new tier is a happy moment: the best time to ask for a store rating (once, from Chama on).
+    if (state.levelUp && state.tier.min >= 7) askForReview();
+  };
+  return <Celebration {...state} onClose={close} />;
 }
 
 function Celebration({ tier, streak, levelUp, onClose }: State & { onClose: () => void }) {
@@ -55,6 +63,7 @@ function Celebration({ tier, streak, levelUp, onClose }: State & { onClose: () =
   const share = async () => {
     setSharing(true);
     try {
+      track("celebration_share", { tier: tier.id, levelUp });
       await shareView(posterRef, t("celebrate.shareTitle"));
     } finally {
       setSharing(false);

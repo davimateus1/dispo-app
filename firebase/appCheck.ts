@@ -38,11 +38,13 @@ export async function setupAppCheck(app: FirebaseApp) {
       provider: new CustomProvider({
         getToken: async () => {
           const { token } = await native.getToken(appCheck);
-          // Native tokens last ~1h; refresh a little before that.
-          return { token, expireTimeMillis: Date.now() + 55 * 60 * 1000 };
+          // The native SDK may return a cached token, but only with more than 5 min left. Keep it
+          // for less than that and ask again (cheap: native caches and renews it), otherwise the
+          // app would send expired tokens.
+          return { token, expireTimeMillis: Date.now() + 4 * 60 * 1000 };
         },
       }),
-      isTokenAutoRefreshEnabled: true,
+      isTokenAutoRefreshEnabled: false, // native already does it
     });
   } catch (error) {
     console.warn("App Check not initialized:", error);

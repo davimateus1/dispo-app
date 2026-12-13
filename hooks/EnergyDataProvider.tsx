@@ -22,6 +22,7 @@ import i18n from "@/config/i18n";
 import { useTranslation } from "react-i18next";
 import { publishSnapshot } from "@/widgets/snapshot";
 import { getLocalDateKey } from "@/utils/dateUtils";
+import { track } from "@/services/telemetry";
 
 const FREEZES_KEY = "streakFreezes";
 
@@ -100,6 +101,7 @@ export function EnergyDataProvider({
     };
     const before = tierFor(calculateStreak(entries, frozenDays));
     await StorageService.saveEnergyEntry(newEntry);
+    track("checkin_saved", { period: entry.period }); // never the score or the note
     const { data, frozen } = await loadEntries();
     const after = calculateStreak(data, frozen);
     // Celebrate only a climb caused by this check-in, never on load.

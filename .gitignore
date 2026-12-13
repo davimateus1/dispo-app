@@ -31,3 +31,6 @@ GoogleService-Info.plist
 # Firebase deploy cache
 .firebase/
 brag-output*/
+
+# Original artwork (2048px, ~190 MB): kept out of git; optimized copies go in assets/
+design/

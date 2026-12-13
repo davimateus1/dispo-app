@@ -64,8 +64,7 @@ npx eas-cli env:create --environment production --name GOOGLE_SERVICES_JSON --ty
 | `GOOGLE_SERVICES_JSON` / `GOOGLE_SERVICE_INFO_PLIST` | Os arquivos do passo 2 (variáveis do tipo *file* no EAS) |
 | `EXPO_PUBLIC_APP_CHECK` | `on` — só depois do passo 5 |
 | `EXPO_PUBLIC_APP_CHECK_DEBUG_TOKEN` | Só no ambiente development (passo 5) |
-| `EXPO_PUBLIC_SENTRY_DSN`, `SENTRY_ORG`, `SENTRY_PROJECT` | sentry.io > novo projeto React Native (opcional; sem DSN o Sentry fica desligado) |
-| `SENTRY_AUTH_TOKEN` | sentry.io > Settings > Auth Tokens — **só como segredo no EAS** (`--visibility secret`) |
+| `EXPO_PUBLIC_TELEMETRY_DEBUG` | `on` só para testar eventos num build de desenvolvimento (Analytics DebugView); deixe vazio no resto |
 
 ## 5. App Check (depois que um build com `google-services.json` rodar)
 

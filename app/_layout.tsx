@@ -1,4 +1,5 @@
-import { Stack, useNavigation, router } from "expo-router";
+import { Stack, useNavigation, router, usePathname } from "expo-router";
+import { StatusBar } from "expo-status-bar";
 import * as Notifications from "expo-notifications";
 import { useEffect, useLayoutEffect } from "react";
 import { NotificationService } from "@/services/notifications";
@@ -10,12 +11,15 @@ import { LanguageProvider } from "@/hooks/LanguageContext";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { useTranslation } from "react-i18next";
 import "@/config/i18n";
-import { withMonitoring } from "@/config/monitoring";
+import { initTelemetry, trackScreen } from "@/services/telemetry";
 import { DialogHost } from "@/components/Dialog";
 import { ToastHost } from "@/components/Toast";
 import { TourProvider } from "@/components/tour/Tour";
 import { CelebrationHost } from "@/components/streak/Celebration";
 import { AppHeader } from "@/components/AppHeader";
+
+// Restore the analytics opt-out before the first screen view is sent.
+initTelemetry();
 
 function RootLayout() {
   return (
@@ -35,10 +39,10 @@ function RootLayout() {
   );
 }
 
-export default withMonitoring(RootLayout);
+export default RootLayout;
 
 function RootLayoutContent() {
-  const { colors } = useTheme();
+  const { colors, mode } = useTheme();
   const { t } = useTranslation();
   const navigation = useNavigation();
 
@@ -63,6 +67,12 @@ function RootLayoutContent() {
     NotificationService.requestPermissions();
   }, []);
 
+  // Screen views (route names only, never content).
+  const pathname = usePathname();
+  useEffect(() => {
+    trackScreen(pathname);
+  }, [pathname]);
+
   // Tapping a notification opens the screen it points to (check-in, weekly report).
   const lastResponse = Notifications.useLastNotificationResponse();
   useEffect(() => {
@@ -72,6 +82,8 @@ function RootLayoutContent() {
 
   return (
     <TourProvider>
+    {/* The app theme can differ from the system one, so "auto" is not enough. */}
+    <StatusBar style={mode === "dark" ? "light" : "dark"} />
     <Stack
       screenOptions={{
         header: ({ route, options }) => <AppHeader route={route} options={options} />,

@@ -35,6 +35,7 @@ import { usePremium } from "@/hooks/PremiumContext";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { PrimaryButton } from "@/components/PrimaryButton";
 import { useRouter } from "expo-router";
+import { track } from "@/services/telemetry";
 
 type Bubble = ChatMessage & { error?: boolean };
 
@@ -103,6 +104,7 @@ export default function CoachScreen() {
     const message = text.trim();
     if (!message || thinking || outOfFree) return;
     setInput("");
+    track("coach_message", { plan: isPremium ? "plus" : "free" }); // never the text
     // Failed replies never go back to the model.
     const history = messages.filter((m) => !m.error);
     setMessages((m) => [...m, { role: "user", text: message }]);

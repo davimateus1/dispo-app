@@ -14,6 +14,7 @@ import { useTranslation } from "react-i18next";
 import { useTheme } from "@/theme/ThemeProvider";
 import { PrimaryButton } from "@/components/PrimaryButton";
 import { AuthService } from "@/services/auth";
+import { track } from "@/services/telemetry";
 
 type Box = { x: number; y: number; width: number; height: number };
 type Measure = () => Promise<Box | null>;
@@ -87,6 +88,7 @@ export function TourProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const finish = useCallback(() => {
+    track("tour_done");
     setIndex(null);
     setBox(null);
     AsyncStorage.setItem(doneKey(), "1").catch(() => {});

@@ -12,24 +12,27 @@ const DELETE = {
   pt: {
     title: "Excluir sua conta do Dispo",
     intro: "Você pode excluir sua conta e todos os seus dados a qualquer momento, direto no app:",
-    steps: ["Abra o Dispo e entre na sua conta.", "Vá em Perfil > Excluir conta.", "Confirme. Sua conta e seus dados são apagados da nuvem imediatamente."],
+    steps: ["Abra o Dispo e entre na sua conta.", "Vá em Perfil > Apagar Conta.", "Confirme. Sua conta e seus dados são apagados da nuvem imediatamente."],
     data: "São excluídos: perfil, registros de energia, hábitos, conquistas, configurações e preferências. Cópias residuais em backups dos provedores são eliminadas em até 30 dias.",
+    partial: "Quer apagar só os seus dados e manter a conta? Vá em Perfil > Limpar Dados e confirme. São apagados os registros de energia, hábitos, lembretes, conquistas, preferências e configurações; continuam apenas o seu nome, e-mail e login, para você voltar a usar o app do zero.",
     alt: "Sem acesso ao app? Envie um e-mail de exclusão para",
     altEnd: "a partir do e-mail cadastrado. Respondemos em até 15 dias.",
   },
   en: {
     title: "Delete your Dispo account",
     intro: "You can delete your account and all your data at any time, right in the app:",
-    steps: ["Open Dispo and sign in.", "Go to Profile > Delete account.", "Confirm. Your account and data are removed from the cloud immediately."],
+    steps: ["Open Dispo and sign in.", "Go to Profile > Delete Account.", "Confirm. Your account and data are removed from the cloud immediately."],
     data: "Deleted: profile, energy entries, habits, achievements, settings and preferences. Residual copies in provider backups are erased within 30 days.",
+    partial: "Want to delete only your data and keep the account? Go to Profile > Clear Data and confirm. Energy entries, habits, reminders, achievements, preferences and settings are deleted; only your name, email and sign-in remain, so you can start over.",
     alt: "Can't access the app? Email a deletion request to",
     altEnd: "from your registered email. We reply within 15 days.",
   },
   es: {
     title: "Eliminar tu cuenta de Dispo",
     intro: "Puedes eliminar tu cuenta y todos tus datos en cualquier momento, directamente en la app:",
-    steps: ["Abre Dispo e inicia sesión.", "Ve a Perfil > Eliminar cuenta.", "Confirma. Tu cuenta y tus datos se borran de la nube de inmediato."],
+    steps: ["Abre Dispo e inicia sesión.", "Ve a Perfil > Eliminar Cuenta.", "Confirma. Tu cuenta y tus datos se borran de la nube de inmediato."],
     data: "Se eliminan: perfil, registros de energía, hábitos, logros, configuración y preferencias. Las copias residuales en respaldos de los proveedores se eliminan en un plazo de 30 días.",
+    partial: "¿Quieres borrar solo tus datos y mantener la cuenta? Ve a Perfil > Borrar Datos y confirma. Se eliminan los registros de energía, hábitos, recordatorios, logros, preferencias y configuración; solo quedan tu nombre, correo e inicio de sesión, para empezar de cero.",
     alt: "¿Sin acceso a la app? Envía una solicitud de eliminación a",
     altEnd: "desde tu correo registrado. Respondemos en un plazo de 15 días.",
   },
@@ -82,7 +85,7 @@ const privacy = Object.keys(LANGS)
 
 const deletion = Object.entries(DELETE)
   .map(([l, d]) => `<section class="lang" id="${l}" lang="${l}"><h2>${esc(d.title)}</h2><p>${esc(d.intro)}</p>
-<ol>${d.steps.map((s) => `<li>${esc(s)}</li>`).join("")}</ol><p>${esc(d.data)}</p>
+<ol>${d.steps.map((s) => `<li>${esc(s)}</li>`).join("")}</ol><p>${esc(d.data)}</p><p>${esc(d.partial)}</p>
 <p>${esc(d.alt)} <a href="mailto:${CONTACT}?subject=Dispo%20-%20account%20deletion">${CONTACT}</a> ${esc(d.altEnd)}</p></section>`)
   .join("\n");
 
